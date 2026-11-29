@@ -69,6 +69,8 @@ class StorageManager {
 
       softReminder: { enabled: false, intervalMinutes: 30 },
       dailyLimit:   { enabled: false, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
+      exemptStudyChannels: false,
+      leisureLimitMinutes: 0,
 
       focusLock: {
         enabled: false,
@@ -89,7 +91,8 @@ class StorageManager {
       intentGate: {
         enabled: false,
         durationSeconds: 5,
-        recheckMinutes: 0
+        recheckMinutes: 0,
+        scope: 'tab'
       },
 
       stats: {
@@ -286,6 +289,12 @@ class StorageManager {
 
   static execute(command, context = {}) {
     return this._enqueue(async () => {
+      if (command.op === 'analytics') {
+        if (typeof IYT_Analytics === 'undefined' || typeof IYT_Analytics._executeLocal !== 'function') {
+          throw new Error('Analytics unavailable');
+        }
+        return IYT_Analytics._executeLocal(command.action, command.payload);
+      }
       const stored = await browser.storage.local.get(['settings','usage','presetUndo']);
       let settings;
       try { settings = IYT_validate(stored.settings === undefined ? this.getInitialSettings() : stored.settings); }
@@ -344,7 +353,7 @@ class StorageManager {
         const unavailable = !IYT_Policy.active(settings) ? (settings.extensionEnabled === false ? 'off' : 'snooze')
           : settings.videoSession || settings.focusSessionUntil > Date.now() ? 'active_session'
           : IYT_Policy.schedules(settings).some(r => r.mode === 'full') ? 'schedule'
-          : settings.dailyLimit.enabled && (settings.stats.limitDismissedToday || settings.stats.todayWatchSeconds >= settings.dailyLimit.limitMinutes * 60) ? 'budget' : null;
+          : settings.dailyLimit.enabled && (settings.stats.limitDismissedToday || settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings) * 60) ? 'budget' : null;
         if (unavailable) { const error = new Error(unavailable); error.code = unavailable; throw error; }
         if (typeof command.videoId !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(command.videoId) || typeof command.title !== 'string' || !Number.isFinite(command.duration) || command.duration <= 0 || !Number.isFinite(command.position) || command.position < 0 || command.position >= command.duration || command.live !== false) throw new Error('Invalid video metadata');
         const now = Date.now();
@@ -377,7 +386,7 @@ class StorageManager {
       }
       if (command.op === 'read' || command.op === 'reconcile') return commit();
       if (command.op === 'claimLimitWarning') {
-        const key = `${today}:${settings.dailyLimit.limitMinutes}`;
+        const key = `${today}:${IYT_Policy.effectiveLimitMinutes(settings)}`;
         const minutes = IYT_Policy.limitWarning(settings);
         const claimed = minutes > 0 && warningKey !== key;
         if (claimed) warningKey = key;
@@ -401,7 +410,7 @@ class StorageManager {
         if (lock.unlockType === 'strict') {
           const hasActiveRestriction = (settings.focusSessionUntil && settings.focusSessionUntil > Date.now()) ||
             IYT_Policy.schedules(settings).length > 0 ||
-            (settings.dailyLimit.enabled && settings.stats.todayWatchSeconds >= settings.dailyLimit.limitMinutes * 60);
+            (settings.dailyLimit.enabled && settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings) * 60);
 
           if (hasActiveRestriction) {
             const error = new Error('Strict Commitment is active: Early unlocking is strictly forbidden until your active session or schedule ends.');

@@ -1,6 +1,6 @@
 /** Central settings writer and durable deadline reconciliation. */
 'use strict';
-if (typeof importScripts === 'function') importScripts('/utils/storage.js', '/utils/policy.js', '/utils/schema.js', '/utils/licensing.js');
+if (typeof importScripts === 'function') importScripts('/utils/storage.js', '/utils/policy.js', '/utils/schema.js', '/utils/analytics.js', '/utils/licensing.js');
 var browser = globalThis.browser || globalThis.chrome;
 StorageManager._background = true;
 const RESET = 'iyt-daily-reset', DEADLINE = 'iyt-deadline';
@@ -100,7 +100,7 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (op === 'videoAbandon') { sendResponse({ ok: false, error: 'Invalid lifecycle command' }); return; }
   const context = { content: sender.frameId === 0 && Number.isInteger(sender.tab?.id) && /^https?:\/\/(www|m)\.youtube\.com\//.test(sender.url || ''), tabId: sender.tab?.id, videoId: videoIdentity(sender.url), isPro: () => IYT_Licensing.isPro() };
   StorageManager.execute(message.command, context).then(async settings => {
-    if (!['watch', 'claimLimitWarning'].includes(message.command.op)) await scheduleDeadlines();
+    if (!['watch', 'claimLimitWarning', 'analytics'].includes(message.command.op)) await scheduleDeadlines();
     sendResponse({ ok: true, settings });
   }).catch(error => sendResponse({ ok: false, error: error.message, code: error.code }));
   return true;
@@ -111,14 +111,15 @@ function setupContextMenus() {
   if (!browser?.contextMenus?.create) return;
   try {
     const menus = [
-      { id: 'iyt-block-channel', title: '🚫 Block this channel' }
+      { id: 'iyt-block-channel', title: '🚫 Block this channel', contexts: ['page', 'link', 'action'] },
+      { id: 'iyt-block-keyword', title: '🚫 Block "%s" in video titles', contexts: ['selection'] }
     ];
     browser.contextMenus.removeAll(() => {
       for (const m of menus) {
         browser.contextMenus.create({
           id: m.id,
           title: m.title,
-          contexts: ['page', 'link', 'action'],
+          contexts: m.contexts,
           documentUrlPatterns: ['*://*.youtube.com/*', '*://youtube.com/*']
         }, () => {
           if (browser?.runtime?.lastError) { /* ignore duplicate errors */ }
@@ -165,6 +166,14 @@ if (browser?.contextMenus?.onClicked) {
             await StorageManager.updateSettings({ channelBlocklist: [...list, clean] });
           }
         }
+      } else if (info.menuItemId === 'iyt-block-keyword' && info.selectionText) {
+        const cleanWord = info.selectionText.trim().toLowerCase().slice(0, 100);
+        if (cleanWord) {
+          const current = await StorageManager.getSettings();
+          if (current.filterMode !== 'allowlist') {
+            await StorageManager.changeList('keywordBlocklist', cleanWord);
+          }
+        }
       }
     } catch (err) {
       console.warn('[IYT ContextMenu] Click action error:', err);
@@ -174,7 +183,10 @@ if (browser?.contextMenus?.onClicked) {
 
 setupContextMenus();
 
-browser.runtime.onStartup.addListener(() => { reconcile(true).catch(console.error); });
+browser.runtime.onStartup.addListener(() => {
+  browser.storage?.local?.remove?.('intentSession')?.catch?.(() => {});
+  reconcile(true).catch(console.error);
+});
 // Starts the seven-day wait on install, or on first run of this version for
 // existing users whose original installation date is unknown.
 StorageManager.reviewPrompt().catch(console.error);

@@ -56,7 +56,7 @@ globalThis.IYT_validate = function (input, portable = false) {
             if (typeof schedule.label !== 'string' || schedule.label.length > 200 || typeof schedule.enabled !== 'boolean') fail(name);
             if (!Array.isArray(schedule.days) || !schedule.days.length || schedule.days.length > 7 || schedule.days.some(day => !Number.isInteger(day) || day < 0 || day > 6)) fail(`${name}.days`);
             if (![schedule.startTime, schedule.endTime].every(t => typeof t === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(t))) fail(`${name}.time`);
-            if (!['full','strict'].includes(schedule.mode)) fail(`${name}.mode`);
+            if (!['full','strict','study_allowlist'].includes(schedule.mode)) fail(`${name}.mode`);
           }
         } else if (v.some(x => typeof x !== 'string' || !x.trim() || x.length > 200)) fail(name);
         else if (['channelBlocklist', 'keywordBlocklist', 'channelAllowlist', 'keywordAllowlist'].includes(key)) {
@@ -73,12 +73,14 @@ globalThis.IYT_validate = function (input, portable = false) {
           if (!Number.isInteger(v) || v < 0 || v > 23) fail(name);
         } else if (name === 'intentGate.durationSeconds') {
           if (!Number.isInteger(v) || v < 0 || v > 60) fail(name);
-        } else if (name === 'intentGate.recheckMinutes') {
+        } else if (name === 'intentGate.recheckMinutes' || name === 'leisureLimitMinutes') {
           if (!Number.isInteger(v) || v < 0 || v > 1440) fail(name);
         } else {
           if (name !== 'stats.todayWatchSeconds' && (!Number.isInteger(v) || v < 1 || v > 1440)) fail(name);
           if (name === 'stats.todayWatchSeconds' && v > 8640000) fail(name);
         }
+      } else if (name === 'intentGate.scope') {
+        if (!['tab', 'site'].includes(v)) fail(name);
       } else if (typeof v !== 'string' || v.length > 100) fail(name);
       result[key] = v;
     }

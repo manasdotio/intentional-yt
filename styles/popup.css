@@ -929,21 +929,34 @@ body.mode-simple .advanced-only {
   display: none !important;
 }
 
+body.mode-simple.is-searching .advanced-only.search-match {
+  display: flex !important;
+}
+
+body.mode-simple.is-searching .accordion-section.advanced-only.search-match,
+body.mode-simple.is-searching .setting-group.advanced-only.search-match {
+  display: block !important;
+}
+
+body.mode-simple.is-searching .detailed-header.advanced-only.search-match {
+  display: flex !important;
+}
+
 body.mode-advanced .simple-only {
   display: none !important;
 }
 
-/* In Simple mode, the preset dropdown takes prominent full width */
+/* In Simple mode, keep search bar + preset dropdown balanced side by side */
 body.mode-simple .search-filter-card {
   padding: 10px 14px 6px;
 }
 
 body.mode-simple .preset-dropdown-wrap {
-  width: 100%;
+  flex: 0 0 auto;
 }
 
 body.mode-simple .preset-dropdown {
-  width: 100%;
+  width: auto;
 }
 
 /* In Simple mode, seamlessly blend common-controls and unnested sections into a single flat card */
@@ -3457,6 +3470,21 @@ body.ext-off .about-wrap {
 .schedule-mode-badge.badge-strict {
   background: var(--accent-subtle);
   color: var(--accent);
+}
+
+.schedule-mode-badge.badge-allowlist {
+  background: rgba(48, 209, 88, 0.14);
+  color: #16a34a;
+}
+
+@media (prefers-color-scheme: dark) {
+  .schedule-mode-badge.badge-allowlist {
+    color: #4ade80;
+  }
+}
+
+:root[data-theme="dark"] .schedule-mode-badge.badge-allowlist {
+  color: #4ade80;
 }
 
 .schedule-card-bottom {
@@ -6912,6 +6940,146 @@ body.is-options-page .tab-pro-text {
   border-color: #30d158 !important;
   background: rgba(48, 209, 88, 0.05);
 }
+
+/* ── Quick Keyword Starter Packs ────────────────────────── */
+.keyword-packs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.keyword-packs-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+}
+
+.keyword-packs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.keyword-pack-chip {
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-hairline);
+  background: var(--surface-inset);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: all var(--duration-snap) var(--ease-out-gentle);
+}
+
+.keyword-pack-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-elevated);
+}
+
+.keyword-pack-chip.is-added {
+  border-color: rgba(48, 209, 88, 0.45);
+  background: rgba(48, 209, 88, 0.1);
+  color: var(--ink-primary);
+}
+
+/* ── Pro UI Visual Polish & Locked Previews ──────────────── */
+.is-pro-locked {
+  opacity: 0.72;
+  position: relative;
+}
+
+.is-pro-locked::after {
+  content: '🔒';
+  font-size: 9px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
+  opacity: 0.55;
+}
+
+#row-limit-exempt-study {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-leisure-cap-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 26px;
+  margin-top: 2px;
+  border-radius: 6px;
+  background: var(--surface-inset);
+}
+
+.focus-leisure-cap-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.focus-sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-bottom: 6px;
+}
+
+.focus-timer-sub-header {
+  margin-top: 2px;
+}
+
+.focus-sub-title {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.focus-sub-hint {
+  font-size: 10.5px;
+  color: var(--ink-tertiary);
+}
+
+.focus-sub-note {
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ink-tertiary);
+  padding: 2px 2px 4px 24px;
+}
+
+.study-allowlist-note {
+  font-size: 11px;
+  line-height: 1.45;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(48, 209, 88, 0.12);
+  border: 1px solid rgba(48, 209, 88, 0.3);
+  color: var(--ink-primary);
+}
+
+.schedules-paused-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 7px;
+  background: var(--surface-inset);
+  border: 1px dashed var(--rule-hairline);
+  color: var(--ink-secondary);
+}
+
+
 
 .iyt-friction-meta {
   display: flex;

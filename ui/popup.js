@@ -335,6 +335,9 @@ function getSettingFriendlyName(settingKey) {
     return `${t('schedule_card_delete') || 'Delete'} ${sched?.label || 'Schedule'}`;
   }
   if (settingKey === 'resetStats' || settingKey === 'stats') return t('stats_button_reset') || 'Reset watch time';
+  if (settingKey === 'exemptStudyChannels') return 'Exempt Study channels from daily limit';
+  if (settingKey === 'leisureLimitMinutes') return 'Leisure / Untagged watch cap';
+  if (settingKey === 'intentGate.scope') return 'Intent Gate scope';
   if (settingKey === 'focusEnd' || settingKey === 'focusSessionUntil') return t('focus_session_end');
   if (settingKey.startsWith('schedule')) return t('toggle_scheduled_blocking') || 'Scheduled Blocking';
   if (settingKey === 'resetDefaults' || settingKey === 'reset') {
@@ -370,398 +373,7 @@ async function hashPin(pin) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-/* ── Block Tab Accordion Cards & Active Badges ─────────── */
-
-const ACCORDION_SECTIONS = ['feed', 'video', 'interface'];
-
-function getSectionActiveCount(secName, s) {
-  const settings = s || _s;
-  if (!settings) return 0;
-  const toggleKeys = SECTION_TOGGLES[secName] || [];
-  let count = 0;
-  for (const key of toggleKeys) {
-    if (settings[key]) {
-      count++;
-    }
-  }
-  return count;
-}
-
-function updateAccordionBadges(s) {
-  const settings = s || _s;
-  if (!settings) return;
-
-  for (const sec of ACCORDION_SECTIONS) {
-    const secEl = $(`sec-${sec}`);
-    const badgeEl = $(`count-${sec}`);
-    if (!secEl || !badgeEl) continue;
-
-    const count = getSectionActiveCount(sec, settings);
-    const total = (SECTION_TOGGLES[sec] || []).length;
-    const isCollapsed = secEl.classList.contains('collapsed');
-
-    if (count > 0) {
-      badgeEl.textContent = isCollapsed ? `${count}/${total}` : `${count} active`;
-      badgeEl.style.display = 'inline-flex';
-    } else {
-      badgeEl.style.display = 'none';
-    }
-  }
-}
-
-async function toggleAccordion(secName) {
-  const secEl = $(`sec-${secName}`);
-  const btn = secEl?.querySelector('.sh-btn');
-  if (!secEl || !btn) return;
-
-  const isCollapsed = secEl.classList.toggle('collapsed');
-  btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
-
-  updateAccordionBadges(_s);
-  updateToggleAllAccordionsBtn();
-  await saveAccordionState();
-}
-
-async function saveAccordionState() {
-  const collapsedMap = {};
-  for (const sec of ACCORDION_SECTIONS) {
-    const el = $(`sec-${sec}`);
-    if (el) {
-      collapsedMap[sec] = el.classList.contains('collapsed');
-    }
-  }
-  try {
-    await browser.storage.local.set({ accordionCollapsed: collapsedMap });
-  } catch (err) {
-    console.warn('[IYT] Failed to save accordionCollapsed state:', err);
-  }
-}
-
-function restoreAccordionState(state) {
-  const collapsedMap = { ...state };
-  // Keep moved controls reachable when their old category was expanded.
-  if (state && ('social' in state || 'appearance' in state)) {
-    collapsedMap.video = !['video', 'social', 'interface', 'feed'].some(key => state[key] === false);
-    collapsedMap.interface = !['interface', 'appearance', 'feed'].some(key => state[key] === false);
-  }
-  for (const sec of ACCORDION_SECTIONS) {
-    const secEl = $(`sec-${sec}`);
-    const btn = secEl?.querySelector('.sh-btn');
-    if (!secEl || !btn) continue;
-
-    const shouldCollapse = state ? !!collapsedMap[sec] : true;
-    secEl.classList.toggle('collapsed', shouldCollapse);
-    btn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
-  }
-  updateAccordionBadges(_s);
-  updateToggleAllAccordionsBtn();
-}
-
-function updateToggleAllAccordionsBtn() {
-  const btn = $('btn-toggle-all-accordions');
-  const label = $('label-toggle-all-accordions');
-  if (!btn || !label) return;
-  const anyOpen = ACCORDION_SECTIONS.some(sec => {
-    const el = $(`sec-${sec}`);
-    return el && !el.classList.contains('collapsed');
-  });
-  const key = anyOpen ? 'action_collapse_all' : 'action_expand_all';
-  const text = getMsg(key) || (anyOpen ? 'Collapse All' : 'Expand All');
-  label.textContent = text;
-  label.setAttribute('data-i18n', key);
-  btn.title = text;
-  btn.setAttribute('aria-label', text);
-  btn.setAttribute('data-action', anyOpen ? 'collapse' : 'expand');
-}
-
-async function toggleAllAccordions() {
-  const btn = $('btn-toggle-all-accordions');
-  if (!btn) return;
-  const shouldCollapse = btn.getAttribute('data-action') === 'collapse';
-  for (const sec of ACCORDION_SECTIONS) {
-    const secEl = $(`sec-${sec}`);
-    const shBtn = secEl?.querySelector('.sh-btn');
-    if (secEl && shBtn) {
-      secEl.classList.toggle('collapsed', shouldCollapse);
-      shBtn.setAttribute('aria-expanded', shouldCollapse ? 'false' : 'true');
-    }
-  }
-  updateAccordionBadges(_s);
-  updateToggleAllAccordionsBtn();
-  await saveAccordionState();
-}
-
-/* ── Focus Tab Modular Feature Cards ───────────────────── */
-
-const FOCUS_CARD_NAMES = ['intent', 'time', 'lock', 'schedule'];
-
-function updateFocusCardBadges(s) {
-  const settings = s || _s;
-  if (!settings) return;
-
-  // 0. Intent Gate Card
-  const intentBadge = $('badge-focus-intent');
-  const intentCard = $('card-focus-intent');
-  if (intentBadge) {
-    const intentOn = !!settings.intentGate?.enabled;
-    const dur = settings.intentGate?.durationSeconds || 5;
-    const recheck = settings.intentGate?.recheckMinutes || 0;
-    if (intentOn) {
-      intentBadge.textContent = recheck > 0 ? `${dur}s / ${recheck}m` : `${dur}s Pause`;
-      intentBadge.className = 'focus-card-badge badge-active';
-      intentCard?.classList.add('is-active');
-    } else {
-      intentBadge.textContent = t('status_off') || 'Off';
-      intentBadge.className = 'focus-card-badge';
-      intentCard?.classList.remove('is-active');
-    }
-  }
-
-  // 1. Time & Limits Card
-  const timeBadge = $('badge-focus-time');
-  const timeCard = $('card-focus-time');
-  if (timeBadge) {
-    const softOn = !!settings.softReminder?.enabled;
-    const dailyOn = !!settings.dailyLimit?.enabled;
-    const softMin = settings.softReminder?.intervalMinutes || 30;
-    const dailyMin = settings.dailyLimit?.limitMinutes || 60;
-
-    if (softOn && dailyOn) {
-      timeBadge.textContent = '2 Active';
-      timeBadge.className = 'focus-card-badge badge-active';
-      timeCard?.classList.add('is-active');
-    } else if (softOn) {
-      timeBadge.textContent = `Every ${softMin}m`;
-      timeBadge.className = 'focus-card-badge badge-active';
-      timeCard?.classList.add('is-active');
-    } else if (dailyOn) {
-      timeBadge.textContent = `Limit ${dailyMin}m`;
-      timeBadge.className = 'focus-card-badge badge-active';
-      timeCard?.classList.add('is-active');
-    } else {
-      timeBadge.textContent = t('status_off') || 'Off';
-      timeBadge.className = 'focus-card-badge';
-      timeCard?.classList.remove('is-active');
-    }
-  }
-
-  // 2. Focus Lock Card
-  const lockBadge = $('badge-focus-lock');
-  const lockCard = $('card-focus-lock');
-  if (lockBadge) {
-    const lockOn = !!settings.focusLock?.enabled;
-    const cooldown = settings.focusLock?.cooldownMinutes || 10;
-    if (lockOn) {
-      lockBadge.textContent = `${cooldown}m Delay`;
-      lockBadge.className = 'focus-card-badge badge-warning';
-      lockCard?.classList.add('is-active');
-    } else {
-      lockBadge.textContent = t('status_off') || 'Off';
-      lockBadge.className = 'focus-card-badge';
-      lockCard?.classList.remove('is-active');
-    }
-  }
-
-  // 3. Scheduled Blocking Card
-  const schedBadge = $('badge-focus-schedule');
-  const schedCard = $('card-focus-schedule');
-  if (schedBadge) {
-    const schedOn = !!settings.scheduledBlocking?.enabled;
-    const schedules = settings.scheduledBlocking?.schedules || [];
-    const activeScheds = schedules.filter(x => x.enabled);
-
-    if (schedOn) {
-      schedBadge.textContent = activeScheds.length > 0 ? `${activeScheds.length} Active` : 'Enabled';
-      schedBadge.className = 'focus-card-badge badge-active';
-      schedCard?.classList.add('is-active');
-    } else {
-      schedBadge.textContent = schedules.length > 0 ? `${schedules.length} Saved` : (t('status_off') || 'Off');
-      schedBadge.className = 'focus-card-badge';
-      schedCard?.classList.remove('is-active');
-    }
-  }
-}
-
-async function toggleFocusCard(cardName) {
-  const cardEl = $(`card-focus-${cardName}`);
-  if (!cardEl) return;
-  const isCollapsed = cardEl.classList.toggle('collapsed');
-  const header = cardEl.querySelector('.focus-card-header');
-  if (header) {
-    header.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
-  }
-  await saveFocusCardState();
-}
-
-async function saveFocusCardState() {
-  const state = {};
-  for (const name of FOCUS_CARD_NAMES) {
-    const cardEl = $(`card-focus-${name}`);
-    if (cardEl) {
-      state[name] = cardEl.classList.contains('collapsed');
-    }
-  }
-  try {
-    await browser.storage.local.set({ focusCardsCollapsed: state });
-  } catch (err) {
-    console.warn('[IYT] Failed to save focusCardsCollapsed state:', err);
-  }
-}
-
-function restoreFocusCardState(storedState) {
-  const state = storedState || {};
-  for (const name of FOCUS_CARD_NAMES) {
-    const cardEl = $(`card-focus-${name}`);
-    if (cardEl && state[name]) {
-      cardEl.classList.add('collapsed');
-      const header = cardEl.querySelector('.focus-card-header');
-      if (header) header.setAttribute('aria-expanded', 'false');
-    }
-  }
-}
-
-/* ── Quick Modes / Presets & Quick Strip ───────────────── */
-
-function detectActivePreset(s) {
-  const settings = s || _s;
-  if (!settings) return 'custom';
-  for (const [name, def] of Object.entries(PRESET_DEFINITIONS)) {
-    let match = true;
-    for (const [k, v] of Object.entries(def)) {
-      if (Boolean(settings[k]) !== Boolean(v)) {
-        match = false;
-        break;
-      }
-    }
-    if (match) return name;
-  }
-  return 'custom';
-}
-
-function updatePresetUI(s) {
-  // Option A: preset dropdown is a one-shot 'load' action, not a state mirror.
-  // We never sync selectPreset.value to current settings — the placeholder always
-  // shows, eliminating the dual-state confusion between the dropdown and the toggles.
-  const selectPreset = $('select-preset');
-  if (selectPreset && selectPreset.value !== '') {
-    // Reset to placeholder after any external renderAll (e.g. storage sync)
-    selectPreset.value = '';
-  }
-  // Icon and tooltip are static — they describe the action, not current state.
-}
-
-function getPresetRelaxedKeys(targetPreset) {
-  if (!_s) return [];
-  const relaxed = [];
-  for (const [key, val] of Object.entries(targetPreset)) {
-    if (_s[key] === true && val === false) {
-      relaxed.push(key);
-    }
-  }
-  return relaxed;
-}
-
-async function doApplyPreset(preset, presetName) {
-  const updated = await StorageManager.applyPreset(presetName, preset);
-  await dismissWelcomeCard();
-  _s = updated;
-  broadcastSettingsToTabs(updated);
-  renderAll(updated);
-  // Reset dropdown to placeholder — it's a one-shot loader, not a state mirror
-  const selectPreset = $('select-preset');
-  if (selectPreset) selectPreset.value = '';
-  const pLabel = getPresetLabel(presetName);
-  showToast(t('preset_applied', [pLabel]) || `Switched to ${pLabel} mode`);
-}
-
-async function applyPreset(presetName) {
-  // '' is the placeholder option — nothing to do
-  if (!presetName) return;
-
-  const targetPreset = PRESET_DEFINITIONS[presetName];
-  if (!targetPreset) return;
-
-  if (detectActivePreset(_s) === presetName) return;
-
-  const relaxedKeys = getPresetRelaxedKeys(targetPreset);
-  if (isFocusLockActive() && relaxedKeys.length > 0) {
-    await interceptSettingChange(
-      `preset:${presetName}`,
-      presetName,
-      () => { updatePresetUI(_s); },
-      async () => {
-        await doApplyPreset(targetPreset, presetName);
-      }
-    );
-  } else {
-    await doApplyPreset(targetPreset, presetName);
-  }
-}
-
-/* ── 1st-Run Welcome Card ──────────────────────────────── */
-
-function initializeWelcomeSetup(s) {
-  $('setup-hide-shorts').checked = !!s.blockShorts;
-  $('setup-hide-home').checked = !!s.blockHomeFeed;
-  $('setup-hide-recommended').checked = !!s.blockRecommended;
-  const select = $('setup-daily-limit');
-  const minutes = s.dailyLimit?.enabled ? s.dailyLimit.limitMinutes : 0;
-  if (![...select.options].some(option => option.value === String(minutes))) {
-    const option = document.createElement('option');
-    option.value = String(minutes);
-    option.textContent = t('time_option_minutes', [String(minutes)]) || `${minutes} min`;
-    select.append(option);
-  }
-  select.value = String(minutes);
-}
-
-async function saveWelcomeSetup(event) {
-  event.preventDefault();
-  const button = $('btn-save-setup');
-  if (button.disabled) return;
-  button.disabled = true;
-  try {
-    const minutes = Number($('setup-daily-limit').value);
-    const fresh = await StorageManager.getSettings();
-    const updates = {
-      blockShorts: $('setup-hide-shorts').checked,
-      blockHomeFeed: $('setup-hide-home').checked,
-      blockRecommended: $('setup-hide-recommended').checked,
-      dailyLimit: { ...fresh.dailyLimit, enabled: minutes > 0, limitMinutes: minutes || fresh.dailyLimit.limitMinutes }
-    };
-    if (updates.blockHomeFeed) updates.limitHomeFeed = false;
-    // Send only changed values through the shared, Focus Lock-protected writer.
-    for (const key of Object.keys(updates)) {
-      if (JSON.stringify(updates[key]) === JSON.stringify(fresh[key])) delete updates[key];
-    }
-    const updated = Object.keys(updates).length ? await StorageManager.updateSettings(updates) : fresh;
-    _s = updated;
-    renderAll(updated);
-    broadcastSettingsToTabs(updated);
-    await dismissWelcomeCard();
-    showToast(t('setup_saved') || 'Your starting settings are saved.');
-    $('toggle-blockShorts')?.focus();
-  } catch (error) {
-    if (error.code !== 'IYT_DEFERRED') showToast(t('setup_save_failed') || 'Could not save. Please try again.');
-  } finally {
-    button.disabled = false;
-  }
-}
-
-async function dismissWelcomeCard() {
-  const card = $('welcome-card');
-  if (card && card.style.display !== 'none') {
-    card.style.transition = 'opacity 0.2s ease, max-height 0.25s ease, margin 0.25s ease, padding 0.25s ease';
-    card.style.opacity = '0';
-    card.style.maxHeight = '0';
-    card.style.padding = '0 12px';
-    card.style.margin = '0 12px';
-    setTimeout(() => { card.style.display = 'none'; }, 260);
-    try {
-      await browser.storage.local.set({ welcomeDismissed: true });
-    } catch (e) {}
-  }
-}
+/* Onboarding, presets & card badges extracted to ui/popup-onboarding.js */
 
 /* ── In-Popup Toggle Quick Search ──────────────────────── */
 
@@ -864,16 +476,21 @@ function filterToggles(query) {
   const detailedHeader = document.querySelector('.detailed-header');
 
   if (clearBtn) clearBtn.style.display = q ? 'flex' : 'none';
+  document.body?.classList?.toggle('is-searching', Boolean(q));
 
   if (!q) {
     renderSearchShortcuts([]);
     if (noResultsEl) noResultsEl.style.display = 'none';
-    if (detailedHeader) detailedHeader.style.display = 'flex';
+    if (detailedHeader) {
+      detailedHeader.style.display = 'flex';
+      detailedHeader.classList.remove('search-match');
+    }
 
     for (const sec of ACCORDION_SECTIONS) {
       const secEl = $(`sec-${sec}`);
       if (secEl) {
         secEl.style.display = '';
+        secEl.classList.remove('search-match');
         if (_searchPrevCollapsed && _searchPrevCollapsed[sec] !== undefined) {
           const btn = secEl.querySelector('.sh-btn');
           secEl.classList.toggle('collapsed', _searchPrevCollapsed[sec]);
@@ -884,6 +501,7 @@ function filterToggles(query) {
       if (body) {
         body.querySelectorAll('.row').forEach(row => {
           row.style.display = '';
+          row.classList.remove('search-match');
         });
       }
     }
@@ -891,6 +509,7 @@ function filterToggles(query) {
     const belowVideo = $('below-video-controls');
     if (belowVideo) {
       belowVideo.style.display = '';
+      belowVideo.classList.remove('search-match');
       if (_searchPrevBelowVideoOpen !== null) belowVideo.open = _searchPrevBelowVideoOpen;
     }
     _searchPrevBelowVideoOpen = null;
@@ -898,7 +517,10 @@ function filterToggles(query) {
     const common = $('common-controls');
     if (common) {
       common.style.display = '';
-      common.querySelectorAll('.row').forEach(row => { row.style.display = ''; });
+      common.querySelectorAll('.row').forEach(row => {
+        row.style.display = '';
+        row.classList.remove('search-match');
+      });
     }
     _searchPrevCollapsed = null;
     renderSubRows();
@@ -941,6 +563,7 @@ function filterToggles(query) {
       const combined = (row.textContent + ' ' + aliases + ' ' + context).toLowerCase();
       const matches = queryTerms.every(term => combined.includes(term));
       row.style.display = matches ? '' : 'none';
+      row.classList.toggle('search-match', matches);
       if (matches) {
         secMatches++;
         totalMatches++;
@@ -950,21 +573,27 @@ function filterToggles(query) {
     }
     if (belowVideo) {
       belowVideo.style.display = belowMatches ? '' : 'none';
+      belowVideo.classList.toggle('search-match', belowMatches > 0);
       if (belowMatches) belowVideo.open = true;
     }
 
     if (secMatches > 0) {
       secEl.style.display = '';
+      secEl.classList.add('search-match');
       secEl.classList.remove('collapsed');
       const btn = secEl.querySelector('.sh-btn');
       btn?.setAttribute('aria-expanded', 'true');
     } else {
       secEl.style.display = 'none';
+      secEl.classList.remove('search-match');
     }
   }
 
   if (noResultsEl) noResultsEl.style.display = totalMatches === 0 ? 'flex' : 'none';
-  if (detailedHeader) detailedHeader.style.display = categoryMatches === 0 ? 'none' : 'flex';
+  if (detailedHeader) {
+    detailedHeader.style.display = categoryMatches === 0 ? 'none' : 'flex';
+    detailedHeader.classList.toggle('search-match', categoryMatches > 0);
+  }
 }
 
 /* ── Simple vs Advanced Mode ─────────────────────────── */
@@ -985,16 +614,18 @@ function applyUIMode(mode) {
     btnAdvanced.classList.toggle('active', !isSimple);
     btnAdvanced.setAttribute('aria-checked', !isSimple ? 'true' : 'false');
   }
-
-  // If in simple mode and currently on an advanced-only tab (like blocklists), switch to block
-  if (isSimple && _activeTab === 'blocklists') {
-    switchTab('block');
-  }
 }
 
 /* ── Tab Management ──────────────────────────────────── */
 
-async function switchTab(tabName) {
+const RENDERABLE_TABS = ['block', 'blocklists', 'focus', 'stats', 'settings'];
+const _dirtyTabs = new Set(RENDERABLE_TABS);
+
+function markAllTabsDirty() {
+  for (const tab of RENDERABLE_TABS) _dirtyTabs.add(tab);
+}
+
+function applyActiveTabDOM(tabName) {
   _activeTab = tabName;
   document.querySelectorAll('#tab-bar .tab-btn').forEach(btn => {
     const isActive = btn.getAttribute('data-tab') === tabName;
@@ -1006,11 +637,31 @@ async function switchTab(tabName) {
     const isActive = panel.id === `panel-${tabName}`;
     panel.classList.toggle('active', isActive);
   });
+}
 
-  try {
-    await browser.storage.local.set({ activeTab: tabName });
-  } catch (err) {
-    console.warn('[IYT] Failed to save activeTab:', err);
+function flushTabRender(tabName, s = _s) {
+  if (!s) return;
+  if (!_dirtyTabs.has(tabName)) return;
+  _dirtyTabs.delete(tabName);
+  if (tabName === 'block') renderBlockTab(s);
+  else if (tabName === 'blocklists') renderBlocklistsTab(s);
+  else if (tabName === 'focus') renderFocusTab(s);
+  else if (tabName === 'stats') renderStatsPanel(s);
+  else if (tabName === 'settings') renderSettingsTab(s);
+}
+
+async function switchTab(tabName, { persist = true } = {}) {
+  const validPanel = $(`panel-${tabName}`);
+  const target = validPanel ? tabName : 'block';
+  applyActiveTabDOM(target);
+  if (_s) flushTabRender(target, _s);
+
+  if (persist) {
+    try {
+      await browser.storage.local.set({ activeTab: target });
+    } catch (err) {
+      console.warn('[IYT] Failed to save activeTab:', err);
+    }
   }
 }
 
@@ -1137,7 +788,7 @@ StorageManager.onProtectedChange = async command => {
   } else if (fresh.focusLock?.unlockType === 'strict') {
     const hasActive = (fresh.focusSessionUntil && fresh.focusSessionUntil > Date.now()) ||
       (typeof IYT_Policy !== 'undefined' && IYT_Policy.schedules(fresh).length > 0) ||
-      (fresh.dailyLimit?.enabled && fresh.stats?.todayWatchSeconds >= fresh.dailyLimit.limitMinutes * 60);
+      (fresh.dailyLimit?.enabled && fresh.stats?.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(fresh) * 60);
 
     if (hasActive) {
       showToast('🔒 Strict Commitment is active: Early unlocking is strictly disabled until your session finishes.');
@@ -1222,281 +873,49 @@ function renderPendingUnlockBanner() {
   }
 }
 
-/* ── Scheduled Blocking Form & Cards ─────────────────── */
-
-function formatScheduleDays(days) {
-  if (!days || days.length === 0) return '';
-  if (days.length === 7) return t('schedule_days_all') || 'Every day';
-  const isWeekdays = days.length === 5 && [1, 2, 3, 4, 5].every(d => days.includes(d));
-  if (isWeekdays) return t('schedule_days_weekdays') || 'Mon-Fri';
-  const isWeekends = days.length === 2 && days.includes(0) && days.includes(6);
-  if (isWeekends) return t('schedule_days_weekends') || 'Sun, Sat';
-
-  const dayNames = {
-    0: t('day_sun') || 'Sun',
-    1: t('day_mon') || 'Mon',
-    2: t('day_tue') || 'Tue',
-    3: t('day_wed') || 'Wed',
-    4: t('day_thu') || 'Thu',
-    5: t('day_fri') || 'Fri',
-    6: t('day_sat') || 'Sat'
-  };
-  const sorted = [...days].sort((a, b) => (a === 0 ? 7 : a) - (b === 0 ? 7 : b));
-  return sorted.map(d => dayNames[d]).join(', ');
-}
-
-function renderSchedulesList(s) {
-  renderScheduleProfiles(s);
-  const container = $('schedules-list');
-  if (!container) return;
-  container.innerHTML = '';
-
-  const schedules = s.scheduledBlocking?.schedules || [];
-  if (schedules.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'schedules-empty-card';
-    empty.innerHTML = `
-      <div class="schedules-empty-bubble">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <div class="empty-text-wrap">
-        <span class="empty-title"></span>
-        <span class="empty-subtitle"></span>
-      </div>
-    `;
-    empty.querySelector('.empty-title').textContent = t('scheduled_blocking_no_schedules') || 'No active schedules';
-    empty.querySelector('.empty-subtitle').textContent = t('scheduled_blocking_empty_sub') || 'Automate distraction-free study blocks or quiet hours.';
-    container.appendChild(empty);
-    return;
-  }
-
-  schedules.forEach(item => {
-    const card = document.createElement('div');
-    card.className = `schedule-card${item.enabled ? '' : ' schedule-disabled'}`;
-
-    const modeBadgeClass = item.mode === 'full' ? 'badge-full' : 'badge-strict';
-    const modeBadgeText = item.mode === 'full'
-      ? (t('tab_block') || 'Full Block')
-      : (t('tab_focus') || 'Strict Focus');
-
-    card.innerHTML = `
-      <div class="schedule-card-top">
-        <span class="schedule-card-label"></span>
-        <input type="checkbox"  class="chk schedule-card-toggle"   />
-      </div>
-      <div class="schedule-card-middle">
-        <span class="schedule-card-time-info">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          <span class="schedule-time-label"></span>
-        </span>
-        <span class="schedule-mode-badge"></span>
-      </div>
-      <div class="schedule-card-bottom">
-        <button type="button" class="btn-card-action btn-edit" >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-          <span></span>
-        </button>
-        <button type="button" class="btn-card-action btn-delete" >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          <span></span>
-        </button>
-      </div>
-    `;
-
-    card.querySelector('.schedule-card-label').textContent = item.label || 'Schedule';
-    card.querySelector('.schedule-time-label').textContent = formatScheduleDays(item.days) + ' / ' + item.startTime + ' - ' + item.endTime;
-    const modeBadge = card.querySelector('.schedule-mode-badge');
-    modeBadge.classList.add(modeBadgeClass); modeBadge.textContent = modeBadgeText;
-    card.querySelector('.btn-edit span').textContent = t('schedule_card_edit') || 'Edit';
-    card.querySelector('.btn-delete span').textContent = t('schedule_card_delete') || 'Delete';
-    // Toggle individual schedule
-    const toggle = card.querySelector('.schedule-card-toggle');
-    toggle.checked = item.enabled;
-    toggle.setAttribute('aria-label', item.label);
-    toggle.addEventListener('change', async () => {
-      const willEnable = toggle.checked;
-      if (!willEnable && isFocusLockActive()) {
-        interceptSettingChange(
-          `schedule.toggle:${item.id}`,
-          false,
-          () => { toggle.checked = true; },
-          async () => {
-            await updateSingleScheduleEnabled(item.id, false);
-          }
-        );
-      } else {
-        await updateSingleScheduleEnabled(item.id, willEnable);
-      }
-    });
-
-    // Edit schedule
-    card.querySelector('.btn-edit').addEventListener('click', () => {
-      openScheduleForm(item);
-    });
-
-    // Delete schedule
-    card.querySelector('.btn-delete').addEventListener('click', () => {
-      if (isFocusLockActive()) {
-        interceptSettingChange(
-          `schedule.delete:${item.id}`,
-          null,
-          null,
-          async () => {
-            await deleteSchedule(item.id);
-          }
-        );
-      } else {
-        deleteSchedule(item.id);
-      }
-    });
-
-    container.appendChild(card);
-  });
-}
-
-const SCHEDULE_PROFILES = {
-  work: {
-    id: 'profile_deep_work',
-    label: '💼 Deep Work',
-    days: [1, 2, 3, 4, 5],
-    startTime: '09:00',
-    endTime: '17:00',
-    mode: 'strict'
-  },
-  evening: {
-    id: 'profile_evening',
-    label: '🌅 Evening Wind-Down',
-    days: [0, 1, 2, 3, 4, 5, 6],
-    startTime: '19:00',
-    endTime: '22:00',
-    mode: 'strict'
-  },
-  night: {
-    id: 'profile_night',
-    label: '🌙 Night Lockdown',
-    days: [0, 1, 2, 3, 4, 5, 6],
-    startTime: '23:00',
-    endTime: '07:00',
-    mode: 'full'
-  }
-};
-
-function renderScheduleProfiles(s) {
-  const schedules = s?.scheduledBlocking?.schedules || [];
-  const schedEnabled = Boolean(s?.scheduledBlocking?.enabled);
-
-  ['work', 'evening', 'night'].forEach(key => {
-    const btn = $(`btn-profile-${key}`);
-    const card = $(`profile-card-${key}`);
-    const prof = SCHEDULE_PROFILES[key];
-    if (!btn || !prof) return;
-
-    const existing = schedules.find(x => x.id === prof.id || x.label === prof.label);
-    const isActive = schedEnabled && existing && existing.enabled;
-
-    btn.textContent = isActive ? 'Active' : 'Enable';
-    btn.classList.toggle('is-active', Boolean(isActive));
-    if (card) card.classList.toggle('is-active', Boolean(isActive));
-  });
-}
-
-async function toggleScheduleProfile(profileKey) {
-  const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
-  if (!isPro) {
-    openProModal();
-    return;
-  }
-
-  const prof = SCHEDULE_PROFILES[profileKey];
-  if (!prof) return;
-
-  const current = await StorageManager.getSettings();
-  const schedBlocking = current.scheduledBlocking ? { ...current.scheduledBlocking } : { enabled: false, schedules: [] };
-  const schedules = Array.isArray(schedBlocking.schedules) ? [...schedBlocking.schedules] : [];
-
-  const existingIdx = schedules.findIndex(x => x.id === prof.id || x.label === prof.label);
-
-  if (existingIdx >= 0) {
-    const existing = schedules[existingIdx];
-    existing.enabled = !existing.enabled;
-    if (existing.enabled) schedBlocking.enabled = true;
-    showToast(existing.enabled ? `${prof.label} enabled! ✦` : `${prof.label} paused`);
-  } else {
-    schedules.push({
-      id: prof.id,
-      label: prof.label,
-      days: [...prof.days],
-      startTime: prof.startTime,
-      endTime: prof.endTime,
-      mode: prof.mode,
-      enabled: true
-    });
-    schedBlocking.enabled = true;
-    showToast(`${prof.label} profile activated! ✦`);
-  }
-
-  schedBlocking.schedules = schedules;
-  _s = await StorageManager.updateSettings({ scheduledBlocking: schedBlocking });
-  renderScheduleCards(_s);
-  renderSchedulesList(_s);
-}
-
-async function updateSingleScheduleEnabled(id, enabled) {
-  _s = await StorageManager.setScheduleEnabled(id, enabled);
-  renderSchedulesList(_s);
-}
-async function deleteSchedule(id) {
-  _s = await StorageManager.deleteSchedule(id);
-  renderSchedulesList(_s);
-}
-
-function openScheduleForm(scheduleToEdit = null) {
-  const formWrap = $('schedule-form-wrap');
-  const title = $('schedule-form-title');
-  const errorEl = $('schedule-form-error');
-  errorEl.style.display = 'none';
-
-  if (scheduleToEdit) {
-    title.textContent = t('schedule_form_title_edit') || 'Edit Schedule';
-    $('schedule-edit-id').value = scheduleToEdit.id;
-    $('schedule-input-label').value = scheduleToEdit.label || '';
-    $('schedule-input-start').value = scheduleToEdit.startTime || '09:00';
-    $('schedule-input-end').value = scheduleToEdit.endTime || '17:00';
-
-    const radios = document.getElementsByName('schedule-mode');
-    radios.forEach(r => { r.checked = (r.value === scheduleToEdit.mode); });
-
-    document.querySelectorAll('#schedule-day-chips .day-chip').forEach(chip => {
-      const d = parseInt(chip.getAttribute('data-day'), 10);
-      chip.classList.toggle('active', (scheduleToEdit.days || []).includes(d));
-    });
-  } else {
-    title.textContent = t('schedule_form_title_add') || 'New Schedule';
-    $('schedule-edit-id').value = '';
-    $('schedule-input-label').value = '';
-    $('schedule-input-start').value = '09:00';
-    $('schedule-input-end').value = '17:00';
-
-    const radios = document.getElementsByName('schedule-mode');
-    if (radios.length > 0) radios[0].checked = true;
-
-    // Default weekdays
-    document.querySelectorAll('#schedule-day-chips .day-chip').forEach(chip => {
-      const d = parseInt(chip.getAttribute('data-day'), 10);
-      chip.classList.toggle('active', [1, 2, 3, 4, 5].includes(d));
-    });
-  }
-
-  formWrap.style.display = 'flex';
-  $('schedule-input-label').focus();
-}
-
-function closeScheduleForm() {
-  $('schedule-form-wrap').style.display = 'none';
-  $('schedule-edit-id').value = '';
-}
+/* Scheduled blocking UI extracted to ui/popup-schedules.js */
 
 /* ── Channel & Keyword Blocklists Rendering & Actions ── */
+
+const KEYWORD_PACKS = {
+  spoilers: ['spoiler', 'spoilers', 'ending explained', 'leaked', 'post credit', 'plot twist'],
+  drama: ['drama', 'react', 'reaction', 'exposed', 'beef', 'canceled', 'controversy'],
+  news: ['breaking news', 'politics', 'election', 'debate', 'podcast clips', 'commentary'],
+  viral: ['tiktok', 'compilation', 'prank', 'clickbait', 'gone wrong', 'challenge']
+};
+
+function updateKeywordPacksUI(list = []) {
+  const wrap = $('keyword-starter-packs');
+  if (!wrap) return;
+  const isAllow = _s?.filterMode === 'allowlist';
+  wrap.style.display = isAllow ? 'none' : 'flex';
+  const normalized = new Set((Array.isArray(list) ? list : []).map(x => String(x).trim().toLowerCase()));
+  document.querySelectorAll('.keyword-pack-chip').forEach(btn => {
+    const pack = KEYWORD_PACKS[btn.dataset.pack];
+    const allAdded = Boolean(pack && pack.every(kw => normalized.has(kw)));
+    btn.classList.toggle('is-added', allAdded);
+    btn.setAttribute('aria-pressed', allAdded ? 'true' : 'false');
+  });
+}
+
+async function applyKeywordPack(packKey) {
+  const words = KEYWORD_PACKS[packKey];
+  if (!words || _s?.filterMode === 'allowlist') return;
+  const current = Array.isArray(_s?.keywordBlocklist) ? [..._s.keywordBlocklist] : [];
+  const existing = new Set(current.map(x => String(x).trim().toLowerCase()));
+  const toAdd = words.filter(w => !existing.has(w));
+  if (toAdd.length === 0) {
+    showToast('All keywords from this pack are already in your blocklist');
+    return;
+  }
+  const nextList = [...current, ...toAdd];
+  const updated = await StorageManager.updateSetting('keywordBlocklist', nextList);
+  if (updated) _s = updated;
+  else if (_s) _s.keywordBlocklist = nextList;
+  broadcastSettingsToTabs(_s);
+  renderBlocklist('keyword', _s.keywordBlocklist);
+  showToast(`Added ${toAdd.length} keywords to your blocklist`);
+}
 
 function getListSettingKey(type) {
   const isAllow = _s?.filterMode === 'allowlist';
@@ -1514,6 +933,7 @@ function renderBlocklist(type, items) {
   const currentKey = getListSettingKey(type);
   const isAllow = _s?.filterMode === 'allowlist';
   const list = Array.isArray(items) ? items : (_s?.[currentKey] || []);
+  if (type === 'keyword') updateKeywordPacksUI(list);
 
   if (badge) {
     badge.textContent = String(list.length);
@@ -1656,8 +1076,21 @@ async function handleClearBlocklist(type) {
 }
 
 function renderFilterMode() {
+  _dirtyTabs.delete('blocklists');
   const isAllow = _s?.filterMode === 'allowlist';
   const action = _s?.allowlistAction || 'dim';
+  const studySchedActive = typeof IYT_Policy !== 'undefined' && typeof IYT_Policy.studyAllowlistActive === 'function' && IYT_Policy.studyAllowlistActive(_s);
+
+  const explanationEl = $('filter-mode-explanation');
+  if (explanationEl) {
+    explanationEl.textContent = isAllow
+      ? (t('allowlist_explanation') || 'Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (if both lists are empty, all videos stay visible). Direct video links still work.')
+      : 'Videos matching any channel or keyword below are hidden from feeds and search. Everything else stays visible.';
+  }
+  const studyNoteEl = $('study-allowlist-schedule-note');
+  if (studyNoteEl) {
+    studyNoteEl.style.display = studySchedActive ? 'block' : 'none';
+  }
 
   const btnBlock = $('btn-mode-blocklist');
   const btnAllow = $('btn-mode-allowlist');
@@ -1758,7 +1191,7 @@ function localVideoSessionReason(now = Date.now()) {
   if (_s.snoozeUntil > now) return 'snooze';
   if (IYT_Policy.schedules(_s, new Date(now)).some(rule => rule.mode === 'full')) return 'schedule';
   if (_s.dailyLimit?.enabled && (_s.stats?.limitDismissedToday ||
-      (_s.stats?.todayWatchSeconds || 0) >= _s.dailyLimit.limitMinutes * 60)) return 'budget';
+      (_s.stats?.todayWatchSeconds || 0) >= IYT_Policy.effectiveLimitMinutes(_s) * 60)) return 'budget';
   return null;
 }
 
@@ -1867,7 +1300,8 @@ function setStatusText(id, text) {
 function renderBudgetStatus() {
   let message = '';
   if (_s?.dailyLimit.enabled && IYT_Policy.active(_s)) {
-    const left = Math.max(0, Math.ceil((_s.dailyLimit.limitMinutes * 60 - _s.stats.todayWatchSeconds) / 60));
+    const limitMin = IYT_Policy.effectiveLimitMinutes(_s);
+    const left = Math.max(0, Math.ceil((limitMin * 60 - _s.stats.todayWatchSeconds) / 60));
     message = _s.stats.limitDismissedToday
       ? t('clear_status_dismissed')
       : left ? t('clear_status_remaining', [String(left)]) : t('clear_status_limit_reached');
@@ -1909,13 +1343,18 @@ function renderProtectionStatus() {
   const now = Date.now();
   const time = value => new Date(value).toLocaleString(_s.userLanguage === 'auto' ? undefined : _s.userLanguage.replace('_', '-'), { weekday: 'short', hour: 'numeric', minute: '2-digit' });
   const active = IYT_Policy.schedules(_s);
-  const mode = active.some(rule => rule.mode === 'full') ? 'full' : 'strict';
+  const mode = active.some(rule => rule.mode === 'full')
+    ? 'full'
+    : active.some(rule => rule.mode === 'strict') ? 'strict' : 'study_allowlist';
   let main = '';
   if (!_s.extensionEnabled) main = t('clear_status_off');
   else if (active.length) {
     const rules = active.filter(rule => rule.mode === mode);
     const end = IYT_Policy.scheduleEnds(_s, mode);
-    main = t(mode === 'full' ? 'clear_status_full' : 'clear_status_strict', [rules.map(rule => rule.label || t('toggle_scheduled_blocking')).join(', ')]);
+    const labels = rules.map(rule => rule.label || t('toggle_scheduled_blocking')).join(', ');
+    main = mode === 'study_allowlist'
+      ? `Study Allowlist active (${labels})`
+      : t(mode === 'full' ? 'clear_status_full' : 'clear_status_strict', [labels]);
     if (end) main += ' ' + t('clear_status_until', [time(end)]);
   }
   else if (IYT_Policy.focusSessionActive(_s)) main = '';
@@ -1959,9 +1398,11 @@ function renderProtectionStatus() {
 
   renderBudgetStatus();
   $('protection-status').hidden = !main && !running && !videoPhase && !$('protection-status-budget').textContent;
-  renderBlockingControls();
+  if (_activeTab === 'block') renderBlockingControls();
+  else _dirtyTabs.add('block');
   renderShieldPill();
-  renderVideoSession(now);
+  if (_activeTab === 'focus') renderVideoSession(now);
+  else _dirtyTabs.add('focus');
   // Reuse the popup's deadline refresh; video commitments add no polling interval.
   const deadlines = [_s.focusSessionUntil, videoDeadline].filter(value => value > now);
   if (_s.scheduledBlocking.enabled) deadlines.push(now + 60000 - now % 60000);
@@ -2093,50 +1534,54 @@ function renderSubRows() {
   }
 }
 
-function renderAll(s) {
-  if (_latestUsageStats) s = { ...s, stats: _latestUsageStats };
-  _s = s;
-  renderProtectionStatus();
-  renderSubRows();
-  $('toggle-limitWarning').checked = s.dailyLimit.warningEnabled !== false;
-  $('toggle-limitWarning').disabled = !s.dailyLimit.enabled;
-
-  // Simple toggles
+function renderBlockTab(s) {
   for (const key of TOGGLES) {
+    if (key === 'extensionEnabled' || key === 'enableQuickBlock') continue;
     const el = $(`toggle-${key}`);
     if (el) el.checked = !!s[key];
   }
-
-  const on = s.extensionEnabled !== false;
-  document.body.classList.toggle('ext-off', !on);
-  const badge = $('ext-badge');
-  if (badge) {
-    badge.classList.remove('badge-active', 'badge-focus', 'badge-scheduled', 'badge-limit', 'badge-off');
-    if (!on) {
-      badge.classList.add('badge-off');
-      badge.textContent = t('status_off') || t('status_paused') || 'Off';
-    } else if (IYT_Policy.videoSessionPhase(s)) {
-      badge.classList.add('badge-focus');
-      badge.textContent = t(IYT_Policy.videoSessionPhase(s) === 'break' ? 'video_session_badge_break' : 'video_session_badge_watching');
-    } else if (IYT_Policy.focusSessionActive(s)) {
-      badge.classList.add('badge-focus');
-      const remainingMins = Math.max(1, Math.ceil((s.focusSessionUntil - Date.now()) / 60000));
-      badge.textContent = `${t('status_focus_session') || 'Focus'} (${remainingMins}m)`;
-    } else if (IYT_Policy.schedules(s)?.length > 0) {
-      badge.classList.add('badge-scheduled');
-      badge.textContent = t('status_scheduled') || 'Scheduled';
-    } else if (s.dailyLimit?.enabled && (s.stats?.todayWatchSeconds >= s.dailyLimit.limitMinutes * 60)) {
-      badge.classList.add('badge-limit');
-      badge.textContent = t('status_limit_reached') || 'Limit Reached';
-    } else {
-      badge.classList.add('badge-active');
-      badge.textContent = t('status_active') || 'Active';
-    }
-  }
-
+  renderBlockingControls();
+  renderSubRows();
   const searchInput = $('input-toggle-search');
   if (searchInput?.value?.trim()) {
     filterToggles(searchInput.value);
+  }
+  updatePresetUI(s);
+  updateAccordionBadges(s);
+}
+
+function renderBlocklistsTab(s) {
+  const qb = $('toggle-enableQuickBlock');
+  if (qb) qb.checked = !!s.enableQuickBlock;
+  renderFilterMode();
+}
+
+function renderFocusTab(s) {
+  const warnEl = $('toggle-limitWarning');
+  if (warnEl) {
+    warnEl.checked = s.dailyLimit.warningEnabled !== false;
+    warnEl.disabled = !s.dailyLimit.enabled;
+  }
+  const exemptEl = $('toggle-limitExemptStudy');
+  if (exemptEl) {
+    exemptEl.checked = !!s.exemptStudyChannels;
+    exemptEl.disabled = !s.dailyLimit.enabled;
+  }
+  const leisureRow = $('row-leisure-cap');
+  const leisureSelect = $('select-leisureLimitMinutes');
+  if (leisureRow) {
+    leisureRow.style.display = s.exemptStudyChannels ? 'flex' : 'none';
+  }
+  if (leisureSelect) {
+    const valStr = String(Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0 ? s.leisureLimitMinutes : 0);
+    if (![...leisureSelect.options].some(opt => opt.value === valStr)) {
+      const opt = document.createElement('option');
+      opt.value = valStr;
+      opt.textContent = `${valStr} min`;
+      leisureSelect.appendChild(opt);
+    }
+    leisureSelect.value = valStr;
+    leisureSelect.disabled = !s.dailyLimit.enabled || !s.exemptStudyChannels;
   }
 
   // Soft reminder
@@ -2224,42 +1669,71 @@ function renderAll(s) {
   if (recheckSel) {
     recheckSel.value = String(curRecheck);
   }
+  const curScope = s.intentGate?.scope || 'tab';
+  const scopeSel = $('select-intentGateScope');
+  if (scopeSel) {
+    scopeSel.value = curScope === 'site' ? 'site' : 'tab';
+  }
 
-  // Filter Mode, Allowlist & Blocklists
-  renderFilterMode();
+  updateFocusCardBadges(s);
+  renderVideoSession();
+  renderBudgetStatus();
+}
 
-  // Relocated Language selector
+function renderSettingsTab(s) {
   const langSel = $('select-userLanguage');
   if (langSel) {
     langSel.value = s.userLanguage || 'auto';
   }
 
-  // Appearance Theme selector
   const themeSel = $('select-themeMode');
   if (themeSel) {
     themeSel.value = s.themeMode || 'auto';
   }
+}
+
+function renderAll(s) {
+  if (_latestUsageStats) s = { ...s, stats: _latestUsageStats };
+  _s = s;
+  markAllTabsDirty();
+
+  const extToggle = $('toggle-extensionEnabled');
+  if (extToggle) extToggle.checked = !!s.extensionEnabled;
+
+  const on = s.extensionEnabled !== false;
+  document.body.classList.toggle('ext-off', !on);
+  const badge = $('ext-badge');
+  if (badge) {
+    badge.classList.remove('badge-active', 'badge-focus', 'badge-scheduled', 'badge-limit', 'badge-off');
+    if (!on) {
+      badge.classList.add('badge-off');
+      badge.textContent = t('status_off') || t('status_paused') || 'Off';
+    } else if (IYT_Policy.videoSessionPhase(s)) {
+      badge.classList.add('badge-focus');
+      badge.textContent = t(IYT_Policy.videoSessionPhase(s) === 'break' ? 'video_session_badge_break' : 'video_session_badge_watching');
+    } else if (IYT_Policy.focusSessionActive(s)) {
+      badge.classList.add('badge-focus');
+      const remainingMins = Math.max(1, Math.ceil((s.focusSessionUntil - Date.now()) / 60000));
+      badge.textContent = `${t('status_focus_session') || 'Focus'} (${remainingMins}m)`;
+    } else if (IYT_Policy.schedules(s)?.length > 0) {
+      badge.classList.add('badge-scheduled');
+      badge.textContent = t('status_scheduled') || 'Scheduled';
+    } else if (s.dailyLimit?.enabled && (s.stats?.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(s) * 60)) {
+      badge.classList.add('badge-limit');
+      badge.textContent = t('status_limit_reached') || 'Limit Reached';
+    } else {
+      badge.classList.add('badge-active');
+      badge.textContent = t('status_active') || 'Active';
+    }
+  }
+
   applyTheme(s.themeMode || 'auto');
-
-  // Pending Unlock Banner
+  renderProtectionStatus();
   renderPendingUnlockBanner();
-
-  // Stats
-  renderStats(s);
-
-  // Preset UI update
-  updatePresetUI(s);
-
-  // Accordion Badges
-  updateAccordionBadges(s);
-
-  // Focus Cards Badges
-  updateFocusCardBadges(s);
-
-  // Shield pill
+  renderWatchBarStats(s);
+  if (_activeTab === 'stats') _dirtyTabs.delete('stats');
+  flushTabRender(_activeTab, s);
   renderShieldPill();
-
-  // Pro licensing state
   renderProState().catch(() => {});
 }
 
@@ -2270,6 +1744,16 @@ async function renderProState() {
     const isPro = Boolean(lic.isPro);
     const isTrial = Boolean(lic.isTrial);
     const daysLeft = Number.isFinite(lic.daysLeft) ? lic.daysLeft : 7;
+
+    if (typeof document !== 'undefined' && document.body?.classList) {
+      document.body.classList.toggle('is-pro-user', isPro);
+    }
+
+    // Visual lock state on Pro analytics buttons/cards for non-Pro users
+    for (const lockedId of ['btn-chart-tab-hours', 'btn-export-csv', 'btn-export-json', 'kpi-focus-card']) {
+      const el = $(lockedId);
+      if (el?.classList) el.classList.toggle('is-pro-locked', !isPro);
+    }
 
     // 1. Header Pro Pill (Mini badge)
     const headerPill = $('btn-header-pro');
@@ -2284,8 +1768,8 @@ async function renderProState() {
         headerPill.title = 'Intentional YT Lifetime Pro Active';
         if (headerText) headerText.textContent = 'PRO';
       } else {
-        headerPill.title = lic.trialExpired ? 'Trial Expired · Unlock Lifetime Pro' : 'Unlock Lifetime Pro Features';
-        if (headerText) headerText.textContent = 'PRO';
+        headerPill.title = lic.trialExpired ? 'Trial Ended · Unlock Lifetime Pro' : 'Unlock Lifetime Pro Features';
+        if (headerText) headerText.textContent = 'UPGRADE';
       }
     }
 
@@ -2302,7 +1786,7 @@ async function renderProState() {
         sidebarBtn.title = 'Intentional YT Lifetime Pro Active';
         if (sidebarText) sidebarText.textContent = 'Pro Active';
       } else {
-        sidebarBtn.title = lic.trialExpired ? 'Trial Expired · Unlock Lifetime Pro' : 'Unlock Lifetime Pro Features';
+        sidebarBtn.title = lic.trialExpired ? 'Trial Ended · Unlock Lifetime Pro' : 'Unlock Lifetime Pro Features';
         if (sidebarText) sidebarText.textContent = 'Get Pro';
       }
     }
@@ -2331,7 +1815,7 @@ async function renderProState() {
       }
     }
 
-    // 4. Pro Modal State
+    // 4. Pro Modal State & Honest Trial Summary
     const activeBanner = $('pro-active-banner');
     const bannerTitle = $('pro-active-title');
     const maskedKeyEl = $('pro-active-masked-key');
@@ -2340,9 +1824,34 @@ async function renderProState() {
     const modalStatusPill = $('pro-modal-status-pill');
     const buyBtnTitle = $('pro-buy-btn-title');
     const buyBtnSub = $('pro-buy-btn-sub');
+    const trustTrialText = $('pro-trial-trust-text');
+    const anchorHeading = $('pro-anchor-heading');
+    const anchorSub = $('pro-anchor-sub');
+
+    const activeProtections = _s ? _SHIELD_BOOL_KEYS.filter(k => _s[k]).length : 0;
+    const todaySecs = _s?.stats?.todayWatchSeconds || 0;
+    if (anchorHeading && anchorSub) {
+      if (isTrial) {
+        anchorHeading.textContent = `${daysLeft} day${daysLeft === 1 ? '' : 's'} left in your local Pro trial`;
+        anchorSub.textContent = `${activeProtections} active protections · ${fmtTime(todaySecs)} tracked today on this device.`;
+      } else if (lic.trialExpired && !isPro) {
+        anchorHeading.textContent = 'Your 7-day Pro trial has ended';
+        anchorSub.textContent = `${activeProtections} core rules remain active forever. Upgrade once to unlock Intent Gate, Study exemptions & Analytics.`;
+      } else if (isPro) {
+        anchorHeading.textContent = 'All Pro guardrails & insights unlocked';
+        anchorSub.textContent = `${activeProtections} protections active · ${fmtTime(todaySecs)} tracked today.`;
+      }
+    }
+
+    if (trustTrialText) {
+      if (isTrial) trustTrialText.textContent = `${daysLeft}d Left in Free Trial`;
+      else if (isPro) trustTrialText.textContent = 'Lifetime License Active';
+      else if (lic.trialExpired) trustTrialText.textContent = '7-Day Free Trial Ended';
+      else trustTrialText.textContent = '7-Day Free Trial Included';
+    }
 
     if (modalStatusPill) {
-      modalStatusPill.textContent = isTrial ? `${daysLeft}-DAY TRIAL ACTIVE` : 'LIFETIME ACCESS';
+      modalStatusPill.textContent = isTrial ? `${daysLeft}-DAY TRIAL ACTIVE` : (isPro ? 'LIFETIME ACTIVE' : 'LIFETIME ACCESS');
       modalStatusPill.classList.toggle('is-trial', isTrial);
     }
 
@@ -2460,7 +1969,7 @@ function fmtTrendMins(mins) {
   return h.endsWith('.0') ? `${Math.round(mins / 60)}h` : `${h}h`;
 }
 
-async function renderStatsTrend(todaySecs, focusThresholdMin = 30) {
+async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4) {
   const chartEl = $('stats-trend-chart');
   if (!chartEl) return { weekTotalMins: 0, weekDailyAvgMins: 0 };
 
@@ -2482,7 +1991,8 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30) {
     }
   } catch (_) {}
 
-  const todayStr = StorageManager.getTodayString();
+  const h = (Number.isFinite(resetHour) && resetHour >= 0 && resetHour <= 23) ? resetHour : 4;
+  const todayStr = StorageManager.getTodayString(h);
   const todayMins = Math.round((todaySecs || 0) / 60);
   history[todayStr] = todayMins;
 
@@ -2496,15 +2006,16 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30) {
   }
   browser.storage.local.set({ watchHistory: history }).catch(() => {});
 
-  // Generate last 7 days ending today
+  // Generate last 7 days ending today (respecting daily reset hour)
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const daysData = [];
   let weekTotalMins = 0;
   let peakDay = { dayName: 'Today', mins: 0 };
   let focusDaysCount = 0;
+  const baseNow = Date.now();
 
   for (let i = 6; i >= 0; i--) {
-    const d = new Date();
+    const d = new Date(baseNow - h * 3600000);
     d.setDate(d.getDate() - i);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -2605,15 +2116,16 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30) {
  * Falls back gracefully if analytics module is unavailable.
  */
 async function renderStatsAnalytics(todaySecs, settings) {
-  // Focus threshold: use the user's daily limit, fallback to 30 min
-  const FOCUS_THRESHOLD_MIN = (settings?.dailyLimit?.enabled && settings?.dailyLimit?.limitMinutes > 0)
-    ? settings.dailyLimit.limitMinutes
+  const resetHour = settings?.dailyLimit?.resetHour ?? 4;
+  // Focus threshold: use the user's effective daily/leisure limit, fallback to 30 min
+  const FOCUS_THRESHOLD_MIN = settings?.dailyLimit?.enabled
+    ? IYT_Policy.effectiveLimitMinutes(settings)
     : 30;
 
   // 1. Render the 7-day trend chart and get week metrics
   let trendData = { weekTotalMins: 0, weekDailyAvgMins: 0 };
   try {
-    trendData = await renderStatsTrend(todaySecs, FOCUS_THRESHOLD_MIN);
+    trendData = await renderStatsTrend(todaySecs, FOCUS_THRESHOLD_MIN, resetHour);
   } catch (_) {}
 
   // 2. Active Protections KPI
@@ -2631,37 +2143,13 @@ async function renderStatsAnalytics(todaySecs, settings) {
     avgEl.textContent = avgM >= 60 ? `${(avgM / 60).toFixed(1)}h` : `${avgM}m`;
   }
 
-  // 4. Focus Streak & Top Channels from local analytics store
-  const todayStr = StorageManager.getTodayString();
+  // 4. Focus Streak & Top Channels via serialized IYT_Analytics
+  const todayStr = StorageManager.getTodayString(resetHour);
   try {
-    const analyticsStored = await browser.storage.local.get('analytics');
-    const analyticsData = analyticsStored?.analytics || { channels: {}, dailyHistory: {}, streaks: { focusStreak: 0, longestStreak: 0 } };
-
-    // Sync today total from stats engine into analytics
-    if (!analyticsData.dailyHistory[todayStr]) {
-      analyticsData.dailyHistory[todayStr] = { totalSeconds: 0, channels: {} };
-    }
-    if (analyticsData.dailyHistory[todayStr].totalSeconds < (todaySecs || 0)) {
-      analyticsData.dailyHistory[todayStr].totalSeconds = todaySecs || 0;
-    }
-
-    // ── Focus Streak ───────────────────────────────────────────────────────
-    let streak = 0;
-    let longest = analyticsData.streaks?.longestStreak || 0;
-    for (let i = 0; i < 30; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const dayTotal = (analyticsData.dailyHistory[key]?.totalSeconds || 0) / 60;
-      const isFocusDay = !analyticsData.dailyHistory[key] || dayTotal < FOCUS_THRESHOLD_MIN;
-      if (isFocusDay) {
-        streak++;
-        if (streak > longest) longest = streak;
-      } else {
-        break;
-      }
-    }
-    analyticsData.streaks = { ...analyticsData.streaks, focusStreak: streak, longestStreak: longest };
+    await IYT_Analytics.syncTodayTotal(todaySecs || 0, todayStr);
+    const streaks = await IYT_Analytics.updateStreaks(resetHour, FOCUS_THRESHOLD_MIN);
+    const streak = streaks?.focusStreak || 0;
+    const longest = streaks?.longestStreak || 0;
 
     const streakEl = $('stats-streak-current');
     if (streakEl) streakEl.textContent = `${streak}d`;
@@ -2670,7 +2158,7 @@ async function renderStatsAnalytics(todaySecs, settings) {
 
     // ── Learning share: Study / (Study + Leisure), tagged watch time only ──
     try {
-      const fsData = await IYT_Analytics.getFocusScore(1);
+      const fsData = await IYT_Analytics.getFocusScore(1, todayStr, resetHour);
       const fsScoreEl = $('stats-fs-score');
       const fsStatusEl = $('stats-fs-status');
       const fsBreakdownEl = $('stats-fs-breakdown');
@@ -2698,7 +2186,7 @@ async function renderStatsAnalytics(todaySecs, settings) {
 
     // ── Busiest viewing hours: summed playback over the last 7 days ────────
     try {
-      const hourlyData = await IYT_Analytics.getHourlyDistribution(7);
+      const hourlyData = await IYT_Analytics.getHourlyDistribution(7, resetHour);
       const heatmapChart = $('stats-heatmap-chart');
       const heatmapInsight = $('stats-heatmap-insight');
       const btnHeatmapSchedule = $('btn-heatmap-schedule');
@@ -2738,31 +2226,11 @@ async function renderStatsAnalytics(todaySecs, settings) {
     } catch (_) {}
 
     // ── Top Channels (last 7 days) ─────────────────────────────────────────
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - 6);
-    const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
-
-    const totals = {};
-    let grandTotal = 0;
-    for (const [dateStr, dayData] of Object.entries(analyticsData.dailyHistory || {})) {
-      if (dateStr < cutoffStr) continue;
-      for (const [chId, secs] of Object.entries(dayData.channels || {})) {
-        totals[chId] = (totals[chId] || 0) + secs;
-        grandTotal += secs;
-      }
-    }
-
-    const topChannels = Object.entries(totals)
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 5)
-      .map(([id, seconds]) => ({
-        id,
-        name: analyticsData.channels?.[id]?.name || id,
-        seconds,
-        tag: analyticsData.channels?.[id]?.tag || 'unassigned',
-        pct: grandTotal > 0 ? Math.round((seconds / grandTotal) * 100) : 0,
-        mins: Math.round(seconds / 60)
-      }));
+    const topRes = await IYT_Analytics.getTopChannels(7, 5, resetHour);
+    const topChannels = (topRes?.channels || []).map(ch => ({
+      ...ch,
+      mins: Math.round((ch.seconds || 0) / 60)
+    }));
 
     const listEl = $('stats-channels-list');
     const emptyEl = $('stats-channels-empty');
@@ -2864,34 +2332,25 @@ async function renderStatsAnalytics(todaySecs, settings) {
         });
       }
     }
-
-    // Persist updated analytics (streak + synced today total)
-    browser.storage.local.set({ analytics: analyticsData }).catch(() => {});
-
   } catch (_) {
     // Analytics rendering is non-critical — fail silently
   }
 }
 
-function renderStats(s) {
+function renderWatchBarStats(s) {
   const secs = s.stats?.todayWatchSeconds || 0;
   const timeFormatted = fmtTime(secs);
 
   const statsTimeEl = $('stats-time');
   if (statsTimeEl) statsTimeEl.textContent = timeFormatted;
 
-  const panelTimeEl = $('stats-panel-time');
-  if (panelTimeEl) panelTimeEl.textContent = timeFormatted;
-
-  const panelStatusEl = $('stats-panel-status');
   const progWrap = $('watch-prog-wrap');
   const progEl = $('prog-fill');
   const limitLabelEl = $('stats-limit-label');
-  const heroProgWrap = $('stats-hero-prog-wrap');
-  const heroProgFill = $('stats-hero-prog-fill');
 
   if (s.dailyLimit?.enabled) {
-    const limitMin = s.dailyLimit.limitMinutes || 60;
+    const limitMin = IYT_Policy.effectiveLimitMinutes(s);
+    const isLeisureCap = !!(s.exemptStudyChannels && Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0 && limitMin !== (s.dailyLimit.limitMinutes || 60));
     const pct = Math.min(100, Math.round((secs / (limitMin * 60)) * 100));
 
     if (progWrap) progWrap.style.display = 'block';
@@ -2900,22 +2359,14 @@ function renderStats(s) {
       progEl.classList.toggle('prog-warning', pct >= 80 && pct < 100);
       progEl.classList.toggle('prog-danger', pct >= 100);
     }
-    if (heroProgWrap) heroProgWrap.style.display = 'block';
-    if (heroProgFill) {
-      heroProgFill.style.width = `${pct}%`;
-      heroProgFill.classList.toggle('prog-warning', pct >= 80 && pct < 100);
-      heroProgFill.classList.toggle('prog-danger', pct >= 100);
-    }
     if (limitLabelEl) {
-      limitLabelEl.textContent = t('stats_limit_progress', [String(pct), String(limitMin)]) || `${pct}% of ${limitMin}m`;
+      limitLabelEl.textContent = isLeisureCap
+        ? `${pct}% of ${limitMin}m leisure`
+        : (t('stats_limit_progress', [String(pct), String(limitMin)]) || `${pct}% of ${limitMin}m`);
       limitLabelEl.classList.remove('limit-unrestricted');
-      limitLabelEl.title = `${limitMin} minute daily limit`;
-    }
-    if (panelStatusEl) {
-      panelStatusEl.textContent = secs === 0
-        ? `0% used · Clean slate today (${limitMin}m limit)`
-        : `${pct}% of ${limitMin} min limit used today`;
-      panelStatusEl.classList.toggle('status-warning', pct >= 80);
+      limitLabelEl.title = isLeisureCap
+        ? `${limitMin}m leisure cap (Study channels unlimited)`
+        : `${limitMin} minute daily limit`;
     }
   } else {
     // When no daily limit is active, hide the arbitrary progress bar
@@ -2924,12 +2375,45 @@ function renderStats(s) {
       progEl.style.width = '0%';
       progEl.classList.remove('prog-warning', 'prog-danger');
     }
-    if (heroProgWrap) heroProgWrap.style.display = 'none';
     if (limitLabelEl) {
       limitLabelEl.textContent = t('stats_no_limit') || 'No Limit';
       limitLabelEl.classList.add('limit-unrestricted');
       limitLabelEl.title = 'Click to set a daily limit';
     }
+  }
+}
+
+function renderStatsPanel(s) {
+  _dirtyTabs.delete('stats');
+  const secs = s.stats?.todayWatchSeconds || 0;
+  const timeFormatted = fmtTime(secs);
+
+  const panelTimeEl = $('stats-panel-time');
+  if (panelTimeEl) panelTimeEl.textContent = timeFormatted;
+
+  const panelStatusEl = $('stats-panel-status');
+  const heroProgWrap = $('stats-hero-prog-wrap');
+  const heroProgFill = $('stats-hero-prog-fill');
+
+  if (s.dailyLimit?.enabled) {
+    const limitMin = IYT_Policy.effectiveLimitMinutes(s);
+    const isLeisureCap = !!(s.exemptStudyChannels && Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0 && limitMin !== (s.dailyLimit.limitMinutes || 60));
+    const pct = Math.min(100, Math.round((secs / (limitMin * 60)) * 100));
+
+    if (heroProgWrap) heroProgWrap.style.display = 'block';
+    if (heroProgFill) {
+      heroProgFill.style.width = `${pct}%`;
+      heroProgFill.classList.toggle('prog-warning', pct >= 80 && pct < 100);
+      heroProgFill.classList.toggle('prog-danger', pct >= 100);
+    }
+    if (panelStatusEl) {
+      panelStatusEl.textContent = isLeisureCap
+        ? (secs === 0 ? `0% used · Clean slate (${limitMin}m leisure cap · Study unlimited)` : `${pct}% of ${limitMin}m leisure cap used (Study unlimited)`)
+        : (secs === 0 ? `0% used · Clean slate today (${limitMin}m limit)` : `${pct}% of ${limitMin} min limit used today`);
+      panelStatusEl.classList.toggle('status-warning', pct >= 80);
+    }
+  } else {
+    if (heroProgWrap) heroProgWrap.style.display = 'none';
     if (panelStatusEl) {
       panelStatusEl.textContent = secs === 0
         ? 'Mindful day · 0m watched so far'
@@ -2939,6 +2423,15 @@ function renderStats(s) {
   }
 
   renderStatsAnalytics(secs, s).catch(() => {});
+}
+
+function renderStats(s) {
+  renderWatchBarStats(s);
+  if (_activeTab === 'stats') {
+    renderStatsPanel(s);
+  } else {
+    _dirtyTabs.add('stats');
+  }
 }
 
 const YOUTUBE_CONTENT_URLS = ['*://www.youtube.com/*', '*://m.youtube.com/*'];
@@ -3291,6 +2784,65 @@ function bindAll() {
     try { renderAll(await StorageManager.updateNestedSetting('dailyLimit', 'warningEnabled', event.target.checked)); }
     catch (error) { showToast(error.message); renderAll(_s); }
   });
+  $('toggle-limitExemptStudy')?.addEventListener('change', async event => {
+    const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
+    if (!isPro) {
+      event.target.checked = false;
+      showToast('Study Channel Exemption requires Pro ✦');
+      openProModal();
+      return;
+    }
+    const willEnable = event.target.checked;
+    if (willEnable && _s?.dailyLimit?.enabled && isFocusLockActive()) {
+      await interceptSettingChange(
+        'exemptStudyChannels',
+        true,
+        () => { event.target.checked = false; },
+        async () => {
+          const updated = await StorageManager.updateSetting('exemptStudyChannels', true);
+          if (updated) {
+            _s = updated;
+            renderAll(updated);
+            broadcastSettingsToTabs(updated);
+          }
+        }
+      );
+      return;
+    }
+    try {
+      const updated = await StorageManager.updateSetting('exemptStudyChannels', willEnable);
+      if (updated) {
+        _s = updated;
+        renderAll(updated);
+        broadcastSettingsToTabs(updated);
+      }
+    } catch (error) {
+      showToast(error.message);
+      renderAll(_s);
+    }
+  });
+  $('select-leisureLimitMinutes')?.addEventListener('change', async event => {
+    const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
+    if (!isPro) {
+      event.target.value = String(_s?.leisureLimitMinutes || 0);
+      showToast('Leisure Watch Cap requires Pro ✦');
+      openProModal();
+      return;
+    }
+    const val = parseInt(event.target.value, 10);
+    const nextVal = Number.isInteger(val) && val >= 0 && val <= 1440 ? val : 0;
+    try {
+      const updated = await StorageManager.updateSetting('leisureLimitMinutes', nextVal);
+      if (updated) {
+        _s = updated;
+        renderAll(updated);
+        broadcastSettingsToTabs(updated);
+      }
+    } catch (error) {
+      showToast(error.message);
+      renderAll(_s);
+    }
+  });
   const modalObserver = new MutationObserver(() => {
     const modal = [...document.querySelectorAll('.iyt-modal-overlay')].find(el => el.style.display !== 'none');
     if (modal) IYT_Dialog.open(modal); else IYT_Dialog.close();
@@ -3519,6 +3071,7 @@ function bindAll() {
   $('select-intentGateDuration')?.addEventListener('change', async e => {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
+      e.target.value = String(_s?.intentGate?.durationSeconds || 5);
       showToast('Mindful Intent Gate requires Pro ✦');
       openProModal();
       return;
@@ -3536,6 +3089,7 @@ function bindAll() {
   $('select-intentGateRecheck')?.addEventListener('change', async e => {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
+      e.target.value = String(_s?.intentGate?.recheckMinutes || 0);
       showToast('Mindful Intent Gate requires Pro ✦');
       openProModal();
       return;
@@ -3561,6 +3115,41 @@ function bindAll() {
       }
     }
     const updated = await StorageManager.updateNestedSetting('intentGate', 'recheckMinutes', mins);
+    if (updated) {
+      _s = updated;
+      renderAll(updated);
+      broadcastSettingsToTabs(updated);
+    }
+  });
+
+  // Intent Gate scope selector (Per tab vs All YouTube tabs)
+  $('select-intentGateScope')?.addEventListener('change', async e => {
+    const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
+    if (!isPro) {
+      e.target.value = _s?.intentGate?.scope === 'site' ? 'site' : 'tab';
+      showToast('Mindful Intent Gate requires Pro ✦');
+      openProModal();
+      return;
+    }
+    const nextScope = e.target.value === 'site' ? 'site' : 'tab';
+    const curScope = _s?.intentGate?.scope || 'tab';
+    if (isFocusLockActive() && curScope === 'site' && nextScope !== 'site') {
+      await interceptSettingChange(
+        'intentGate.scope',
+        nextScope,
+        () => { e.target.value = curScope; },
+        async () => {
+          const updated = await StorageManager.updateNestedSetting('intentGate', 'scope', nextScope);
+          if (updated) {
+            _s = updated;
+            renderAll(updated);
+            broadcastSettingsToTabs(updated);
+          }
+        }
+      );
+      return;
+    }
+    const updated = await StorageManager.updateNestedSetting('intentGate', 'scope', nextScope);
     if (updated) {
       _s = updated;
       renderAll(updated);
@@ -4018,6 +3607,15 @@ function bindAll() {
     document.getElementsByName('schedule-mode').forEach(r => {
       if (r.checked) mode = r.value;
     });
+
+    if (mode === 'study_allowlist') {
+      const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
+      if (!isPro) {
+        showToast('Study Allowlist Schedule requires Pro ✦');
+        openProModal();
+        return;
+      }
+    }
 
     const editId = $('schedule-edit-id').value;
     const schedules = [...(_s.scheduledBlocking?.schedules || [])];
@@ -4633,6 +4231,9 @@ function bindAll() {
   });
 
   $('btn-add-keyword')?.addEventListener('click', () => handleAddBlocklistEntry('keyword'));
+  document.querySelectorAll('.keyword-pack-chip').forEach(btn => {
+    btn.addEventListener('click', () => applyKeywordPack(btn.dataset.pack));
+  });
   $('input-keyword-blocklist')?.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -4721,6 +4322,10 @@ function bindAll() {
 
   // Live update when settings write while popup is open
   browser.storage.onChanged.addListener(async changes => {
+    if (changes.welcomeDismissed?.newValue === true) {
+      const card = $('welcome-card');
+      if (card) card.style.display = 'none';
+    }
     if (changes.videoSessionNotice?.newValue) showVideoSessionNotice(changes.videoSessionNotice.newValue);
     if (changes.proLicense) {
       renderProState().catch(() => {});
@@ -4768,6 +4373,15 @@ async function init() {
   const dailyPresets = ['15', '30', '45', '60', '90', '120'];
   _dailyCustomMode = !dailyPresets.includes(String(s.dailyLimit?.limitMinutes || 60));
 
+  // Select initial tab before renderAll() so inactive tabs stay lazy-deferred until opened.
+  const rawTab = storedTab?.activeTab || 'block';
+  const initialTab = $(`panel-${rawTab}`) ? rawTab : 'block';
+  applyActiveTabDOM(initialTab);
+
+  // Apply persisted or default UI mode (simple vs advanced)
+  const uiMode = storedUiMode?.uiMode || 'simple';
+  applyUIMode(uiMode);
+
   restoreAccordionState(storedAccordions?.accordionCollapsed);
   restoreFocusCardState(storedFocusCards?.focusCardsCollapsed);
   renderAll(s);
@@ -4780,17 +4394,6 @@ async function init() {
     const welcomeCard = $('welcome-card');
     if (welcomeCard) welcomeCard.style.display = 'flex';
   }
-
-  // Apply persisted or default UI mode (simple vs advanced)
-  const uiMode = storedUiMode?.uiMode || 'simple';
-  applyUIMode(uiMode);
-
-  // Restore persisted active tab (default 'block')
-  let initialTab = storedTab?.activeTab || 'block';
-  if (uiMode === 'simple' && initialTab === 'blocklists') {
-    initialTab = 'block';
-  }
-  switchTab(initialTab);
   checkYouTubeConnection();
   refreshVideoInfo();
   browser.tabs.onActivated?.addListener(() => { checkYouTubeConnection(); refreshVideoInfo(); });

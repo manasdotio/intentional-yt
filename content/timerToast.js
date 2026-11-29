@@ -105,10 +105,39 @@ const IYT_Timer = (() => {
   let _startDeparted = false;
   let _startingVideoId = null;
   let _settingsGeneration = 0;
+  let _studyChannelExempt = false;
 
-  async function _readCurrentSettings() {
+  async function _refreshStudyExemption() {
+    if (!_settings?.exemptStudyChannels || typeof IYT_Analytics === 'undefined' || typeof IYT_Licensing === 'undefined') {
+      _studyChannelExempt = false;
+      return false;
+    }
+    try {
+      const channel = _getChannelInfo();
+      const [isPro, tag] = await Promise.all([
+        IYT_Licensing.isPro(),
+        channel?.id && channel.id !== 'unknown' && typeof IYT_Analytics.getChannelTag === 'function'
+          ? IYT_Analytics.getChannelTag(channel.id)
+          : Promise.resolve('unassigned')
+      ]);
+      _studyChannelExempt = Boolean(isPro && tag === 'study');
+    } catch (_) {
+      _studyChannelExempt = false;
+    }
+    if (_studyChannelExempt && _limitOverlayActive) {
+      _removeLimitOverlay();
+    } else if (!_studyChannelExempt && _isLimitExceeded()) {
+      _video?.pause();
+      _showLimitOverlay();
+    }
+    return _studyChannelExempt;
+  }
+
+  async function _readCurrentSettings(forceRefresh = false) {
     const generation = _settingsGeneration;
-    const settings = await StorageManager.getSettings();
+    const settings = typeof IYT_ContentHub !== 'undefined'
+      ? await IYT_ContentHub.getSettings(forceRefresh)
+      : await StorageManager.getSettings();
     return generation === _settingsGeneration || !_settings ? settings : _settings;
   }
 
@@ -211,7 +240,7 @@ const IYT_Timer = (() => {
         const claimed = await StorageManager._request({ op: 'videoClaim', token: v.token, videoId: v.videoId });
         // Responses can trail a storage event that already applied a break or a
         // newer epoch. Read current state instead of reinstalling the old reply.
-        const current = await _readCurrentSettings();
+        const current = await _readCurrentSettings(true);
         const owner = current.videoSession;
         if (generation === _attachGeneration && video === _video && _ordinaryVideoInfo().eligible && _canonicalId() === v.videoId && owner?.phase === 'watching' && owner.token === v.token && owner.ownerEpoch === claimed.videoSession?.ownerEpoch) {
           _ownerToken = v.token; _ownerEpoch = owner.ownerEpoch;
@@ -221,12 +250,12 @@ const IYT_Timer = (() => {
       finally { _claimPending = null; _enforceSession(); }
     }
   }
-  async function _syncCurrentSettings() { await _syncSession(await _readCurrentSettings()); }
+  async function _syncCurrentSettings(forceRefresh = true) { await _syncSession(await _readCurrentSettings(forceRefresh)); }
   async function _finishNow() {
     const token = _settings?.videoSession?.token;
     if (!token) return;
     _completionPending = token; _enforceSession();
-    try { await StorageManager.finishVideoNow(token); await _syncCurrentSettings(); }
+    try { await StorageManager.finishVideoNow(token); await _syncCurrentSettings(true); }
     catch (error) { _completionPending = null; _enforceSession(); throw error; }
   }
   async function _startVideo() {
@@ -237,14 +266,14 @@ const IYT_Timer = (() => {
     const video = _video;
     try {
       const accepted = await StorageManager._request({ op: 'videoStart', ...info });
-      let settings = await _readCurrentSettings();
+      let settings = await _readCurrentSettings(true);
       const session = settings.videoSession;
       if (session?.token === accepted.videoSession?.token && session.phase === 'watching' && session.ownerEpoch === accepted.videoSession.ownerEpoch) {
         if (_startDeparted || _canonicalId() !== info.videoId) {
           // The start may have committed after the background already checked
           // navigation. End that accepted token even if the route returned.
           await StorageManager._request({ op: 'videoDepart', token: session.token, ownerEpoch: session.ownerEpoch, departed: true });
-          settings = await _readCurrentSettings();
+          settings = await _readCurrentSettings(true);
         } else if (generation === _attachGeneration && video === _video && _ordinaryVideoInfo().eligible) {
           _ownerToken = session.token; _ownerEpoch = session.ownerEpoch;
         }
@@ -268,8 +297,9 @@ const IYT_Timer = (() => {
   document.addEventListener('playing', event => { if (_sessionBlocks(event.target)) { event.target.pause(); _renderSessionOverlay(); } }, true);
 
   async function _maybeWarnBeforeLimit() {
+    if (_studyChannelExempt && _settings?.exemptStudyChannels) return;
     if (_warningPending || document.hidden || !_enforcing() || _video.paused || !_settings || Date.now() < _warningRetryAt) return;
-    const key = `${_settings.stats.lastStatsReset}:${_settings.dailyLimit.limitMinutes}`;
+    const key = `${_settings.stats.lastStatsReset}:${_effectiveLimitMinutes()}`;
     if (_warnedBudget === key || !IYT_Policy.limitWarning(_settings)) return;
     _warningPending = true;
     try {
@@ -341,11 +371,23 @@ const IYT_Timer = (() => {
     return isMidWatch;
   }
 
+  function _effectiveLimitMinutes() {
+    if (typeof IYT_Policy !== 'undefined' && IYT_Policy.effectiveLimitMinutes) {
+      return IYT_Policy.effectiveLimitMinutes(_settings);
+    }
+    const base = Number(_settings?.dailyLimit?.limitMinutes) || 60;
+    if (_settings?.exemptStudyChannels && Number.isInteger(_settings?.leisureLimitMinutes) && _settings.leisureLimitMinutes > 0) {
+      return _settings.leisureLimitMinutes;
+    }
+    return base;
+  }
+
   function _isLimitExceeded() {
     if (!_enforcing() || !_settings?.dailyLimit?.enabled) return false;
+    if (_studyChannelExempt && _settings?.exemptStudyChannels) return false;
     if (_settings.stats?.limitDismissedToday) return false;
     if (!IYT_Policy.videoSessionPhase(_settings) && _allowedVideoId && _allowedVideoId === _getVideoId()) return false;
-    const limitMin = Number(_settings.dailyLimit.limitMinutes) || 60;
+    const limitMin = _effectiveLimitMinutes();
     const currentTotalSec = (_baseWatchSeconds || 0) + _batchAccumulator + _pendingSeconds();
     return (currentTotalSec / 60) >= limitMin;
   }
@@ -580,7 +622,13 @@ const IYT_Timer = (() => {
     const dir = (typeof I18N !== 'undefined' && I18N.getDirection) ? I18N.getDirection() : 'ltr';
     overlay.setAttribute('dir', dir);
 
-    const limitMin = _settings?.dailyLimit?.limitMinutes || 60;
+    const limitMin = _effectiveLimitMinutes();
+    const isLeisureCap = Boolean(
+      _settings?.exemptStudyChannels
+      && Number.isInteger(_settings?.leisureLimitMinutes)
+      && _settings.leisureLimitMinutes > 0
+      && limitMin !== (_settings?.dailyLimit?.limitMinutes || 60)
+    );
 
     const icon = document.createElement('div');
     icon.className = 'iy-limit-icon';
@@ -588,11 +636,15 @@ const IYT_Timer = (() => {
 
     const title = document.createElement('h2');
     title.className = 'iy-limit-title';
-    title.textContent = _t('overlay_limit_title', null, 'Daily Limit Reached');
+    title.textContent = isLeisureCap
+      ? 'Leisure Limit Reached'
+      : _t('overlay_limit_title', null, 'Daily Limit Reached');
 
     const p = document.createElement('p');
     p.className = 'iy-limit-message';
-    p.textContent = _t('overlay_limit_message', [String(limitMin)], `You've reached your ${limitMin}-minute daily watch limit for YouTube today.`);
+    p.textContent = isLeisureCap
+      ? `You've reached your ${limitMin}-minute daily leisure watch limit (Study channels remain unlimited).`
+      : _t('overlay_limit_message', [String(limitMin)], `You've reached your ${limitMin}-minute daily watch limit for YouTube today.`);
 
     const btnGroup = document.createElement('div');
     btnGroup.className = 'iy-limit-btn-group';
@@ -736,6 +788,12 @@ const IYT_Timer = (() => {
     const id = _batchPrefix + ':' + (++_batchSequence);
     const channelInfo = _getChannelInfo();
     const batch = { seconds, day: _day, channelId: channelInfo.id, channelName: channelInfo.name };
+    if (_studyChannelExempt && _settings?.exemptStudyChannels) {
+      if (typeof IYT_Analytics !== 'undefined' && batch.channelId && batch.channelId !== 'unknown') {
+        IYT_Analytics.recordChannelWatch(seconds, batch.channelId, batch.channelName, batch.day, new Date().getHours()).catch(() => {});
+      }
+      return Promise.resolve();
+    }
     _pendingBatches.set(id, batch);
     async function send(attempt = 0) {
       if (_contextInvalidated) return;
@@ -828,7 +886,7 @@ const IYT_Timer = (() => {
     }
 
     // Reduce storage traffic; synchronize more often in the final five minutes.
-    const remainingSeconds = (_settings?.dailyLimit?.limitMinutes || 60) * 60
+    const remainingSeconds = _effectiveLimitMinutes() * 60
       - (_baseWatchSeconds + _batchAccumulator + _pendingSeconds());
     const nearLimit = _enforcing() && _settings?.dailyLimit?.enabled
       && !_settings.stats?.limitDismissedToday && remainingSeconds <= 300;
@@ -963,12 +1021,19 @@ const IYT_Timer = (() => {
     for (const [event, handler] of Object.entries(_videoEvents)) video.addEventListener(event, handler);
     _listenersAttached = true;
     await _syncSession(settings);
+    if (settings.exemptStudyChannels) await _refreshStudyExemption();
+    else _studyChannelExempt = false;
     if (_isLimitExceeded()) { video.pause(); _showLimitOverlay(); }
     else if (!video.paused && video.readyState >= 3) _onPlay();
   }
   function _onSeeking() { _onPause(); }
   function _onSeeked() { if (_video && !_video.paused && _video.readyState >= 3) _onPlay(); }
-  function _metadataChanged() { if (_settings) _syncSession(_settings).catch(handleTimerError); }
+  function _metadataChanged() {
+    if (_settings) {
+      _syncSession(_settings).catch(handleTimerError);
+      if (_settings.exemptStudyChannels) _refreshStudyExemption().catch(() => {});
+    }
+  }
   const _videoEvents = { play: _onPlay, playing: _onPlay, timeupdate: _onTimeUpdate, pause: _onPause, ended: _onEnded, waiting: _onPause, seeking: _onSeeking, seeked: _onSeeked, ratechange: _onSeeking, loadedmetadata: _metadataChanged, durationchange: _metadataChanged };
   let _listenersAttached = false;
   function detach(cancel = true) {
@@ -1017,27 +1082,51 @@ const IYT_Timer = (() => {
     }
     console.warn('[IYT] Timer update failed', error);
   }
-  browser.storage.onChanged.addListener(async (changes) => {
+  async function handleContentSettingsUpdate({ hasSettingsChange, hasUsageChange, usage }) {
     try {
-    if (_contextInvalidated) return;
-    if (!changes.settings && !changes.usage) return;
-    if (changes.usage?.newValue) {
-      const usage = changes.usage.newValue;
-      for (const id of usage.batches || []) _pendingBatches.delete(id);
-      _baseWatchSeconds = usage.stats.todayWatchSeconds;
-    }
-    const oldLanguage = _settings?.userLanguage;
-    const settings = changes.settings || !_settings
-      ? await _readCurrentSettings()
-      : { ..._settings, stats: changes.usage.newValue.stats };
-    await _syncSession(settings);
-    _baseWatchSeconds = settings.stats.todayWatchSeconds;
-    if (oldLanguage !== settings.userLanguage) await I18N.setLanguage(settings.userLanguage || 'auto');
-    if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
-    else _removeLimitOverlay();
-    if (!IYT_Policy.active(settings) || (document.getElementById('iyt-toast')?.getAttribute('data-limit-warning') === 'true' && !IYT_Policy.limitWarning(settings))) document.getElementById('iyt-toast')?.remove();
+      if (_contextInvalidated) return;
+      if (!hasSettingsChange && !hasUsageChange) return;
+      if (usage) {
+        for (const id of usage.batches || []) _pendingBatches.delete(id);
+        _baseWatchSeconds = usage.stats.todayWatchSeconds;
+      }
+      const oldLanguage = _settings?.userLanguage;
+      const settings = hasSettingsChange || !_settings
+        ? await _readCurrentSettings(Boolean(hasSettingsChange))
+        : { ..._settings, stats: usage.stats };
+      await _syncSession(settings);
+      _baseWatchSeconds = settings.stats.todayWatchSeconds;
+      if (settings.exemptStudyChannels) await _refreshStudyExemption();
+      else _studyChannelExempt = false;
+      if (oldLanguage !== settings.userLanguage) await I18N.setLanguage(settings.userLanguage || 'auto');
+      if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
+      else _removeLimitOverlay();
+      if (!IYT_Policy.active(settings) || (document.getElementById('iyt-toast')?.getAttribute('data-limit-warning') === 'true' && !IYT_Policy.limitWarning(settings))) document.getElementById('iyt-toast')?.remove();
     } catch (error) { handleTimerError(error); }
-  });
+  }
+  if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
+    IYT_ContentHub.onUpdate(({ hasSettingsChange, hasUsageChange, usage }) => {
+      handleContentSettingsUpdate({ hasSettingsChange, hasUsageChange, usage });
+    });
+    if (browser?.storage?.onChanged?.addListener) {
+      browser.storage.onChanged.addListener((changes) => {
+        if ((changes.analytics || changes.proLicense || changes.proTrial) && _settings?.exemptStudyChannels) {
+          _refreshStudyExemption().catch(() => {});
+        }
+      });
+    }
+  } else {
+    browser.storage.onChanged.addListener((changes) => {
+      if ((changes.analytics || changes.proLicense || changes.proTrial) && _settings?.exemptStudyChannels) {
+        _refreshStudyExemption().catch(() => {});
+      }
+      handleContentSettingsUpdate({
+        hasSettingsChange: Boolean(changes.settings),
+        hasUsageChange: Boolean(changes.usage?.newValue),
+        usage: changes.usage?.newValue || null
+      });
+    });
+  }
 
   document.addEventListener('yt-miniplayer-state-changed', () => {
     if (_hasActiveMiniplayer()) {
@@ -1071,7 +1160,7 @@ const IYT_Timer = (() => {
   }
 
   // Load the commitment even on home/search routes, where no timer attaches.
-  _syncCurrentSettings().catch(handleTimerError);
+  _syncCurrentSettings(false).catch(handleTimerError);
   document.addEventListener('DOMContentLoaded', _enforceSession, { once: true });
   return { attach, detach, routeChanged, showToast: _showToast };
 })();

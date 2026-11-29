@@ -651,15 +651,15 @@
     "description": "Option for 4-digit PIN unlock"
   },
   "focus_lock_method_phrase": {
-    "message": "Friction Phrase (Type to unlock)",
+    "message": "Typing Phrase (No copy-paste)",
     "description": "Option for Friction Phrase unlock"
   },
   "focus_lock_method_both": {
-    "message": "Double Vault (PIN + Phrase)",
+    "message": "PIN + Typing Phrase",
     "description": "Option for Double Vault unlock"
   },
   "focus_lock_method_strict": {
-    "message": "Strict Commitment (Irreversible)",
+    "message": "Strict Lock (Wait Until Session Ends)",
     "description": "Option for Strict Commitment unlock"
   },
   "focus_lock_phrase_style_label": {
@@ -811,19 +811,19 @@
     "description": "Label for mode selector"
   },
   "schedule_mode_full": {
-    "message": "Block YouTube entirely",
+    "message": "Full Blockout (YouTube closed)",
     "description": "Option to block YouTube entirely during schedule"
   },
   "schedule_mode_full_desc": {
-    "message": "Replaces YouTube with a locked commitment screen",
+    "message": "Blocks all of YouTube with a lockout screen until end time",
     "description": "Description for full block mode"
   },
   "schedule_mode_strict": {
-    "message": "Force all protections on",
+    "message": "Strict Focus (All blockers on)",
     "description": "Option to force all distraction blockers on during schedule"
   },
   "schedule_mode_strict_desc": {
-    "message": "Enforces maximum distraction blocking without fully locking site",
+    "message": "Turns on all feed, Shorts, comment & autoplay blockers",
     "description": "Description for strict protections mode"
   },
   "schedule_btn_save": {
@@ -1149,11 +1149,11 @@
     "description": "Panel header subtitle for Settings tab"
   },
   "toggle_redirect_shorts": {
-    "message": "Play in Regular Player",
+    "message": "Open Shorts as Normal Videos",
     "description": "Label for toggle to play Shorts in standard watch player"
   },
   "desc_redirect_shorts": {
-    "message": "Watch Shorts with normal video controls",
+    "message": "Plays Shorts links in the regular video player instead of the swipe feed",
     "description": "Description for redirect shorts toggle"
   },
   "action_snooze": {
@@ -1461,7 +1461,7 @@
     "description": "Description for custom homepage redirect setting"
   },
   "home_redirect_none": {
-    "message": "None (Stay on home)",
+    "message": "Stay on blank Home",
     "description": "Option to stay on empty home page"
   },
   "home_redirect_subscriptions": {
@@ -1488,7 +1488,7 @@
     "message": "Load a preset…"
   },
   "preset_tooltip_static": {
-    "message": "Apply a preset to quickly configure your blocking settings. Your current settings stay until you pick one."
+    "message": "Balanced = hide Home & Shorts · Anti-Shorts = Shorts only · Deep Work = search-first focus."
   },
   "filter_mode_blocklist": {
     "message": "Blocklist",
@@ -1499,15 +1499,15 @@
     "description": "Label for filter mode that allows only listed channels and keywords"
   },
   "allowlist_action_title": {
-    "message": "Other videos action:",
+    "message": "Non-matching videos:",
     "description": "Label for choosing action on videos that are not in the allowlist"
   },
   "allowlist_action_dim": {
-    "message": "✦ Dim",
+    "message": "✦ Fade out (Dim)",
     "description": "Option to dim and desaturate unlisted videos"
   },
   "allowlist_action_hide": {
-    "message": "Hide",
+    "message": "Hide completely",
     "description": "Option to completely hide unlisted videos"
   },
   "section_channel_allowlist": {
@@ -1724,7 +1724,7 @@
     "message": "Watch only this video · Pro"
   },
   "video_session_description": {
-    "message": "Commit to this video: only the chosen video can play in its original tab, then all YouTube playback pauses for a mandatory 5-minute break. Finishing now also starts the full break. Maximum session: 24 hours."
+    "message": "Locks playback to this 1 video in this tab, then pauses YouTube for a mandatory 5-minute break (max 24h)."
   },
   "video_session_finish_now": {
     "message": "Finish now and take a 5-minute break"
@@ -1837,7 +1837,7 @@
     "message": "No tagged watch time today"
   },
   "stats_learning_breakdown": {
-    "message": "$study$ Study · $leisure$ Leisure · $unassigned$ unassigned",
+    "message": "$study$ Study · $leisure$ Leisure · $unassigned$ untagged",
     "placeholders": {
       "study": {
         "content": "$1"
@@ -1906,7 +1906,7 @@
     "message": "Prefill a custom schedule from this viewing window"
   },
   "allowlist_explanation": {
-    "message": "Free allowlist: cards matching a channel OR keyword stay visible; other cards are dimmed or hidden. If both lists are empty, all cards are shown. This filters cards, not direct video playback."
+    "message": "Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (when both lists are empty, nothing is blocked). Direct video links still work."
   },
   "membership_free_description": {
     "message": "Get one-video sessions, learning breakdown, busiest hours, watch exports & schedule templates."

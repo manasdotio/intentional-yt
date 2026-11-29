@@ -16,12 +16,17 @@
   const SESSION_CLEARED_KEY = 'iyt_intent_cleared';
   const SESSION_GOAL_KEY = 'iyt_intent_goal';
   const SESSION_START_TIME_KEY = 'iyt_intent_start_time';
+  const SESSION_DURATION_KEY = 'iyt_intent_duration_min';
   const SESSION_CHECKIN_DUE_KEY = 'iyt_intent_checkin_due';
+  const INTENT_SESSION_KEY = 'intentSession';
 
   let _intentActive = false;
+  let _overlayMode = null;
   let _countdownTimer = null;
   let _remainingSeconds = 0;
   let _recheckTimer = null;
+  let _hideTimer = null;
+  let _latestSettings = null;
 
   function getMsg(key, substitutions, fallback) {
     try {
@@ -145,25 +150,113 @@
     startMediaLock();
   }
 
-  function scheduleRecheck(settings) {
+  function getConfiguredRecheckMinutes(settings) {
+    const val = Number(settings?.intentGate?.recheckMinutes || 0);
+    return Number.isFinite(val) && val > 0 ? Math.min(1440, Math.round(val)) : 0;
+  }
+
+  function isSessionTimerLocked(settings) {
+    return Boolean(settings?.focusLock?.enabled && getConfiguredRecheckMinutes(settings) > 0);
+  }
+
+  function clampDurationMinutes(minutes, settings) {
+    const num = Number(minutes);
+    if (!Number.isFinite(num) || num <= 0) {
+      return isSessionTimerLocked(settings) ? getConfiguredRecheckMinutes(settings) : 0;
+    }
+    const clamped = Math.min(1440, Math.max(1, Math.round(num)));
+    if (isSessionTimerLocked(settings)) {
+      return Math.min(getConfiguredRecheckMinutes(settings), clamped);
+    }
+    return clamped;
+  }
+
+  function isSiteScope(settings) {
+    return settings?.intentGate?.scope === 'site';
+  }
+
+  async function readSiteSession() {
+    try {
+      const stored = await browser?.storage?.local?.get?.(INTENT_SESSION_KEY);
+      return stored?.[INTENT_SESSION_KEY] || null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeSiteSession(data) {
+    try {
+      browser?.storage?.local?.set?.({ [INTENT_SESSION_KEY]: data })?.catch?.(() => {});
+    } catch (_) {}
+  }
+
+  function clearSiteSession() {
+    try {
+      browser?.storage?.local?.remove?.(INTENT_SESSION_KEY)?.catch?.(() => {});
+    } catch (_) {}
+  }
+
+  function syncLocalFromSiteSession(siteSession) {
+    if (!siteSession?.cleared) return;
+    try {
+      sessionStorage.setItem(SESSION_CLEARED_KEY, 'true');
+      if (siteSession.goal) sessionStorage.setItem(SESSION_GOAL_KEY, siteSession.goal);
+      if (siteSession.startedAt) sessionStorage.setItem(SESSION_START_TIME_KEY, String(siteSession.startedAt));
+      if (siteSession.durationMinutes !== undefined) {
+        sessionStorage.setItem(SESSION_DURATION_KEY, String(siteSession.durationMinutes));
+      }
+      if (siteSession.checkInDue) {
+        sessionStorage.setItem(SESSION_CHECKIN_DUE_KEY, String(siteSession.checkInDue));
+      } else {
+        sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY);
+      }
+    } catch (_) {}
+  }
+
+  function scheduleRecheck(settings, overrideMinutes) {
     if (_recheckTimer) {
       clearTimeout(_recheckTimer);
       _recheckTimer = null;
     }
-    const recheckMinutes = settings?.intentGate?.recheckMinutes;
+    const rawMinutes = overrideMinutes !== undefined
+      ? overrideMinutes
+      : getConfiguredRecheckMinutes(settings);
+    const recheckMinutes = clampDurationMinutes(rawMinutes, settings);
     if (!recheckMinutes || recheckMinutes <= 0) {
-      try { sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY); } catch (_) {}
+      try {
+        sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY);
+        sessionStorage.setItem(SESSION_DURATION_KEY, '0');
+      } catch (_) {}
+      if (isSiteScope(settings)) {
+        let goal = 'Intentional watch';
+        let startedAt = Date.now();
+        try {
+          goal = sessionStorage.getItem(SESSION_GOAL_KEY) || goal;
+          startedAt = Number(sessionStorage.getItem(SESSION_START_TIME_KEY)) || startedAt;
+        } catch (_) {}
+        writeSiteSession({ cleared: true, goal, startedAt, durationMinutes: 0, checkInDue: null });
+      }
       return;
     }
 
     const intervalMs = recheckMinutes * 60 * 1000;
     const dueTime = Date.now() + intervalMs;
     try {
+      sessionStorage.setItem(SESSION_DURATION_KEY, String(recheckMinutes));
       sessionStorage.setItem(SESSION_CHECKIN_DUE_KEY, String(dueTime));
     } catch (_) {}
+    if (isSiteScope(settings)) {
+      let goal = 'Intentional watch';
+      let startedAt = Date.now();
+      try {
+        goal = sessionStorage.getItem(SESSION_GOAL_KEY) || goal;
+        startedAt = Number(sessionStorage.getItem(SESSION_START_TIME_KEY)) || startedAt;
+      } catch (_) {}
+      writeSiteSession({ cleared: true, goal, startedAt, durationMinutes: recheckMinutes, checkInDue: dueTime });
+    }
 
     _recheckTimer = setTimeout(() => {
-      showCheckInOverlay(settings);
+      showCheckInOverlay(settings || _latestSettings);
     }, intervalMs);
   }
 
@@ -179,11 +272,15 @@
         return;
       }
     }
+    _latestSettings = settings;
 
     // Must be enabled, extension active
     if (settings.extensionEnabled === false || !settings.intentGate?.enabled) {
       hideGate();
-      if (_recheckTimer) clearTimeout(_recheckTimer);
+      if (_recheckTimer) {
+        clearTimeout(_recheckTimer);
+        _recheckTimer = null;
+      }
       return;
     }
 
@@ -191,7 +288,10 @@
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       hideGate();
-      if (_recheckTimer) clearTimeout(_recheckTimer);
+      if (_recheckTimer) {
+        clearTimeout(_recheckTimer);
+        _recheckTimer = null;
+      }
       return;
     }
 
@@ -203,25 +303,39 @@
       }
     }
 
-    // Check if user already passed entry gate in this tab session
+    // Optional site-wide session sync across all YouTube tabs
+    if (isSiteScope(settings)) {
+      const siteSession = await readSiteSession();
+      if (siteSession?.cleared) {
+        syncLocalFromSiteSession(siteSession);
+        if (_intentActive && (_overlayMode === 'entry' || (siteSession.checkInDue && siteSession.checkInDue > Date.now()))) {
+          hideGate();
+        }
+      }
+    }
+
+    // Check if user already passed entry gate in this session
     try {
       if (sessionStorage.getItem(SESSION_CLEARED_KEY) === 'true') {
-        const recheckMin = settings.intentGate?.recheckMinutes || 0;
-        if (recheckMin > 0) {
-          const dueStr = sessionStorage.getItem(SESSION_CHECKIN_DUE_KEY);
-          if (dueStr) {
-            const due = Number(dueStr);
-            if (due && Date.now() >= due) {
-              showCheckInOverlay(settings);
-              return;
-            } else if (due) {
-              const remainingMs = Math.max(1000, due - Date.now());
-              if (_recheckTimer) clearTimeout(_recheckTimer);
-              _recheckTimer = setTimeout(() => showCheckInOverlay(settings), remainingMs);
-            }
-          } else {
-            scheduleRecheck(settings);
+        const storedDurationRaw = sessionStorage.getItem(SESSION_DURATION_KEY);
+        const storedDuration = storedDurationRaw !== null ? Number(storedDurationRaw) : null;
+        const activeMin = clampDurationMinutes(
+          storedDuration !== null && Number.isFinite(storedDuration) ? storedDuration : getConfiguredRecheckMinutes(settings),
+          settings
+        );
+        const dueStr = sessionStorage.getItem(SESSION_CHECKIN_DUE_KEY);
+        if (dueStr) {
+          const due = Number(dueStr);
+          if (due && Date.now() >= due) {
+            showCheckInOverlay(settings);
+            return;
+          } else if (due && activeMin > 0) {
+            const remainingMs = Math.max(1000, due - Date.now());
+            if (_recheckTimer) clearTimeout(_recheckTimer);
+            _recheckTimer = setTimeout(() => showCheckInOverlay(settings), remainingMs);
           }
+        } else if (activeMin > 0) {
+          scheduleRecheck(settings, activeMin);
         }
         return;
       }
@@ -230,16 +344,52 @@
     showGate(settings);
   }
 
+  let _trapListener = null;
+
+  function attachModalFocusTrap(overlay) {
+    if (!overlay) return;
+    if (_trapListener && typeof overlay.removeEventListener === 'function') {
+      overlay.removeEventListener('keydown', _trapListener);
+    }
+    _trapListener = (e) => {
+      if (e.key === 'Tab') {
+        const focusables = overlay.querySelectorAll('button:not(:disabled), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (!focusables || !focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    if (typeof overlay.addEventListener === 'function') {
+      overlay.addEventListener('keydown', _trapListener);
+    }
+  }
+
   function getOrCreateOverlay() {
     const html = document.documentElement;
     if (document.body && document.body.inert) {
       document.body.inert = false;
+    }
+    if (_hideTimer) {
+      clearTimeout(_hideTimer);
+      _hideTimer = null;
     }
 
     let overlay = document.getElementById('iyt-intent-gate-screen');
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'iyt-intent-gate-screen';
+    } else {
+      overlay.style.transition = '';
+      overlay.style.opacity = '';
+      overlay.style.transform = '';
+      overlay.style.pointerEvents = '';
     }
 
     if (document.body) {
@@ -267,6 +417,7 @@
   function showGate(settings) {
     if (_intentActive && document.getElementById('iyt-intent-gate-screen')) return;
     _intentActive = true;
+    _overlayMode = 'entry';
 
     const html = document.documentElement;
     html.classList.add('iyt-intent-gate-active');
@@ -284,8 +435,26 @@
     const chipStudy = getMsg('intent_gate_chip_study', null, 'Deep study');
     const chipQuick = getMsg('intent_gate_chip_quick', null, '10m check');
     const placeholderText = getMsg('intent_gate_input_placeholder', null, 'Search topic or set goal…');
+    const durationQuestionText = getMsg('intent_gate_duration_question', null, 'How long do you want to be here?');
+    const durationOffText = getMsg('intent_gate_duration_none', null, 'No timer');
     const proceedText = getMsg('btn_proceed_youtube', null, 'Continue to YouTube');
     const closeBtnText = getMsg('intent_gate_btn_close', null, 'Close Tab');
+
+    const defaultMinutes = getConfiguredRecheckMinutes(settings);
+    const timerLocked = isSessionTimerLocked(settings);
+    const presetMinutes = [5, 10, 15, 30];
+    const initialIsCustom = defaultMinutes > 0 && !presetMinutes.includes(defaultMinutes);
+    let selectedDurationMode = defaultMinutes === 0 ? '0' : (initialIsCustom ? 'custom' : String(defaultMinutes));
+    let manualDurationPicked = false;
+
+    const visiblePresets = timerLocked
+      ? presetMinutes.filter(m => m <= defaultMinutes)
+      : presetMinutes;
+    const durationPillsHtml = [
+      ...visiblePresets.map(m => `<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === String(m) ? ' active' : ''}" data-minutes="${m}">${m}m</button>`),
+      `<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === 'custom' ? ' active' : ''}" data-minutes="custom">Custom</button>`,
+      ...(timerLocked ? [] : [`<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === '0' ? ' active' : ''}" data-minutes="0">${durationOffText}</button>`])
+    ].join('');
 
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
@@ -317,6 +486,17 @@
           <button type="button" class="iyt-intent-chip" data-intent="quick">${chipQuick}</button>
         </div>
 
+        <div class="iyt-intent-duration-section">
+          <div class="iyt-intent-duration-label">${durationQuestionText}</div>
+          <div class="iyt-intent-duration-pills" role="group" aria-label="${escapeHtml(durationQuestionText)}">
+            ${durationPillsHtml}
+          </div>
+          <div class="iyt-intent-duration-custom-wrap" id="iyt-intent-duration-custom-wrap" style="display:${initialIsCustom ? 'flex' : 'none'}">
+            <input type="number" id="iyt-intent-duration-custom" class="iyt-intent-duration-input" min="1" max="${timerLocked ? defaultMinutes : 1440}" value="${initialIsCustom ? defaultMinutes : 20}" aria-label="Session length in minutes" />
+            <span class="iyt-intent-duration-unit">min</span>
+          </div>
+        </div>
+
         <div class="iyt-ios-actions">
           <button type="button" class="iyt-intent-btn-proceed" id="iyt-btn-intent-proceed" ${_remainingSeconds > 0 ? 'disabled' : ''}>
             <span id="iyt-intent-btn-label">${_remainingSeconds > 0 ? `Pause (${_remainingSeconds}s)` : proceedText}</span>
@@ -329,12 +509,45 @@
     // Hook elements & events
     let selectedIntent = '';
     const chips = overlay.querySelectorAll('.iyt-intent-chip');
+    const durationChips = overlay.querySelectorAll('.iyt-intent-duration-chip');
+    const durationCustomWrap = overlay.querySelector('#iyt-intent-duration-custom-wrap');
+    const durationCustomInput = overlay.querySelector('#iyt-intent-duration-custom');
     const customInput = overlay.querySelector('#iyt-intent-custom-input');
     const proceedBtn = overlay.querySelector('#iyt-btn-intent-proceed');
     const btnLabel = overlay.querySelector('#iyt-intent-btn-label');
     const btnArrow = overlay.querySelector('#iyt-intent-btn-arrow');
     const countdownEl = overlay.querySelector('#iyt-intent-countdown');
     const breatheLabel = overlay.querySelector('#iyt-intent-breathe-label');
+
+    function setSelectedDuration(mode, isManual) {
+      selectedDurationMode = mode;
+      if (isManual) manualDurationPicked = true;
+      durationChips.forEach(c => c.classList.toggle('active', c.dataset.minutes === mode));
+      if (durationCustomWrap) {
+        durationCustomWrap.style.display = mode === 'custom' ? 'flex' : 'none';
+      }
+      if (mode === 'custom' && durationCustomInput && isManual) {
+        durationCustomInput.focus();
+      }
+    }
+
+    durationChips.forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        e.preventDefault();
+        setSelectedDuration(chip.dataset.minutes, true);
+      });
+    });
+
+    if (durationCustomInput) {
+      durationCustomInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (_remainingSeconds <= 0) {
+            proceed();
+          }
+        }
+      });
+    }
 
     chips.forEach(chip => {
       chip.addEventListener('click', (e) => {
@@ -356,6 +569,9 @@
               customInput.placeholder = 'Optional: What are you studying?';
             } else if (intent === 'quick') {
               customInput.placeholder = 'Optional: What are you checking?';
+              if (!manualDurationPicked && (!timerLocked || defaultMinutes >= 10)) {
+                setSelectedDuration('10', false);
+              }
             }
           }
         }
@@ -385,21 +601,7 @@
     }
 
     // Accessible keyboard focus trapping
-    overlay.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') {
-        const focusables = overlay.querySelectorAll('button:not(:disabled), input, select, textarea, [tabindex]:not([tabindex="-1"])');
-        if (!focusables.length) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    });
+    attachModalFocusTrap(overlay);
 
     // Countdown timer
     if (_countdownTimer) clearInterval(_countdownTimer);
@@ -440,14 +642,18 @@
         finalGoal = 'Specific search';
       }
 
+      const chosenMinutes = selectedDurationMode === 'custom'
+        ? clampDurationMinutes(durationCustomInput ? durationCustomInput.value : 20, settings)
+        : clampDurationMinutes(selectedDurationMode, settings);
+
       try {
         sessionStorage.setItem(SESSION_CLEARED_KEY, 'true');
         sessionStorage.setItem(SESSION_GOAL_KEY, finalGoal);
         sessionStorage.setItem(SESSION_START_TIME_KEY, String(Date.now()));
       } catch (_) {}
 
-      // Schedule periodic mid-session check-in if enabled
-      scheduleRecheck(settings);
+      // Schedule mid-session check-in for the user's chosen duration (or configured interval)
+      scheduleRecheck(settings, chosenMinutes);
 
       const isHome = window.location.pathname === '/' || window.location.pathname === '';
       const isExplicitSearch = selectedIntent === 'search' && rawInput.length > 0;
@@ -482,7 +688,9 @@
   ═══════════════════════════════════════════════════════════ */
   function showCheckInOverlay(settings) {
     if (_intentActive && document.getElementById('iyt-intent-gate-screen')) return;
+    settings = settings || _latestSettings || {};
     _intentActive = true;
+    _overlayMode = 'checkin';
 
     const html = document.documentElement;
     html.classList.add('iyt-intent-gate-active');
@@ -491,19 +699,39 @@
     const overlay = getOrCreateOverlay();
 
     let goal = 'Intentional watch';
-    let elapsedMin = settings.intentGate?.recheckMinutes || 20;
+    let plannedMin = getConfiguredRecheckMinutes(settings);
+    let elapsedMin = plannedMin || 10;
     try {
       goal = sessionStorage.getItem(SESSION_GOAL_KEY) || 'Intentional watch';
+      const storedDuration = Number(sessionStorage.getItem(SESSION_DURATION_KEY));
+      if (Number.isFinite(storedDuration) && storedDuration > 0) plannedMin = storedDuration;
       const start = Number(sessionStorage.getItem(SESSION_START_TIME_KEY));
       if (start) {
         elapsedMin = Math.max(1, Math.round((Date.now() - start) / 60000));
       }
     } catch (_) {}
 
-    const checkinBadge = getMsg('intent_checkin_badge', null, 'Intention Check-in');
     const checkinTitle = getMsg('intent_checkin_title', null, 'Are you still on track?');
     const continueBtnText = getMsg('intent_checkin_btn_continue', null, 'Still on track — Continue');
     const closeBtnText = getMsg('intent_checkin_btn_close', null, 'Got distracted — Close Tab');
+    const extendLabelText = getMsg('intent_checkin_extend_label', null, 'How much more time?');
+    const durationOffText = getMsg('intent_gate_duration_none', null, 'No timer');
+
+    const configuredMin = getConfiguredRecheckMinutes(settings);
+    const timerLocked = isSessionTimerLocked(settings);
+    const extendOptions = [5, 10, 15, 30].filter(m => !timerLocked || m <= configuredMin);
+    let selectedExtend = clampDurationMinutes(
+      extendOptions.includes(plannedMin) ? plannedMin : (extendOptions.includes(10) ? 10 : (configuredMin || 10)),
+      settings
+    );
+    const extendPillsHtml = [
+      ...extendOptions.map(m => `<button type="button" class="iyt-intent-duration-chip${selectedExtend === m ? ' active' : ''}" data-extend="${m}">+${m}m</button>`),
+      ...(timerLocked ? [] : [`<button type="button" class="iyt-intent-duration-chip${selectedExtend === 0 ? ' active' : ''}" data-extend="0">${durationOffText}</button>`])
+    ].join('');
+
+    const subtitleText = plannedMin > 0
+      ? `${plannedMin}m planned · ${elapsedMin}m on YouTube`
+      : `${elapsedMin}m on YouTube`;
 
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
@@ -512,7 +740,7 @@
 
     overlay.innerHTML = `
       <div class="iyt-intent-card" id="iyt-checkin-card">
-        <div class="iyt-ios-subtitle">${elapsedMin}m on YouTube</div>
+        <div class="iyt-ios-subtitle">${escapeHtml(subtitleText)}</div>
         <h1 class="iyt-ios-title">${checkinTitle}</h1>
 
         <div class="iyt-checkin-goal-card" id="iyt-checkin-goal-box">
@@ -522,6 +750,13 @@
 
         <div class="iyt-checkin-edit-wrap" id="iyt-checkin-edit-wrap" style="display:none;margin-bottom:14px;">
           <input type="text" id="iyt-checkin-new-input" class="iyt-ios-search-input" placeholder="Update your intention…" maxlength="120" autocomplete="off" spellcheck="false" />
+        </div>
+
+        <div class="iyt-intent-duration-section">
+          <div class="iyt-intent-duration-label">${extendLabelText}</div>
+          <div class="iyt-intent-duration-pills" role="group" aria-label="${escapeHtml(extendLabelText)}">
+            ${extendPillsHtml}
+          </div>
         </div>
 
         <div class="iyt-ios-actions">
@@ -538,8 +773,16 @@
     const editBtn = overlay.querySelector('#iyt-btn-checkin-edit');
     const editWrap = overlay.querySelector('#iyt-checkin-edit-wrap');
     const newInput = overlay.querySelector('#iyt-checkin-new-input');
-    const goalText = overlay.querySelector('#iyt-checkin-current-goal');
     const closeBtn = overlay.querySelector('#iyt-btn-checkin-close');
+    const extendChips = overlay.querySelectorAll('.iyt-intent-duration-chip[data-extend]');
+
+    extendChips.forEach(chip => {
+      chip.addEventListener('click', (e) => {
+        e.preventDefault();
+        selectedExtend = clampDurationMinutes(chip.dataset.extend, settings);
+        extendChips.forEach(c => c.classList.toggle('active', c === chip));
+      });
+    });
 
     let isEditing = false;
     editBtn?.addEventListener('click', (e) => {
@@ -570,7 +813,7 @@
         try { sessionStorage.setItem(SESSION_GOAL_KEY, goal); } catch (_) {}
       }
       hideGate();
-      scheduleRecheck(settings);
+      scheduleRecheck(settings, selectedExtend);
     }
 
     continueBtn?.addEventListener('click', (e) => {
@@ -582,6 +825,9 @@
       e.preventDefault();
       closeTab();
     });
+
+    attachModalFocusTrap(overlay);
+    continueBtn?.focus();
   }
 
   function closeTab() {
@@ -603,10 +849,15 @@
 
   function hideGate() {
     _intentActive = false;
+    _overlayMode = null;
     stopMediaLock();
     if (_countdownTimer) {
       clearInterval(_countdownTimer);
       _countdownTimer = null;
+    }
+    if (_hideTimer) {
+      clearTimeout(_hideTimer);
+      _hideTimer = null;
     }
     const html = document.documentElement;
     html.classList.remove('iyt-intent-gate-active');
@@ -616,45 +867,103 @@
       overlay.style.opacity = '0';
       overlay.style.transform = 'scale(0.98)';
       overlay.style.pointerEvents = 'none';
-      setTimeout(() => {
+      _hideTimer = setTimeout(() => {
+        _hideTimer = null;
         if (overlay.parentElement) overlay.remove();
       }, 180);
     }
   }
 
-  // Initial check
-  if (typeof StorageManager !== 'undefined' && StorageManager.getSettings) {
+  // Initial check (prefer shared ContentHub to avoid duplicate startup IPC calls)
+  if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.getSettings) {
+    IYT_ContentHub.getSettings().then(checkAndShowGate).catch(() => {});
+  } else if (typeof StorageManager !== 'undefined' && StorageManager.getSettings) {
     StorageManager.getSettings().then(checkAndShowGate).catch(() => {});
   }
 
-  // Observe storage updates (e.g. if toggled or changed from popup)
-  if (typeof browser !== 'undefined' && browser.storage?.onChanged) {
-    browser.storage.onChanged.addListener((changes) => {
-      if (changes.settings?.newValue) {
-        const newlyEnabled = changes.settings.newValue.intentGate?.enabled && !changes.settings.oldValue?.intentGate?.enabled;
-        if (newlyEnabled) {
-          try {
-            sessionStorage.removeItem(SESSION_CLEARED_KEY);
-            sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY);
-          } catch (_) {}
-        }
-        checkAndShowGate(changes.settings.newValue);
-      }
-    });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !_intentActive && _latestSettings) {
+      checkAndShowGate(_latestSettings);
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (!_intentActive && _latestSettings) {
+      checkAndShowGate(_latestSettings);
+    }
+  });
+
+  function clearIntentSessionFlags() {
+    try {
+      sessionStorage.removeItem(SESSION_CLEARED_KEY);
+      sessionStorage.removeItem(SESSION_DURATION_KEY);
+      sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY);
+    } catch (_) {}
+    clearSiteSession();
   }
 
-  // Also react to direct runtime messages from popup
-  if (typeof browser !== 'undefined' && browser.runtime?.onMessage) {
-    browser.runtime.onMessage.addListener((msg) => {
-      if (msg && msg.type === 'IYT_APPLY_SETTINGS' && msg.settings) {
-        if (msg.settings.intentGate?.enabled && !_intentActive) {
-          try {
-            sessionStorage.removeItem(SESSION_CLEARED_KEY);
-            sessionStorage.removeItem(SESSION_CHECKIN_DUE_KEY);
-          } catch (_) {}
-        }
-        checkAndShowGate(msg.settings);
+  function handleIntentSessionStorageChange(siteSession) {
+    if (!_latestSettings || !isSiteScope(_latestSettings)) return;
+    if (siteSession?.cleared) {
+      syncLocalFromSiteSession(siteSession);
+      if (_intentActive && (_overlayMode === 'entry' || (siteSession.checkInDue && siteSession.checkInDue > Date.now()))) {
+        hideGate();
       }
+      if (siteSession.checkInDue) {
+        const remainingMs = siteSession.checkInDue - Date.now();
+        if (_recheckTimer) {
+          clearTimeout(_recheckTimer);
+          _recheckTimer = null;
+        }
+        if (remainingMs <= 0) {
+          showCheckInOverlay(_latestSettings);
+        } else {
+          _recheckTimer = setTimeout(() => showCheckInOverlay(_latestSettings), Math.max(1000, remainingMs));
+        }
+      }
+    }
+  }
+
+  if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
+    IYT_ContentHub.onUpdate(({ settings, oldSettings, hasSettingsChange, source }) => {
+      if (!hasSettingsChange || !settings) return;
+      const newlyEnabled = settings.intentGate?.enabled && (
+        source === 'message' ? !_intentActive : !oldSettings?.intentGate?.enabled
+      );
+      if (newlyEnabled) clearIntentSessionFlags();
+      checkAndShowGate(settings);
     });
+    if (typeof browser !== 'undefined' && browser.storage?.onChanged) {
+      browser.storage.onChanged.addListener((changes) => {
+        if (changes[INTENT_SESSION_KEY]?.newValue) {
+          handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
+        }
+      });
+    }
+  } else {
+    // Observe storage updates (e.g. if toggled or changed from popup)
+    if (typeof browser !== 'undefined' && browser.storage?.onChanged) {
+      browser.storage.onChanged.addListener((changes) => {
+        if (changes[INTENT_SESSION_KEY]?.newValue) {
+          handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
+        }
+        if (changes.settings?.newValue) {
+          const newlyEnabled = changes.settings.newValue.intentGate?.enabled && !changes.settings.oldValue?.intentGate?.enabled;
+          if (newlyEnabled) clearIntentSessionFlags();
+          checkAndShowGate(changes.settings.newValue);
+        }
+      });
+    }
+
+    // Also react to direct runtime messages from popup
+    if (typeof browser !== 'undefined' && browser.runtime?.onMessage) {
+      browser.runtime.onMessage.addListener((msg) => {
+        if (msg && msg.type === 'IYT_APPLY_SETTINGS' && msg.settings) {
+          if (msg.settings.intentGate?.enabled && !_intentActive) {
+            clearIntentSessionFlags();
+          }
+          checkAndShowGate(msg.settings);
+        }
+      });
+    }
   }
 })();

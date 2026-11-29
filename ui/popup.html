@@ -22,17 +22,17 @@
     </div>
     <div class="hd-right">
       <div class="mode-switch-pill" role="radiogroup" aria-label="Display Mode">
-        <button type="button" class="mode-pill-btn active" id="btn-mode-simple" data-mode="simple" aria-checked="true" role="radio" title="Simple mode: essential focus controls" aria-label="Simple mode">
+        <button type="button" class="mode-pill-btn active" id="btn-mode-simple" data-mode="simple" aria-checked="true" role="radio" title="Clean view: top blockers, Filters & Focus tools" aria-label="Simple mode">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           <span data-i18n="mode_simple">Simple</span>
         </button>
-        <button type="button" class="mode-pill-btn" id="btn-mode-advanced" data-mode="advanced" aria-checked="false" role="radio" title="Advanced mode: all granular toggles and filters" aria-label="Advanced mode">
+        <button type="button" class="mode-pill-btn" id="btn-mode-advanced" data-mode="advanced" aria-checked="false" role="radio" title="Show every toggle, player tweak & backup setting" aria-label="Advanced mode">
           <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span data-i18n="mode_advanced">Advanced</span>
         </button>
       </div>
       <div class="hd-divider" aria-hidden="true"></div>
-      <button type="button" id="btn-open-options-page" class="hd-icon-btn" title="Open full-screen options in new tab ↗" aria-label="Open full-screen options">
+      <button type="button" id="btn-open-options-page" class="hd-icon-btn" title="Open settings in a full browser tab ↗" aria-label="Open full-screen options">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
       </button>
       <input type="checkbox" class="chk" id="toggle-extensionEnabled" title="Turn extension on or off" aria-label="Enable or disable Intentional YT" />
@@ -47,7 +47,7 @@
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span data-i18n="tab_block">Block</span>
       </button>
-      <button type="button" class="tab-btn advanced-only" role="tab" id="tab-btn-blocklists" aria-selected="false" aria-controls="panel-blocklists" data-tab="blocklists" data-i18n-title="tab_blocklists">
+      <button type="button" class="tab-btn" role="tab" id="tab-btn-blocklists" aria-selected="false" aria-controls="panel-blocklists" data-tab="blocklists" data-i18n-title="tab_blocklists">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span data-i18n="tab_blocklists">Filters</span>
       </button>
@@ -140,7 +140,7 @@
               <option value="60" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</option>
             </select></label>
             <span class="welcome-setup-note" data-i18n="setup_note">Other controls keep their current settings. A daily limit pauses playback when your time is up.</span>
-            <div class="welcome-setup-actions"><button type="submit" id="btn-save-setup" class="btn-primary" data-i18n="setup_save">Save &amp; start watching</button><button type="button" id="btn-open-wizard-from-card" class="btn-secondary" title="Open full-page setup wizard in a new tab">Full Wizard ↗</button><button type="button" id="btn-skip-setup" class="btn-secondary" data-i18n="setup_skip">Skip setup</button></div>
+            <div class="welcome-setup-actions"><button type="submit" id="btn-save-setup" class="btn-primary" data-i18n="setup_save">Save &amp; start watching</button><button type="button" id="btn-open-wizard-from-card" class="btn-secondary" title="Open 30-second guided setup in a new tab">Guided Setup ↗</button><button type="button" id="btn-skip-setup" class="btn-secondary" data-i18n="setup_skip">Skip setup</button></div>
           </form>
         </div>
         <button type="button" class="welcome-dismiss-btn" id="btn-dismiss-welcome" aria-label="Dismiss welcome" data-i18n-aria="welcome_dismiss_aria">
@@ -151,7 +151,7 @@
       <!-- ── Unified Search & Presets Utility Bar ───────────────── -->
       <div id="setting-controls">
       <div class="search-filter-card">
-        <div class="toggle-search-wrap advanced-only">
+        <div class="toggle-search-wrap">
           <svg class="toggle-search-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="input-toggle-search" class="toggle-search-input" placeholder="Find a setting…" data-i18n-placeholder="search_toggles_placeholder" aria-label="Find a setting" data-i18n-aria="search_toggles_placeholder" autocomplete="off" spellcheck="false" />
           <button type="button" id="btn-clear-search" class="toggle-search-clear" style="display:none" aria-label="Clear search">
@@ -169,7 +169,7 @@
           <svg class="preset-dropdown-arrow" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           <div class="preset-tooltip" id="preset-tooltip" role="tooltip">
             <span class="preset-tooltip-dot"></span>
-            <span id="preset-tooltip-text" data-i18n="preset_tooltip_static">Apply a preset to quickly configure your blocking settings. Your current settings stay until you pick one.</span>
+            <span id="preset-tooltip-text" data-i18n="preset_tooltip_static">Balanced = hide Home &amp; Shorts · Anti-Shorts = Shorts only · Deep Work = search-first focus.</span>
           </div>
         </div>
         <div class="detailed-header advanced-only">
@@ -185,13 +185,16 @@
           <div class="row-badge badge-red" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
           </div>
-          <span class="row-text" data-i18n="toggle_block_shorts">Hide Shorts</span>
+          <div class="row-text-group">
+            <span class="row-text" data-i18n="toggle_block_shorts">Hide Shorts</span>
+            <span class="row-subtext" data-i18n="desc_block_shorts">Hides Shorts from supported feeds, search results and channel pages</span>
+          </div>
           <input type="checkbox" class="chk" id="toggle-blockShorts" />
         </label>
         <label class="row sub-row" id="row-redirectShorts" data-setting="redirectShorts">
           <div class="row-text-group">
-            <span class="row-text" data-i18n="toggle_redirect_shorts">Play in Regular Player</span>
-            <span class="row-subtext" data-i18n="desc_redirect_shorts">Watch Shorts with normal video controls</span>
+            <span class="row-text" data-i18n="toggle_redirect_shorts">Open Shorts as Normal Videos</span>
+            <span class="row-subtext" data-i18n="desc_redirect_shorts">Plays Shorts links in the regular video player instead of the swipe feed</span>
           </div>
           <input type="checkbox" class="chk" id="toggle-redirectShorts">
         </label>
@@ -210,7 +213,7 @@
             <span id="home-redirect-description" class="row-subtext" data-i18n="home_redirect_description">When home feed is hidden</span>
           </div>
           <select id="select-homeRedirect" aria-describedby="home-redirect-description">
-            <option value="none" data-i18n="home_redirect_none">None (Stay on home)</option>
+            <option value="none" data-i18n="home_redirect_none">Stay on blank Home</option>
             <option value="subscriptions" data-i18n="home_redirect_subscriptions">Subscriptions</option>
             <option value="watchLater" data-i18n="home_redirect_watch_later">Watch Later</option>
             <option value="history" data-i18n="home_redirect_history">History</option>
@@ -398,16 +401,19 @@
           </div>
         </div>
 
-        <p class="video-session-copy allowlist-explanation" data-i18n="allowlist_explanation">Free allowlist: cards matching a channel OR keyword stay visible; other cards are dimmed or hidden. If both lists are empty, all cards are shown. This filters cards, not direct video playback.</p>
+        <p id="filter-mode-explanation" class="video-session-copy allowlist-explanation">Videos matching any channel or keyword below are hidden from feeds and search. Everything else stays visible.</p>
+        <div id="study-allowlist-schedule-note" class="study-allowlist-note" style="display:none">
+          <strong>Study Allowlist schedule active:</strong> Study-tagged channels (Stats) &amp; allowlist rules stay visible right now; all other feed videos are hidden.
+        </div>
         <!-- Allowlist Action Option (Dim vs Hide) -->
         <div class="allowlist-action-card" id="allowlist-action-container" style="display:none">
-          <span class="allowlist-action-label" data-i18n="allowlist_action_title">Other videos action:</span>
+          <span class="allowlist-action-label" data-i18n="allowlist_action_title">Non-matching videos:</span>
           <div class="allowlist-action-pills" role="radiogroup" aria-label="Unlisted videos action">
             <button type="button" class="action-pill active" id="btn-action-dim" data-action="dim" role="radio" aria-checked="true">
-              <span data-i18n="allowlist_action_dim">✦ Dim</span>
+              <span data-i18n="allowlist_action_dim">✦ Fade out (Dim)</span>
             </button>
             <button type="button" class="action-pill" id="btn-action-hide" data-action="hide" role="radio" aria-checked="false">
-              <span data-i18n="allowlist_action_hide">Hide</span>
+              <span data-i18n="allowlist_action_hide">Hide completely</span>
             </button>
           </div>
         </div>
@@ -450,6 +456,15 @@
             <input type="text" id="input-keyword-blocklist" class="blocklist-text-input" aria-labelledby="keyword-filter-title" aria-describedby="help-filter-keyword" placeholder="e.g. podcast, spoiler, react..." data-i18n-placeholder="placeholder_keyword_input" autocomplete="off" spellcheck="false" />
             <button type="button" id="btn-add-keyword" class="btn-blocklist-add" data-i18n-aria="btn_add_keyword" data-i18n-title="btn_add_keyword" aria-label="Add" title="Add"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="blocklist-add-label" data-i18n="btn_add_keyword">Add</span></button>
           </div>
+          <div class="keyword-packs-wrap" id="keyword-starter-packs">
+            <span class="keyword-packs-label">1-click keyword packs (click to add):</span>
+            <div class="keyword-packs-list">
+              <button type="button" class="keyword-pack-chip" data-pack="spoilers">+ No Spoilers</button>
+              <button type="button" class="keyword-pack-chip" data-pack="drama">+ No Drama / Reactions</button>
+              <button type="button" class="keyword-pack-chip" data-pack="news">+ No News / Politics</button>
+              <button type="button" class="keyword-pack-chip" data-pack="viral">+ Anti-Brainrot / Clickbait</button>
+            </div>
+          </div>
           <div class="blocklist-items-container" id="keyword-blocklist-container">
             <div class="blocklist-chips-list" id="keyword-blocklist-chips" style="display:none"></div>
             <div class="blocklist-empty-state" id="keyword-blocklist-empty" data-i18n="blocklist_keywords_empty">No keywords added</div>
@@ -466,11 +481,21 @@
           <div class="setting-label"><h2 id="focus-session-title" class="focus-card-title" data-i18n="focus_session_title">Focus session</h2><button type="button" class="setting-help" aria-labelledby="focus-session-title" aria-describedby="help-focus-session" data-help="help-focus-session"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button></div>
           <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Start a timed session using your chosen blocking settings. Schedules and daily limits still apply.</p>
           <div class="video-session-controls">
-            <button type="button" class="btn-secondary" id="btn-video-session-start" data-i18n="video_session_start" aria-describedby="video-session-description video-session-status">Watch only this video · Pro</button>
-            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Commit to this video: only the chosen video can play in its original tab, then all YouTube playback pauses for a mandatory 5-minute break. Finishing now also starts the full break. Maximum session: 24 hours.</p>
+            <div class="focus-sub-header">
+              <span class="focus-sub-title">Lock to 1 Video</span>
+              <span class="badge-pro-micro" id="badge-pro-video-session">PRO</span>
+            </div>
+            <div class="video-session-start-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary" id="btn-video-session-start" data-i18n="video_session_start" aria-describedby="video-session-description video-session-status">Watch only this video</button>
+            </div>
+            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Locks playback to this 1 video in this tab, then pauses YouTube for a mandatory 5-minute break (max 24h).</p>
             <p id="video-session-title" class="video-session-title" hidden></p>
             <p id="video-session-status" class="video-session-copy" role="status" aria-live="polite" data-i18n="video_session_checking">Checking the current video…</p>
             <button type="button" class="btn-secondary" id="btn-video-session-finish" hidden data-i18n="video_session_finish_now">Finish now and take a 5-minute break</button>
+          </div>
+          <div class="focus-sub-header focus-timer-sub-header">
+            <span class="focus-sub-title">Timed Focus Mode</span>
+            <span class="focus-sub-hint">Blocks distractions using your settings for a set timer</span>
           </div>
           <div class="focus-session-actions">
             <button type="button" class="btn-secondary" data-focus-minutes="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</button>
@@ -541,6 +566,13 @@
                   <option value="30">Every 30 min</option>
                   <option value="45">Every 45 min</option>
                   <option value="60">Every 60 min</option>
+                </select>
+              </div>
+              <div class="config-row">
+                <span class="time-hint">Applies to</span>
+                <select class="time-sel" id="select-intentGateScope">
+                  <option value="tab" selected>Each tab separately</option>
+                  <option value="site">All YouTube tabs</option>
                 </select>
               </div>
             </div>
@@ -620,12 +652,30 @@
           <input type="checkbox" id="toggle-limitWarning" />
           <span data-i18n="limit_warning_option">Warn me with 5 minutes left (1 minute for short limits).</span>
         </label>
+        <label class="focus-warning-option" id="row-limit-exempt-study">
+          <input type="checkbox" id="toggle-limitExemptStudy" />
+          <span>Exempt <strong>Study</strong>-tagged channels from daily limit</span>
+          <span class="badge-pro-micro">PRO</span>
+        </label>
+        <div class="focus-sub-note" id="hint-limit-exempt-study">Tag channels as <strong>Study</strong> in the Stats tab so educational videos never pause or burn your limit.</div>
+        <div class="focus-leisure-cap-row" id="row-leisure-cap" style="display:none">
+          <label for="select-leisureLimitMinutes" class="focus-leisure-cap-label">Entertainment limit (Leisure &amp; untagged)</label>
+          <select class="time-select" id="select-leisureLimitMinutes">
+            <option value="0">Use Daily Limit above</option>
+            <option value="10">10 min</option>
+            <option value="15">15 min</option>
+            <option value="20">20 min</option>
+            <option value="30">30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">60 min</option>
+          </select>
+        </div>
             </div>
           </div>
         </div>
 
         <!-- Card 2: Focus Lock -->
-        <div class="focus-section-card advanced-only" id="card-focus-lock">
+        <div class="focus-section-card" id="card-focus-lock">
           <div class="focus-card-header" data-card="lock" role="button" tabindex="0" aria-expanded="true">
             <div class="focus-card-header-left">
               <div class="focus-card-icon-box icon-box-amber">
@@ -666,14 +716,14 @@
                 </div>
                 <select class="time-sel" id="select-focusLockUnlockType">
                   <option value="pin" selected data-i18n="focus_lock_method_pin">4-Digit PIN</option>
-                  <option value="phrase" data-i18n="focus_lock_method_phrase">Friction Phrase</option>
-                  <option value="both" data-i18n="focus_lock_method_both">Double Vault (PIN + Phrase)</option>
-                  <option value="strict" data-i18n="focus_lock_method_strict">Strict Commitment (Irreversible)</option>
+                  <option value="phrase" data-i18n="focus_lock_method_phrase">Typing Phrase (No copy-paste)</option>
+                  <option value="both" data-i18n="focus_lock_method_both">PIN + Typing Phrase</option>
+                  <option value="strict" data-i18n="focus_lock_method_strict">Strict Lock (Wait Until Session Ends)</option>
                 </select>
               </div>
               <div class="config-row" id="row-focusLockStrictNotice" style="display:none; padding:8px 10px; background:var(--surface-inset); border-radius:8px; margin-top:4px;">
                 <span style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
-                  🔒 <strong>Strict Commitment</strong> locks YouTube protections completely. Early unlocking is strictly disabled during active Focus Sessions, Scheduled Blocks, or Daily Limits.
+                  🔒 <strong>Strict Lock</strong> prevents turning off protections early while a Focus Session, Schedule, or Daily Limit is active.
                 </span>
               </div>
               <div class="config-row" id="row-focusLockPhraseType" style="display:none">
@@ -736,7 +786,7 @@
                   </div>
                   <div class="profile-card-info">
                     <strong class="profile-card-name">Deep Work</strong>
-                    <span class="profile-card-desc">Strict protections during work</span>
+                    <span class="profile-card-desc">Turns on all distraction blockers</span>
                   </div>
                   <button type="button" class="btn-profile-toggle" data-profile="work" id="btn-profile-work">Enable</button>
                 </div>
@@ -749,7 +799,7 @@
                   </div>
                   <div class="profile-card-info">
                     <strong class="profile-card-name">Evening Wind-Down</strong>
-                    <span class="profile-card-desc">Quiet hours before bedtime</span>
+                    <span class="profile-card-desc">Turns on all blockers before bed</span>
                   </div>
                   <button type="button" class="btn-profile-toggle" data-profile="evening" id="btn-profile-evening">Enable</button>
                 </div>
@@ -762,7 +812,7 @@
                   </div>
                   <div class="profile-card-info">
                     <strong class="profile-card-name">Night Lockdown</strong>
-                    <span class="profile-card-desc">Full blackout to protect sleep</span>
+                    <span class="profile-card-desc">Blocks YouTube completely overnight</span>
                   </div>
                   <button type="button" class="btn-profile-toggle" data-profile="night" id="btn-profile-night">Enable</button>
                 </div>
@@ -775,6 +825,10 @@
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                   <span data-i18n="scheduled_blocking_add_btn">+ Add Schedule</span>
                 </button>
+              </div>
+
+              <div id="schedules-paused-hint" class="schedules-paused-hint" style="display:none">
+                Schedules are saved below, but <strong>Scheduled Blocking</strong> above is turned Off.
               </div>
 
               <!-- Inline Add/Edit Schedule Form -->
@@ -817,15 +871,22 @@
                     <label class="mode-radio-label">
                       <input type="radio" name="schedule-mode" value="full" checked />
                       <div class="mode-info">
-                        <span class="mode-title" data-i18n="schedule_mode_full">Block YouTube entirely</span>
-                        <span class="mode-desc" data-i18n="schedule_mode_full_desc">Replaces YouTube with a locked commitment screen</span>
+                        <span class="mode-title" data-i18n="schedule_mode_full">Full Blockout (YouTube closed)</span>
+                        <span class="mode-desc" data-i18n="schedule_mode_full_desc">Blocks all of YouTube with a lockout screen until end time</span>
                       </div>
                     </label>
                     <label class="mode-radio-label">
                       <input type="radio" name="schedule-mode" value="strict" />
                       <div class="mode-info">
-                        <span class="mode-title" data-i18n="schedule_mode_strict">Force all protections on</span>
-                        <span class="mode-desc" data-i18n="schedule_mode_strict_desc">Forces all block toggles on during this time</span>
+                        <span class="mode-title" data-i18n="schedule_mode_strict">Strict Focus (All blockers on)</span>
+                        <span class="mode-desc" data-i18n="schedule_mode_strict_desc">Turns on all feed, Shorts, comment &amp; autoplay blockers</span>
+                      </div>
+                    </label>
+                    <label class="mode-radio-label">
+                      <input type="radio" name="schedule-mode" value="study_allowlist" />
+                      <div class="mode-info">
+                        <span class="mode-title">Study Allowlist Only <span class="badge-pro-micro">PRO</span></span>
+                        <span class="mode-desc">Shows only Study-tagged channels (Stats) &amp; allowlist rules; hides everything else</span>
                       </div>
                     </label>
                   </div>
@@ -1019,7 +1080,7 @@
               <div class="stats-fs-score-val" id="stats-fs-score">--%</div>
               <div class="stats-fs-meta">
                 <div class="stats-fs-status" id="stats-fs-status" data-i18n="stats_learning_empty">No tagged watch time today</div>
-                <div class="stats-fs-breakdown" id="stats-fs-breakdown">0m Study · 0m Leisure · 0m unassigned</div>
+                <div class="stats-fs-breakdown" id="stats-fs-breakdown">0m Study · 0m Leisure · 0m untagged</div>
               </div>
             </div>
             <div class="stats-fs-bar-track">
@@ -1032,7 +1093,7 @@
             <!-- Injected by popup.js -->
             <div class="stats-channels-empty" id="stats-channels-empty">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span>Watch videos and tag channels as Study or Leisure below.</span>
+              <span>Watch videos on YouTube to see your channels here, then tag them Study or Leisure.</span>
             </div>
           </div>
         </div>
@@ -1520,7 +1581,7 @@
               <span class="pro-modal-main-title">Intentional YT Pro</span>
               <span class="pro-pill-lifetime" id="pro-modal-status-pill">LIFETIME ACCESS</span>
             </div>
-            <div class="pro-modal-subtitle">Save 40+ hours every month · Never get sucked in again</div>
+            <div class="pro-modal-subtitle">One-time upgrade · Advanced focus guardrails &amp; study insights</div>
           </div>
         </div>
         <button type="button" class="preset-modal-close" id="btn-close-pro-modal" aria-label="Close" title="Close">
@@ -1540,18 +1601,18 @@
           </div>
         </div>
 
-        <!-- Psychological Anchoring / Time Saved Callout -->
-        <div class="pro-value-anchor">
+        <!-- Personal Trial / Device Progress Callout -->
+        <div class="pro-value-anchor" id="pro-personal-proof">
           <div class="pro-anchor-icon">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
           <div class="pro-anchor-text">
-            <strong>Reclaim ~42 hours of lost focus every month.</strong>
-            <span>One single investment. Protect your attention and peace of mind forever.</span>
+            <strong id="pro-anchor-heading">Built for deep study and stronger self-control.</strong>
+            <span id="pro-anchor-sub">Pay once for lifetime access across every update. 100% local on your device.</span>
           </div>
         </div>
 
-        <!-- Pro Value Pitch: 3 Compelling Bullets -->
+        <!-- Pro Value Pitch: 4 Real Pro Pillars -->
         <div class="pro-pitch-bullets">
           <div class="pro-pitch-bullet">
             <div class="pro-pitch-icon icon-emerald">
@@ -1582,13 +1643,23 @@
               <p class="pro-pitch-desc" data-i18n="pro_video_description">Commit to 1 chosen educational video in its original tab, then a mandatory 5-minute break.</p>
             </div>
           </div>
+
+          <div class="pro-pitch-bullet">
+            <div class="pro-pitch-icon icon-emerald">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <div class="pro-pitch-content">
+              <strong class="pro-pitch-heading">Study vs. Leisure Limits &amp; Insights</strong>
+              <p class="pro-pitch-desc">Unlimited Study + strict Leisure cap, Study Allowlist schedules, busiest hours, &amp; exports.</p>
+            </div>
+          </div>
         </div>
 
         <!-- Social Proof & Risk Reversal Trust Badges -->
         <div class="pro-trust-badges">
-          <span class="pro-trust-pill">
+          <span class="pro-trust-pill" id="pro-trial-trust-pill">
             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            7-Day Free Trial Included
+            <span id="pro-trial-trust-text">7-Day Free Trial Included</span>
           </span>
           <span class="pro-trust-pill">
             <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
@@ -1623,12 +1694,11 @@
           </div>
 
           <div class="pro-key-input-row">
-            <input type="text" id="input-license-key" class="text-input pro-key-input" placeholder="Paste license key (e.g. IYT-XXXX-XXXX)" autocomplete="off" spellcheck="false" />
+            <input type="text" id="input-license-key" class="text-input pro-key-input" placeholder="Paste license key (e.g. IYT-XXXX-XXXX-XXXX)" autocomplete="off" spellcheck="false" />
             <button type="button" id="btn-activate-license" class="btn-secondary pro-activate-btn">Activate</button>
           </div>
           <div id="pro-license-error" class="modal-error pro-error" style="display:none" role="alert"></div>
           <div id="pro-license-success" class="modal-success pro-success" style="display:none" role="status"></div>
-          <div class="pro-dev-hint">Reviewer test key: <code>DEV-LIFETIME-PRO</code></div>
         </div>
       </div>
 
@@ -1694,6 +1764,8 @@
 <script src="../utils/i18n.js"></script>
 <script src="../utils/analytics.js"></script>
 <script src="../utils/licensing.js"></script>
+<script src="popup-onboarding.js"></script>
+<script src="popup-schedules.js"></script>
 <script src="popup.js"></script>
   <div id="setting-help-tooltip" role="tooltip" hidden></div>
 </body>

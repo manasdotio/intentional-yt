@@ -23,6 +23,27 @@ const IYT_Analytics = (() => {
   const MAX_CHANNELS = 500;
   // A focus day is any day where total watch was under this many minutes.
   const FOCUS_DAY_THRESHOLD_MIN = 30;
+  let _localQueue = Promise.resolve();
+
+  function _normalizeResetHour(resetHour = 4) {
+    return (Number.isFinite(resetHour) && resetHour >= 0 && resetHour <= 23) ? resetHour : 4;
+  }
+
+  function _todayString(resetHour = 4, now = Date.now()) {
+    const h = _normalizeResetHour(resetHour);
+    const d = new Date(now - h * 3600000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function _dateKeyDaysAgo(daysAgo = 0, resetHour = 4, now = Date.now()) {
+    const h = _normalizeResetHour(resetHour);
+    const d = new Date(now - h * 3600000);
+    d.setDate(d.getDate() - daysAgo);
+    return {
+      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
+      dayIndex: d.getDay()
+    };
+  }
 
   /** Read the analytics object from storage. Returns a safe default if missing. */
   async function _read() {
@@ -39,117 +60,156 @@ const IYT_Analytics = (() => {
     await browser.storage.local.set({ [STORAGE_KEY]: data });
   }
 
+  function _enqueueLocal(fn) {
+    const next = _localQueue.then(fn);
+    _localQueue = next.catch(() => {});
+    return next;
+  }
+
+  async function _executeLocal(action, payload = {}) {
+    switch (action) {
+      case 'recordChannelWatch': {
+        const { seconds, channelId, channelName, dateStr, hour } = payload;
+        if (!Number.isFinite(seconds) || seconds <= 0) return null;
+        if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+
+        const id = sanitiseChannelId(channelId);
+        const name = sanitiseName(channelName);
+        const data = await _read();
+
+        if (!data.channels[id]) data.channels[id] = { name, seconds: 0, lastSeen: dateStr, tag: 'unassigned' };
+        data.channels[id].seconds += seconds;
+        data.channels[id].lastSeen = dateStr;
+        if (name && name !== 'Unknown') data.channels[id].name = name;
+        if (!data.channels[id].tag) data.channels[id].tag = 'unassigned';
+
+        const channelEntries = Object.entries(data.channels);
+        if (channelEntries.length > MAX_CHANNELS) {
+          const sorted = channelEntries.sort((a, b) => b[1].seconds - a[1].seconds);
+          data.channels = Object.fromEntries(sorted.slice(0, MAX_CHANNELS));
+        }
+
+        if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
+        if (!data.dailyHistory[dateStr].hours) data.dailyHistory[dateStr].hours = {};
+        data.dailyHistory[dateStr].totalSeconds += seconds;
+        if (!data.dailyHistory[dateStr].channels[id]) data.dailyHistory[dateStr].channels[id] = 0;
+        data.dailyHistory[dateStr].channels[id] += seconds;
+
+        const h = (Number.isInteger(hour) && hour >= 0 && hour <= 23) ? hour : new Date().getHours();
+        data.dailyHistory[dateStr].hours[h] = (data.dailyHistory[dateStr].hours[h] || 0) + seconds;
+
+        const histKeys = Object.keys(data.dailyHistory).sort();
+        if (histKeys.length > MAX_HISTORY_DAYS) {
+          for (const old of histKeys.slice(0, histKeys.length - MAX_HISTORY_DAYS)) {
+            delete data.dailyHistory[old];
+          }
+        }
+
+        await _write(data);
+        return true;
+      }
+      case 'updateStreaks': {
+        const { resetHour = 4, focusThresholdMin = FOCUS_DAY_THRESHOLD_MIN } = payload;
+        const threshold = (Number.isFinite(focusThresholdMin) && focusThresholdMin > 0)
+          ? focusThresholdMin
+          : FOCUS_DAY_THRESHOLD_MIN;
+        const data = await _read();
+        if (!data.streaks) data.streaks = { focusStreak: 0, lastFocusDay: '', longestStreak: 0 };
+
+        const today = _todayString(resetHour);
+        let streak = 0;
+        let longest = data.streaks.longestStreak || 0;
+        for (let i = 0; i < 30; i++) {
+          const dateKey = _dateKeyDaysAgo(i, resetHour).key;
+          const dayData = data.dailyHistory[dateKey];
+          const totalMin = ((dayData?.totalSeconds || 0) / 60);
+          const isFocusDay = !dayData || totalMin < threshold;
+          if (isFocusDay) {
+            streak++;
+            if (streak > longest) longest = streak;
+          } else {
+            break;
+          }
+        }
+
+        data.streaks.focusStreak = streak;
+        data.streaks.longestStreak = longest;
+        data.streaks.lastFocusDay = today;
+        await _write(data);
+        return data.streaks;
+      }
+      case 'setChannelTag': {
+        const { channelId, tag } = payload;
+        const id = sanitiseChannelId(channelId);
+        const validTags = ['study', 'leisure', 'unassigned'];
+        const safeTag = validTags.includes(tag) ? tag : 'unassigned';
+        const data = await _read();
+        if (!data.channels[id]) {
+          data.channels[id] = { name: id, seconds: 0, lastSeen: '', tag: safeTag };
+        } else {
+          data.channels[id].tag = safeTag;
+        }
+        await _write(data);
+        return { id, tag: safeTag };
+      }
+      case 'syncTodayTotal': {
+        const { todaySeconds, dateStr } = payload;
+        if (!Number.isFinite(todaySeconds) || todaySeconds < 0) return null;
+        if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+        const data = await _read();
+        if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
+        if (data.dailyHistory[dateStr].totalSeconds < todaySeconds) {
+          data.dailyHistory[dateStr].totalSeconds = todaySeconds;
+        }
+        await _write(data);
+        return true;
+      }
+      case 'reset':
+        await browser.storage.local.remove(STORAGE_KEY);
+        return true;
+      default:
+        throw new Error(`Unknown analytics action: ${action}`);
+    }
+  }
+
+  async function _dispatchWrite(action, payload) {
+    if (typeof StorageManager !== 'undefined' && !StorageManager._background && globalThis.browser?.runtime?.sendMessage) {
+      try {
+        return await StorageManager._request({ op: 'analytics', action, payload });
+      } catch (err) {
+        if (err?.code === 'CONTEXT_INVALIDATED') throw err;
+      }
+    }
+    if (typeof StorageManager !== 'undefined' && typeof StorageManager._enqueue === 'function' && StorageManager._background) {
+      return StorageManager._enqueue(() => _executeLocal(action, payload));
+    }
+    return _enqueueLocal(() => _executeLocal(action, payload));
+  }
+
   /**
    * Record watch seconds for a channel on a given day.
    * Called by timerToast when flushing a batch.
-   *
-   * @param {number}  seconds    - Elapsed playback seconds for this batch.
-   * @param {string}  channelId  - YouTube channel ID (e.g. "UCxxxxxxx") or handle.
-   * @param {string}  channelName - Display name of the channel.
-   * @param {string}  dateStr    - ISO date "YYYY-MM-DD" of the watch day.
-   * @param {number}  [hour]     - Optional hour of day (0-23). Defaults to current hour.
    */
   async function recordChannelWatch(seconds, channelId, channelName, dateStr, hour = null) {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
     if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-
-    const id = sanitiseChannelId(channelId);
-    const name = sanitiseName(channelName);
-    const data = await _read();
-
-    // ── Channel lifetime totals ─────────────────────────────────────────────
-    if (!data.channels[id]) data.channels[id] = { name, seconds: 0, lastSeen: dateStr, tag: 'unassigned' };
-    data.channels[id].seconds += seconds;
-    data.channels[id].lastSeen = dateStr;
-    if (name && name !== 'Unknown') data.channels[id].name = name;
-    if (!data.channels[id].tag) data.channels[id].tag = 'unassigned';
-
-    // Prune oldest channels if limit exceeded (keep top MAX_CHANNELS by seconds)
-    const channelEntries = Object.entries(data.channels);
-    if (channelEntries.length > MAX_CHANNELS) {
-      const sorted = channelEntries.sort((a, b) => b[1].seconds - a[1].seconds);
-      data.channels = Object.fromEntries(sorted.slice(0, MAX_CHANNELS));
-    }
-
-    // ── Daily history ───────────────────────────────────────────────────────
-    if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
-    if (!data.dailyHistory[dateStr].hours) data.dailyHistory[dateStr].hours = {};
-    data.dailyHistory[dateStr].totalSeconds += seconds;
-    if (!data.dailyHistory[dateStr].channels[id]) data.dailyHistory[dateStr].channels[id] = 0;
-    data.dailyHistory[dateStr].channels[id] += seconds;
-
-    // Track hourly bucket
-    const h = (Number.isInteger(hour) && hour >= 0 && hour <= 23) ? hour : new Date().getHours();
-    data.dailyHistory[dateStr].hours[h] = (data.dailyHistory[dateStr].hours[h] || 0) + seconds;
-
-    // Prune old history
-    const histKeys = Object.keys(data.dailyHistory).sort();
-    if (histKeys.length > MAX_HISTORY_DAYS) {
-      for (const old of histKeys.slice(0, histKeys.length - MAX_HISTORY_DAYS)) {
-        delete data.dailyHistory[old];
-      }
-    }
-
-    await _write(data);
+    return _dispatchWrite('recordChannelWatch', { seconds, channelId, channelName, dateStr, hour });
   }
 
   /**
    * Recompute and persist focus streaks based on the current daily history.
-   * Should be called once per day (e.g. at midnight reset or on popup open).
-   *
-   * A day counts as a "focus day" when total watch was < focusThresholdMin,
-   * OR when no watch was recorded at all (zero watch = great focus day).
-   *
-   * @param {number} resetHour        - Daily reset hour (default 4).
-   * @param {number} focusThresholdMin - Min threshold in minutes; use user's
-   *                                    daily limit if set, else 30.
    */
   async function updateStreaks(resetHour = 4, focusThresholdMin = FOCUS_DAY_THRESHOLD_MIN) {
-    const threshold = (Number.isFinite(focusThresholdMin) && focusThresholdMin > 0)
-      ? focusThresholdMin
-      : FOCUS_DAY_THRESHOLD_MIN;
-    const data = await _read();
-    if (!data.streaks) data.streaks = { focusStreak: 0, lastFocusDay: '', longestStreak: 0 };
-
-    const today = StorageManager.getTodayString(resetHour);
-
-    // Build a sorted list of the last 30 days ending today
-    let streak = 0;
-    let longest = data.streaks.longestStreak || 0;
-    for (let i = 0; i < 30; i++) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const dateKey = `${yyyy}-${mm}-${dd}`;
-      const dayData = data.dailyHistory[dateKey];
-      const totalMin = ((dayData?.totalSeconds || 0) / 60);
-      const isFocusDay = !dayData || totalMin < threshold;
-      if (isFocusDay) {
-        streak++;
-        if (streak > longest) longest = streak;
-      } else {
-        break; // streak ends at first non-focus day
-      }
-    }
-
-    data.streaks.focusStreak = streak;
-    data.streaks.longestStreak = longest;
-    data.streaks.lastFocusDay = today;
-    await _write(data);
-    return data.streaks;
+    return _dispatchWrite('updateStreaks', { resetHour, focusThresholdMin });
   }
 
   /**
    * Get the top N channels by total seconds over the last `days` days.
    * Returns [{ id, name, seconds, tag, pct }] sorted descending.
    */
-  async function getTopChannels(days = 7, topN = 5) {
+  async function getTopChannels(days = 7, topN = 5, resetHour = 4) {
     const data = await _read();
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - (days - 1));
-    const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+    const cutoffStr = _dateKeyDaysAgo(days - 1, resetHour).key;
 
     // Accumulate channel seconds for the window
     const totals = {};
@@ -180,26 +240,14 @@ const IYT_Analytics = (() => {
    * Assign a tag ('study' | 'leisure' | 'unassigned') to a channel.
    */
   async function setChannelTag(channelId, tag) {
-    const id = sanitiseChannelId(channelId);
-    const validTags = ['study', 'leisure', 'unassigned'];
-    const safeTag = validTags.includes(tag) ? tag : 'unassigned';
-    const data = await _read();
-    if (!data.channels[id]) {
-      data.channels[id] = { name: id, seconds: 0, lastSeen: '', tag: safeTag };
-    } else {
-      data.channels[id].tag = safeTag;
-    }
-    await _write(data);
-    return { id, tag: safeTag };
+    return _dispatchWrite('setChannelTag', { channelId, tag });
   }
 
   /**
    * Compute learning share (0-100%) and watch breakdown.
    * Study / (Study + Leisure); uncategorized time is separate.
-   * The legacy API name and export column stay stable. This does not measure concentration.
-   * Returns { score, studySeconds, leisureSeconds, unassignedSeconds, totalSeconds, studyMinutes, leisureMinutes, totalMinutes }.
    */
-  async function getFocusScore(days = 1, targetDateStr = null) {
+  async function getFocusScore(days = 1, targetDateStr = null, resetHour = 4) {
     const data = await _read();
     let studySeconds = 0;
     let leisureSeconds = 0;
@@ -207,12 +255,10 @@ const IYT_Analytics = (() => {
 
     let dateKeys = [];
     if (days === 1) {
-      const today = targetDateStr || new Date().toISOString().slice(0, 10);
+      const today = targetDateStr || _todayString(resetHour);
       dateKeys = [today];
     } else {
-      const cutoff = new Date();
-      cutoff.setDate(cutoff.getDate() - (days - 1));
-      const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+      const cutoffStr = _dateKeyDaysAgo(days - 1, resetHour).key;
       dateKeys = Object.keys(data.dailyHistory).filter(d => d >= cutoffStr);
     }
 
@@ -251,11 +297,9 @@ const IYT_Analytics = (() => {
    * Get summed playback by hour of day over the last `days` days.
    * Identifies the busiest adjacent two-hour viewing window, not attention or vulnerability.
    */
-  async function getHourlyDistribution(days = 7) {
+  async function getHourlyDistribution(days = 7, resetHour = 4) {
     const data = await _read();
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - (days - 1));
-    const cutoffStr = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+    const cutoffStr = _dateKeyDaysAgo(days - 1, resetHour).key;
 
     const hourlyTotals = new Array(24).fill(0);
     for (const [dKey, dayData] of Object.entries(data.dailyHistory)) {
@@ -350,26 +394,48 @@ const IYT_Analytics = (() => {
    * Get the 7-day daily history array suitable for rendering a bar chart.
    * Returns [{ dateStr, dayName, minutes, isToday }] for the past 7 days.
    */
-  async function getDailyHistory(days = 7) {
+  async function getDailyHistory(days = 7, resetHour = 4) {
     const data = await _read();
     const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const result = [];
     for (let i = days - 1; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      const key = `${yyyy}-${mm}-${dd}`;
+      const { key, dayIndex } = _dateKeyDaysAgo(i, resetHour);
       const seconds = data.dailyHistory[key]?.totalSeconds || 0;
       result.push({
         dateStr: key,
-        dayName: dayNames[d.getDay()],
+        dayName: dayNames[dayIndex],
         minutes: Math.round(seconds / 60),
         isToday: i === 0
       });
     }
     return result;
+  }
+
+  /** Get the stored tag ('study' | 'leisure' | 'unassigned') for a channel ID. */
+  async function getChannelTag(channelId) {
+    const id = sanitiseChannelId(channelId);
+    const data = await _read();
+    return data.channels?.[id]?.tag || 'unassigned';
+  }
+
+  /** Return unique channel IDs and display names tagged as 'study'. */
+  async function getStudyChannels() {
+    const data = await _read();
+    const entries = [];
+    const seen = new Set();
+    for (const [id, ch] of Object.entries(data.channels || {})) {
+      if (ch?.tag !== 'study') continue;
+      if (id && id !== 'unknown' && !seen.has(id.toLowerCase())) {
+        seen.add(id.toLowerCase());
+        entries.push(id);
+      }
+      const name = typeof ch.name === 'string' ? ch.name.trim() : '';
+      if (name && name !== 'Unknown' && !seen.has(name.toLowerCase())) {
+        seen.add(name.toLowerCase());
+        entries.push(name);
+      }
+    }
+    return entries;
   }
 
   /** Get current streak data without recomputing. */
@@ -382,18 +448,12 @@ const IYT_Analytics = (() => {
   async function syncTodayTotal(todaySeconds, dateStr) {
     if (!Number.isFinite(todaySeconds) || todaySeconds < 0) return;
     if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-    const data = await _read();
-    if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {} };
-    // Only update total if analytics engine is ahead (channel tracking may have already added more)
-    if (data.dailyHistory[dateStr].totalSeconds < todaySeconds) {
-      data.dailyHistory[dateStr].totalSeconds = todaySeconds;
-    }
-    await _write(data);
+    return _dispatchWrite('syncTodayTotal', { todaySeconds, dateStr });
   }
 
   /** Reset all analytics data (e.g. user requests full reset). */
   async function reset() {
-    await browser.storage.local.remove(STORAGE_KEY);
+    return _dispatchWrite('reset', {});
   }
 
   // ─── Sanitisation helpers ──────────────────────────────────────────────────
@@ -410,8 +470,11 @@ const IYT_Analytics = (() => {
   }
 
   return {
+    _executeLocal,
     recordChannelWatch,
     setChannelTag,
+    getChannelTag,
+    getStudyChannels,
     getFocusScore,
     getHourlyDistribution,
     exportWatchData,

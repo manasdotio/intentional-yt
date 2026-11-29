@@ -232,11 +232,12 @@ var browser = globalThis.browser || globalThis.chrome;
     return false;
   }
 
-  async function evaluateSchedules() {
+  async function evaluateSchedules(prefetchedSettings) {
     if (_contextInvalidated) return;
     const generation = ++_evaluation;
     try {
-      const settings = await StorageManager.getSettings();
+      const settings = prefetchedSettings
+        || (typeof IYT_ContentHub !== 'undefined' ? await IYT_ContentHub.getSettings() : await StorageManager.getSettings());
       if (generation !== _evaluation || !settings) return;
       const targetLang = settings.userLanguage || 'auto';
       if (targetLang !== _lastAppliedLanguage) {
@@ -287,10 +288,16 @@ var browser = globalThis.browser || globalThis.chrome;
       }
     }
   }
-  try {
-    const storage = globalThis.browser?.storage || globalThis.chrome?.storage || (typeof browser !== 'undefined' ? browser?.storage : null);
-    storage?.onChanged?.addListener(changes => { if (changes.settings) evaluateSchedules(); });
-  } catch (_) {}
+  if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
+    IYT_ContentHub.onUpdate(({ settings, hasSettingsChange }) => {
+      if (hasSettingsChange && settings) evaluateSchedules(settings);
+    });
+  } else {
+    try {
+      const storage = globalThis.browser?.storage || globalThis.chrome?.storage || (typeof browser !== 'undefined' ? browser?.storage : null);
+      storage?.onChanged?.addListener(changes => { if (changes.settings) evaluateSchedules(); });
+    } catch (_) {}
+  }
   document.addEventListener('yt-navigate-finish', evaluateSchedules);
   window.addEventListener('popstate', evaluateSchedules);
   window.addEventListener('focus', evaluateSchedules);

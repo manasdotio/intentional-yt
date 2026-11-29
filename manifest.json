@@ -53,6 +53,7 @@
         "utils/i18n.js",
         "utils/analytics.js",
         "utils/licensing.js",
+        "utils/contentHub.js",
         "content/blocker.js",
         "content/scheduledBlocker.js",
         "content/timerToast.js",

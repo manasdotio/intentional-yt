@@ -333,6 +333,20 @@ async function initWelcome() {
 
   // Initial UI refresh
   updateSummaryUI();
+
+  // Stay in sync if onboarding is completed or dismissed from the popup
+  if (browser?.storage?.onChanged?.addListener) {
+    browser.storage.onChanged.addListener(changes => {
+      if (changes.welcomeDismissed?.newValue === true) {
+        if (typeof window !== 'undefined' && typeof window.close === 'function') {
+          window.close();
+        }
+      }
+      if (changes.settings?.newValue?.themeMode) {
+        applyTheme(changes.settings.newValue.themeMode);
+      }
+    });
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initWelcome);

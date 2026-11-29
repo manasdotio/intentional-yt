@@ -32,6 +32,10 @@ html:not([data-iyt-ready]) ytm-reel-shelf-renderer,
 html:not([data-iyt-ready]) ytd-shorts,
 html:not([data-iyt-ready]) #shorts-container,
 html:not([data-iyt-ready]) #shorts-player,
+html:not([data-iyt-ready]) ytd-reel-video-renderer,
+html:not([data-iyt-ready]) ytm-shorts-page,
+html:not([data-iyt-ready]) ytm-reel-video-renderer,
+html:not([data-iyt-ready]) ytm-rich-section-renderer:has(a[href*="/shorts"]),
 html:not([data-iyt-ready]) ytd-rich-shelf-renderer[is-shorts],
 html:not([data-iyt-ready]) grid-shelf-view-model:has(a[href*="/shorts"]),
 html:not([data-iyt-ready]) yt-reel-shelf-view-model,
@@ -343,12 +347,6 @@ html.iyt-no-endscreen-cards .iv-branding {
 }
 
 /* Prevent video and player from blurring when end screen is active (fixes Chromium backdrop-filter compositor bug) */
-video.html5-main-video,
-video {
-  backdrop-filter: blur(0px) !important;
-  -webkit-backdrop-filter: blur(0px) !important;
-}
-
 html.iyt-no-endscreens video,
 html.iyt-no-endscreens video.html5-main-video,
 html.iyt-no-endscreens .html5-main-video,
@@ -421,89 +419,37 @@ html.iyt-no-mix-playlists ytm-compact-radio-renderer,
 /* 2. Home Feed Grid Items */
 html.iyt-no-mix-playlists ytd-rich-item-renderer:has(a[href*="list=RD"]),
 html.iyt-no-mix-playlists ytd-rich-item-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-rich-item-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-rich-item-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-rich-item-renderer:has(ytd-radio-renderer),
-html.iyt-no-mix-playlists ytd-rich-item-renderer:has(ytd-compact-radio-renderer),
+html.iyt-no-mix-playlists ytd-rich-item-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i], ytd-radio-renderer, ytd-compact-radio-renderer),
 
 /* 3. Watch Next / Related Recommendations Sidebar */
 html.iyt-no-mix-playlists ytd-compact-video-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-compact-video-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-compact-video-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-compact-video-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-compact-playlist-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-compact-playlist-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-compact-playlist-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-compact-playlist-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists #related yt-lockup-view-model:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists #related yt-lockup-view-model:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists #related yt-lockup-view-model:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists #related yt-lockup-view-model:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-compact-video-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-compact-playlist-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 
-/* 4. Search Results Cards */
+/* 4. Search Results Cards & Global Modern Lockup View Models */
 html.iyt-no-mix-playlists ytd-video-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-video-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-video-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-video-renderer:has(a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-video-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 html.iyt-no-mix-playlists ytd-playlist-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-playlist-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-playlist-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-playlist-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-search yt-lockup-view-model:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-search yt-lockup-view-model:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-search yt-lockup-view-model:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-search yt-lockup-view-model:has(a[href*="start_radio=1" i]),
-
-/* 5. Modern Lockup View Models (Global) */
+html.iyt-no-mix-playlists ytd-playlist-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 html.iyt-no-mix-playlists yt-lockup-view-model:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists yt-lockup-view-model:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists yt-lockup-view-model:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists yt-lockup-view-model:has(a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists yt-lockup-view-model:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 
-/* 6. Mix Shelves & Sections */
+/* 5. Mix Shelves & Sections */
 html.iyt-no-mix-playlists ytd-rich-section-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-rich-section-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-rich-section-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-rich-section-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-rich-shelf-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-rich-shelf-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-rich-shelf-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-rich-shelf-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-shelf-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-shelf-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-shelf-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-shelf-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists grid-shelf-view-model:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists grid-shelf-view-model:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists grid-shelf-view-model:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists grid-shelf-view-model:has(a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-rich-section-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-rich-shelf-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-shelf-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists grid-shelf-view-model:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 
-/* 7. Channel / Topic Grid Playlists & Videos */
-html.iyt-no-mix-playlists ytd-grid-video-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-grid-video-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-grid-video-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-grid-video-renderer:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists ytd-grid-playlist-renderer:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists ytd-grid-playlist-renderer:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists ytd-grid-playlist-renderer:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists ytd-grid-playlist-renderer:has(a[href*="start_radio=1" i]),
+/* 6. Channel / Topic Grid Playlists & Videos */
+html.iyt-no-mix-playlists ytd-grid-video-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists ytd-grid-playlist-renderer:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 
-/* 8. End Screens & Videowalls */
+/* 7. End Screens & Videowalls */
 html.iyt-no-mix-playlists .ytp-videowall-still[data-is-mix="true"],
-html.iyt-no-mix-playlists .ytp-videowall-still:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists .ytp-videowall-still:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists .ytp-videowall-still:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists .ytp-videowall-still:has(a[href*="start_radio=1" i]),
+html.iyt-no-mix-playlists .ytp-videowall-still:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 html.iyt-no-mix-playlists .ytp-ce-element:has(a[href*="list=RD"]),
-html.iyt-no-mix-playlists .ytp-ce-element:has(a[href*="start_radio=1"]),
-html.iyt-no-mix-playlists .ytp-ce-element:has(a[href*="list=rd" i]),
-html.iyt-no-mix-playlists .ytp-ce-element:has(a[href*="start_radio=1" i]),
-html.iyt-no-mix-playlists .ytp-ce-covering-image[href*="list=RD"],
-html.iyt-no-mix-playlists .ytp-ce-covering-image[href*="start_radio=1"],
+html.iyt-no-mix-playlists .ytp-ce-element:has(a[href*="list=rd" i], a[href*="start_radio=1" i]),
 html.iyt-no-mix-playlists .ytp-ce-covering-image[href*="list=rd" i],
 html.iyt-no-mix-playlists .ytp-ce-covering-image[href*="start_radio=1" i] {
   display: none !important;
@@ -562,116 +508,76 @@ html.iyt-no-explore ytd-mini-guide-entry-renderer:has(a[href*="/feed/explore"]) 
    SHORTS — Complete site-wide purge
 ═══════════════════════════════════════════════════════════ */
 /* 1. Sidebar & Guide navigation entries */
-html.iyt-no-shorts ytd-guide-entry-renderer a[title="Shorts" i],
-html.iyt-no-shorts ytd-mini-guide-entry-renderer a[title="Shorts" i],
-html.iyt-no-shorts ytd-guide-entry-renderer:has(a[href*="/shorts"]),
-html.iyt-no-shorts ytd-mini-guide-entry-renderer:has(a[href*="/shorts"]),
-html.iyt-no-shorts ytd-guide-entry-renderer a[href*="/shorts"],
-html.iyt-no-shorts ytd-mini-guide-entry-renderer a[href*="/shorts"],
-html.iyt-no-shorts yt-guide-entry-view-model:has(a[href*="/shorts"]),
-html.iyt-no-shorts yt-mini-guide-entry-view-model:has(a[href*="/shorts"]),
-html.iyt-no-shorts yt-navigation-rail-item-view-model:has(a[href*="/shorts"]),
+html.iyt-no-shorts ytd-guide-entry-renderer:has(a[href*="/shorts"], [title="Shorts" i]),
+html.iyt-no-shorts ytd-mini-guide-entry-renderer:has(a[href*="/shorts"], [title="Shorts" i]),
+html.iyt-no-shorts yt-guide-entry-view-model:has(a[href*="/shorts"], [aria-label*="Shorts" i]),
+html.iyt-no-shorts yt-mini-guide-entry-view-model:has(a[href*="/shorts"], [aria-label*="Shorts" i]),
+html.iyt-no-shorts yt-navigation-rail-item-view-model:has(a[href*="/shorts"], [aria-label*="Shorts" i]),
 html.iyt-no-shorts a#endpoint[title="Shorts" i],
-html.iyt-no-shorts ytm-pivot-bar-item-renderer:has([aria-label*="Shorts" i]),
-html.iyt-no-shorts ytd-guide-entry-renderer:has([title="Shorts" i]),
-html.iyt-no-shorts ytd-mini-guide-entry-renderer:has([title="Shorts" i]) {
+html.iyt-no-shorts ytm-pivot-bar-item-renderer:has([aria-label*="Shorts" i], .pivot-shorts, a[href*="/shorts"]) {
   display: none !important;
 }
 
-/* 2. Shorts Shelves & Carousels (Home, Search, Channel, Watch Next) */
+/* 2. Shorts Shelves & Carousels (Home, Search, Channel, Watch Next, Mobile) */
 /* Generic grid shelves also contain ordinary videos. Require Shorts evidence. */
-html.iyt-no-shorts grid-shelf-view-model:has(a[href*="/shorts"]),
-html.iyt-no-shorts grid-shelf-view-model:has(:is(ytd-shorts-lockup-view-model, ytd-shorts-lockup-view-model-renderer, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytd-reel-item-renderer, reel-item-view-model, yt-reel-item-view-model, [overlay-style="SHORTS"])),
 html.iyt-no-shorts ytd-reel-shelf-renderer,
 html.iyt-no-shorts yt-reel-shelf-view-model,
 html.iyt-no-shorts reel-shelf-view-model,
 html.iyt-no-shorts ytm-reel-shelf-renderer,
 html.iyt-no-shorts ytd-rich-shelf-renderer[is-shorts],
-html.iyt-no-shorts ytd-rich-shelf-renderer:has(ytd-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-shelf-renderer:has(yt-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-shelf-renderer:has(ytd-reel-item-renderer),
-html.iyt-no-shorts ytd-rich-shelf-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
-html.iyt-no-shorts ytd-rich-section-renderer:has(ytd-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-section-renderer:has(ytm-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-section-renderer:has(yt-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-section-renderer:has(ytd-reel-shelf-renderer),
-html.iyt-no-shorts ytd-rich-section-renderer:has(yt-reel-shelf-view-model),
-html.iyt-no-shorts ytd-rich-section-renderer:has(reel-shelf-view-model),
-html.iyt-no-shorts ytd-rich-section-renderer:has(:is(ytm-shorts-lockup-view-model-v2, ytd-shorts-lockup-view-model-renderer, ytd-reel-item-renderer, reel-item-view-model, yt-reel-item-view-model)),
-html.iyt-no-shorts ytd-rich-section-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-rich-section-renderer:has(a[href^="/shorts/"]),
-html.iyt-no-shorts ytd-rich-section-renderer:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-shelf-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-shelf-renderer:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-shelf-renderer:has([title="Shorts" i]),
-html.iyt-no-shorts ytd-shelf-renderer:has(yt-formatted-string[title="Shorts" i]),
-html.iyt-no-shorts yt-shelf-header-layout-view-model:has(a[href*="/shorts/"]),
-html.iyt-no-shorts yt-shelf-header-layout-view-model:has([aria-label*="Shorts" i]),
-html.iyt-no-shorts ytd-watch-next-secondary-results-renderer ytd-reel-shelf-renderer,
-html.iyt-no-shorts ytd-watch-next-secondary-results-renderer yt-reel-shelf-view-model,
-html.iyt-no-shorts ytd-watch-next-secondary-results-renderer reel-shelf-view-model {
+html.iyt-no-shorts grid-shelf-view-model:has(a[href*="/shorts"], ytd-shorts-lockup-view-model, ytd-shorts-lockup-view-model-renderer, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, shorts-lockup-view-model, ytd-reel-item-renderer, reel-item-view-model, yt-reel-item-view-model, [overlay-style="SHORTS"]),
+html.iyt-no-shorts ytd-rich-shelf-renderer:has(a[href*="/shorts/"], ytd-shorts-lockup-view-model, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, shorts-lockup-view-model, ytd-reel-item-renderer),
+html.iyt-no-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts], ytd-reel-shelf-renderer, yt-reel-shelf-view-model, reel-shelf-view-model, ytd-shorts-lockup-view-model, ytd-shorts-lockup-view-model-renderer, yt-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, shorts-lockup-view-model, ytd-reel-item-renderer, reel-item-view-model, yt-reel-item-view-model, a[href*="/shorts/"], [overlay-style="SHORTS"]),
+html.iyt-no-shorts ytm-rich-section-renderer:has(ytm-reel-shelf-renderer, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-reel-item-renderer, a[href*="/shorts/"], [overlay-style="SHORTS"]),
+html.iyt-no-shorts ytd-shelf-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], [title="Shorts" i]),
+html.iyt-no-shorts ytd-horizontal-card-list-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], ytd-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, shorts-lockup-view-model),
+html.iyt-no-shorts yt-shelf-header-layout-view-model:has(a[href*="/shorts/"], [aria-label*="Shorts" i]) {
   display: none !important;
 }
 
-/* 3. Individual Shorts Video Cards & Modern View Models */
+/* 3. Individual Shorts Video Cards, Modern View Models & Shorts Player */
 html.iyt-no-shorts ytd-shorts-lockup-view-model,
 html.iyt-no-shorts ytd-shorts-lockup-view-model-renderer,
 html.iyt-no-shorts ytm-shorts-lockup-view-model,
 html.iyt-no-shorts ytm-shorts-lockup-view-model-v2,
 html.iyt-no-shorts yt-shorts-lockup-view-model,
+html.iyt-no-shorts shorts-lockup-view-model,
 html.iyt-no-shorts ytd-reel-item-renderer,
+html.iyt-no-shorts ytm-reel-item-renderer,
 html.iyt-no-shorts reel-item-view-model,
 html.iyt-no-shorts yt-reel-item-view-model,
-html.iyt-no-shorts ytd-video-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-video-renderer:has(a[href^="/shorts/"]),
-html.iyt-no-shorts ytd-video-renderer:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-video-renderer:has(ytd-thumbnail-overlay-time-status-renderer[overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-video-renderer:has(badge-shape[aria-label*="Shorts" i]),
-html.iyt-no-shorts ytd-video-renderer:has(span[aria-label*="Shorts" i]),
-html.iyt-no-shorts yt-lockup-view-model:has(a[href*="/shorts/"]),
-html.iyt-no-shorts yt-lockup-view-model:has(a[href^="/shorts/"]),
-html.iyt-no-shorts yt-lockup-view-model:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts yt-lockup-view-model:has(badge-shape[aria-label*="Shorts" i]),
-html.iyt-no-shorts yt-lockup-view-model:has(span[aria-label*="Shorts" i]),
-html.iyt-no-shorts ytd-rich-item-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-rich-item-renderer:has(a[href^="/shorts/"]),
-html.iyt-no-shorts ytd-rich-item-renderer:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-rich-item-renderer:has(ytd-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-item-renderer:has(yt-shorts-lockup-view-model),
-html.iyt-no-shorts ytd-rich-item-renderer:has(ytd-reel-item-renderer),
-html.iyt-no-shorts ytd-grid-video-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-grid-video-renderer:has(a[href^="/shorts/"]),
-html.iyt-no-shorts ytd-grid-video-renderer:has([overlay-style="SHORTS"]),
-html.iyt-no-shorts ytd-compact-video-renderer:has(a[href*="/shorts/"]),
-html.iyt-no-shorts ytd-compact-video-renderer:has(a[href^="/shorts/"]),
-html.iyt-no-shorts ytd-compact-video-renderer:has([overlay-style="SHORTS"]),
+html.iyt-no-shorts ytd-rich-item-renderer[is-shorts],
+html.iyt-no-shorts ytd-video-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], badge-shape[aria-label*="Shorts" i], span[aria-label*="Shorts" i]),
+html.iyt-no-shorts yt-lockup-view-model:has(a[href*="/shorts/"], [overlay-style="SHORTS"], badge-shape[aria-label*="Shorts" i], span[aria-label*="Shorts" i]),
+html.iyt-no-shorts ytd-rich-item-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], ytd-shorts-lockup-view-model, ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, yt-shorts-lockup-view-model, shorts-lockup-view-model, ytd-reel-item-renderer, reel-item-view-model, yt-reel-item-view-model, badge-shape[aria-label*="Shorts" i]),
+html.iyt-no-shorts ytd-grid-video-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"]),
+html.iyt-no-shorts ytd-compact-video-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], badge-shape[aria-label*="Shorts" i], span[aria-label*="Shorts" i]),
+html.iyt-no-shorts ytm-video-with-context-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], [aria-label*="Shorts" i]),
+html.iyt-no-shorts ytm-compact-video-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], [aria-label*="Shorts" i]),
+html.iyt-no-shorts ytm-grid-video-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"]),
+html.iyt-no-shorts ytm-rich-item-renderer:has(a[href*="/shorts/"], [overlay-style="SHORTS"], ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2, ytm-reel-item-renderer),
 html.iyt-no-shorts ytd-notification-renderer:has(a[href*="/shorts/"]),
 html.iyt-no-shorts ytd-shorts,
+html.iyt-no-shorts ytd-reel-video-renderer,
+html.iyt-no-shorts ytm-shorts-page,
+html.iyt-no-shorts ytm-reel-video-renderer,
+html.iyt-no-shorts ytm-reel-player-renderer,
 html.iyt-no-shorts #shorts-container,
 html.iyt-no-shorts #shorts-player {
   display: none !important;
 }
 
 /* 4. Channel page Shorts tab */
-html.iyt-no-shorts tp-yt-paper-tab:has(> .tab-content[title="Shorts" i]),
-html.iyt-no-shorts tp-yt-paper-tab:has(a[href*="/shorts"]),
+html.iyt-no-shorts tp-yt-paper-tab:has(> .tab-content[title="Shorts" i], a[href*="/shorts"]),
 html.iyt-no-shorts yt-tab-shape[tab-title="Shorts" i],
 html.iyt-no-shorts yt-tab-shape:has(a[href*="/shorts"]),
-html.iyt-no-shorts yt-tab-group-shape yt-tab-shape:has(a[href*="/shorts"]),
 html.iyt-no-shorts yt-tab-view-model:has(a[href*="/shorts"]) {
   display: none !important;
 }
 
 /* 5. Search filter chips */
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has([title="Shorts" i]),
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has([aria-label*="Shorts" i]),
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has(chip-shape[aria-label*="Shorts" i]),
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has(yt-formatted-string[title="Shorts" i]),
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has(span[title*="Shorts" i]),
-html.iyt-no-shorts yt-chip-cloud-chip-renderer:has(a[href*="shorts"]),
-html.iyt-no-shorts chip-shape:has(span[title*="Shorts" i]),
-html.iyt-no-shorts chip-shape:has([aria-label*="Shorts" i]) {
+html.iyt-no-shorts yt-chip-cloud-chip-renderer:has([title*="Shorts" i], [aria-label*="Shorts" i], a[href*="shorts"]),
+html.iyt-no-shorts chip-shape:has(span[title*="Shorts" i], [aria-label*="Shorts" i]) {
   display: none !important;
 }
 
@@ -2259,6 +2165,118 @@ html.iyt-intent-gate-active audio {
   color: #ffffff !important;
 }
 
+.iyt-intent-duration-section {
+  width: 100% !important;
+  margin-bottom: 18px !important;
+  text-align: center !important;
+}
+
+.iyt-intent-duration-label {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: rgba(235, 235, 245, 0.72) !important;
+  margin-bottom: 8px !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-label,
+[data-theme="light"] .iyt-intent-duration-label {
+  color: rgba(60, 60, 67, 0.75) !important;
+}
+
+.iyt-intent-duration-pills {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  justify-content: center !important;
+}
+
+.iyt-intent-duration-chip {
+  padding: 5px 11px !important;
+  border-radius: 9999px !important;
+  background: rgba(118, 118, 128, 0.16) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: rgba(235, 235, 245, 0.75) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  font-family: inherit !important;
+  cursor: pointer !important;
+  transition: all 140ms ease !important;
+  user-select: none !important;
+  pointer-events: auto !important;
+}
+
+.iyt-intent-duration-chip:hover {
+  background: rgba(118, 118, 128, 0.28) !important;
+  color: #ffffff !important;
+}
+
+.iyt-intent-duration-chip.active {
+  background: #30d158 !important;
+  border-color: #30d158 !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-chip,
+[data-theme="light"] .iyt-intent-duration-chip {
+  background: rgba(118, 118, 128, 0.1) !important;
+  border-color: rgba(0, 0, 0, 0.08) !important;
+  color: rgba(60, 60, 67, 0.8) !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-chip:hover,
+[data-theme="light"] .iyt-intent-duration-chip:hover {
+  background: rgba(118, 118, 128, 0.18) !important;
+  color: #000000 !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-chip.active,
+[data-theme="light"] .iyt-intent-duration-chip.active {
+  background: #34c759 !important;
+  border-color: #34c759 !important;
+  color: #ffffff !important;
+}
+
+.iyt-intent-duration-custom-wrap {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  margin-top: 8px !important;
+}
+
+.iyt-intent-duration-input {
+  width: 72px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(118, 118, 128, 0.24) !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  font-family: inherit !important;
+  text-align: center !important;
+  outline: none !important;
+  pointer-events: auto !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-input,
+[data-theme="light"] .iyt-intent-duration-input {
+  background: rgba(118, 118, 128, 0.12) !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  color: #000000 !important;
+}
+
+.iyt-intent-duration-unit {
+  font-size: 12.5px !important;
+  color: rgba(235, 235, 245, 0.7) !important;
+}
+
+:root:not([dark]) .iyt-intent-duration-unit,
+[data-theme="light"] .iyt-intent-duration-unit {
+  color: rgba(60, 60, 67, 0.7) !important;
+}
+
 /* iOS Buttons */
 .iyt-ios-actions {
   display: flex !important;
@@ -2413,4 +2431,38 @@ html.iyt-intent-gate-active audio {
 :root:not([dark]) .iyt-checkin-btn-edit:hover,
 [data-theme="light"] .iyt-checkin-btn-edit:hover {
   color: #34c759 !important;
+}
+
+/* Calm empty-state banner when Home or all Search/Feed results are hidden on purpose */
+#iyt-calm-empty-notice {
+  position: fixed !important;
+  top: 96px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 900 !important;
+  max-width: min(540px, calc(100vw - 32px)) !important;
+  padding: 12px 18px !important;
+  border-radius: 12px !important;
+  border: 1px solid rgba(128, 128, 128, 0.25) !important;
+  background: rgba(24, 24, 27, 0.92) !important;
+  color: rgba(244, 244, 245, 0.88) !important;
+  font-family: "YouTube Sans", "Roboto", -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22) !important;
+  pointer-events: none !important;
+}
+
+:root:not([dark]) #iyt-calm-empty-notice,
+[data-theme="light"] #iyt-calm-empty-notice {
+  background: rgba(255, 255, 255, 0.96) !important;
+  color: rgba(24, 24, 27, 0.82) !important;
+  border-color: rgba(0, 0, 0, 0.12) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08) !important;
+}
+
+html.iyt-scheduled-full-block #iyt-calm-empty-notice,
+html.iyt-intent-gate-active #iyt-calm-empty-notice {
+  display: none !important;
 }

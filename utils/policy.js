@@ -4,6 +4,13 @@ globalThis.IYT_Policy = {
   active(s, now = Date.now()) {
     return !!s && s.extensionEnabled !== false && !(s.snoozeUntil > now);
   },
+  effectiveLimitMinutes(s) {
+    const base = Number(s?.dailyLimit?.limitMinutes) || 60;
+    if (s?.exemptStudyChannels && Number.isInteger(s?.leisureLimitMinutes) && s.leisureLimitMinutes > 0) {
+      return s.leisureLimitMinutes;
+    }
+    return base;
+  },
   scheduleActive(s, now = new Date()) {
     if (!s.enabled) return false;
     const day = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
@@ -16,6 +23,9 @@ globalThis.IYT_Policy = {
   schedules(s, now = new Date()) {
     return this.active(s, now.getTime()) && s.scheduledBlocking?.enabled
       ? s.scheduledBlocking.schedules.filter(rule => this.scheduleActive(rule, now)) : [];
+  },
+  studyAllowlistActive(s, now = new Date()) {
+    return this.schedules(s, now).some(rule => rule.mode === 'study_allowlist');
   },
   effective(s, now = new Date()) {
     const result = { ...s };
@@ -31,6 +41,10 @@ globalThis.IYT_Policy = {
       }
       result.hideThumbnails = result.redirectShorts = true;
       result.limitHomeFeed = false;
+    }
+    if (this.studyAllowlistActive(s, now)) {
+      result.filterMode = 'allowlist';
+      result.allowlistAction = 'hide';
     }
     return result;
   },
@@ -59,8 +73,9 @@ globalThis.IYT_Policy = {
   },
   limitWarning(s, now = Date.now()) {
     if (!this.active(s, now) || !s.dailyLimit.enabled || s.dailyLimit.warningEnabled === false || s.stats.limitDismissedToday) return 0;
-    const left = s.dailyLimit.limitMinutes * 60 - s.stats.todayWatchSeconds;
-    const threshold = s.dailyLimit.limitMinutes <= 5 ? 60 : 300;
+    const limitMinutes = this.effectiveLimitMinutes(s);
+    const left = limitMinutes * 60 - s.stats.todayWatchSeconds;
+    const threshold = limitMinutes <= 5 ? 60 : 300;
     return left > 0 && left <= threshold ? Math.ceil(left / 60) : 0;
   },
   scheduleEnds(s, mode, now = new Date()) {
@@ -99,9 +114,11 @@ globalThis.IYT_Policy = {
     if ((next.snoozeUntil || 0) > (old.snoozeUntil || 0)) return true;
     for (const key of ['channelBlocklist','keywordBlocklist']) if (old[key].some(x => !next[key].includes(x))) return true;
     for (const key of ['dailyLimit','softReminder','scheduledBlocking','intentGate']) if (old[key]?.enabled && !next[key]?.enabled) return true;
-    if (old.dailyLimit.enabled && (next.dailyLimit.limitMinutes > old.dailyLimit.limitMinutes || old.dailyLimit.resetHour !== next.dailyLimit.resetHour)) return true;
+    if (old.dailyLimit.enabled && (this.effectiveLimitMinutes(next) > this.effectiveLimitMinutes(old) || old.dailyLimit.resetHour !== next.dailyLimit.resetHour)) return true;
+    if (old.dailyLimit.enabled && !old.exemptStudyChannels && next.exemptStudyChannels) return true;
     if (old.softReminder.enabled && next.softReminder.intervalMinutes > old.softReminder.intervalMinutes) return true;
     if (old.intentGate?.enabled && old.intentGate.recheckMinutes > 0 && (next.intentGate.recheckMinutes === 0 || next.intentGate.recheckMinutes > old.intentGate.recheckMinutes)) return true;
+    if (old.intentGate?.enabled && old.intentGate.scope === 'site' && (next.intentGate?.scope || 'tab') !== 'site') return true;
     if (!old.stats.limitDismissedToday && next.stats.limitDismissedToday) return true;
     if (!next.focusLock.enabled || (old.focusLock.pin && next.focusLock.pin !== old.focusLock.pin) || next.focusLock.cooldownMinutes < old.focusLock.cooldownMinutes) return true;
     if (old.focusLock.unlockType === 'strict' && next.focusLock.unlockType !== 'strict') return true;

@@ -12,6 +12,7 @@ export const APP_CONFIG = {
   edgeAddonUrl: 'https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb',
   firefoxAddonUrl: 'https://addons.mozilla.org/en-US/firefox/addon/intentional-yt/',
   liveWebsiteUrl: 'https://www.intentionalyt.me/',
+  proUrl: 'https://www.intentionalyt.me/pro',
   feedbackFormUrl: 'https://forms.gle/EFixUed5F5bmVvFX7',
   kofiUrl: 'https://ko-fi.com/manasio',
   uninstallUrl: 'https://www.intentionalyt.me/uninstall',

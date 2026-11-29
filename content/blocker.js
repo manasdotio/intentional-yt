@@ -40,6 +40,39 @@ const html = document.documentElement;
 let _settings = null;
 let _snoozeTimer = null;
 let _snoozeInterval = null;
+let _studyChannels = [];
+let _studyChannelsSig = '';
+let _cachedBaseAllowlistRef = null;
+let _cachedMergedAllowlist = null;
+
+function isStudyAllowlistScheduleActive(settings = _settings) {
+  return typeof IYT_Policy !== 'undefined'
+    && typeof IYT_Policy.studyAllowlistActive === 'function'
+    && IYT_Policy.studyAllowlistActive(settings);
+}
+
+function getEffectiveChannelAllowlist(settings = _settings) {
+  const base = settings?.channelAllowlist || [];
+  if (!isStudyAllowlistScheduleActive(settings) || _studyChannels.length === 0) return base;
+  if (_cachedBaseAllowlistRef === base && _cachedMergedAllowlist) return _cachedMergedAllowlist;
+  _cachedBaseAllowlistRef = base;
+  _cachedMergedAllowlist = [...new Set([...base, ..._studyChannels])];
+  return _cachedMergedAllowlist;
+}
+
+async function refreshStudyChannels(rescan = false) {
+  if (typeof IYT_Analytics === 'undefined' || typeof IYT_Analytics.getStudyChannels !== 'function') return;
+  try {
+    const list = await IYT_Analytics.getStudyChannels();
+    const sig = JSON.stringify(list);
+    if (sig !== _studyChannelsSig) {
+      _studyChannelsSig = sig;
+      _studyChannels = list;
+      _cachedMergedAllowlist = null;
+      if (rescan && _settings) scanAllCards(document);
+    }
+  } catch (_) {}
+}
 
 function normalizePathname(target) {
   if (typeof target !== 'string' || !target) return (typeof window !== 'undefined' && window.location?.pathname) || '';
@@ -85,6 +118,37 @@ document.addEventListener('play', event => {
 
 // Initial home page state detection
 updateHomePageState();
+
+const BLOCKED_SHORTS_VIDEO_SELECTORS = 'ytd-shorts video, #shorts-container video, #shorts-player video, ytd-reel-video-renderer video, ytm-shorts-page video, ytm-reel-video-renderer video';
+
+function isShortsRoute(targetPath) {
+  const path = normalizePathname(targetPath);
+  return path === '/shorts' || path.startsWith('/shorts/');
+}
+
+function pauseBlockedShortsVideos() {
+  if (!isEffectiveActive(_settings) || !_settings.blockShorts) return;
+  document.querySelectorAll(BLOCKED_SHORTS_VIDEO_SELECTORS).forEach(video => {
+    if (!video.paused) video.pause();
+  });
+  if (isShortsRoute()) {
+    document.querySelectorAll('video').forEach(video => {
+      if (!video.paused) video.pause();
+    });
+  }
+}
+
+document.addEventListener('play', event => {
+  if (event.target.tagName === 'VIDEO' && (event.target.matches?.(BLOCKED_SHORTS_VIDEO_SELECTORS) || isShortsRoute())) {
+    pauseBlockedShortsVideos();
+  }
+}, true);
+
+document.addEventListener('playing', event => {
+  if (event.target.tagName === 'VIDEO' && (event.target.matches?.(BLOCKED_SHORTS_VIDEO_SELECTORS) || isShortsRoute())) {
+    pauseBlockedShortsVideos();
+  }
+}, true);
 
 function isEffectiveActive(settings) { return IYT_Policy.active(settings); }
 
@@ -207,15 +271,21 @@ function handleNavStart(e) {
   const url = extractPathFromNavEvent(e);
   updateHomePageState(url);
   checkSnoozeExpiry();
+  if (typeof url === 'string' && isShortsRoute(url)) {
+    pauseBlockedShortsVideos();
+  }
   if (!isEffectiveActive(_settings) || !_settings.redirectShorts) return;
   if (typeof url === 'string') {
-    if (url === '/shorts' || url === '/shorts/' || url.startsWith('/shorts?')) {
+    const path = normalizePathname(url);
+    if (path === '/shorts' || path === '/shorts/') {
       window.location.replace('/');
       return;
     }
-    const match = url.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
+    const match = path.match(/^\/shorts\/([a-zA-Z0-9_-]+)/);
     if (match && match[1]) {
-      window.location.replace('/watch?v=' + encodeURIComponent(match[1]));
+      const qIndex = url.indexOf('?');
+      const qs = qIndex >= 0 ? '&' + url.slice(qIndex + 1).split('#')[0] : '';
+      window.location.replace('/watch?v=' + encodeURIComponent(match[1]) + qs);
     }
   }
 }
@@ -409,7 +479,7 @@ function getCardDescriptions(card) {
   return descriptions;
 }
 
-const _cardChannelCache = new WeakMap();
+let _cardChannelCache = new WeakMap();
 
 function getCardChannelInfo(card) {
   if (!card) return { names: [], handles: [], ids: [] };
@@ -918,7 +988,10 @@ function injectQuickBlockButton(card, channelInfo) {
 
   const isAllowlist = _settings.filterMode === 'allowlist';
   if (isAllowlist) {
-    if (matchesChannel(info, _settings.channelAllowlist || [])) {
+    const allowList = typeof getEffectiveChannelAllowlist === 'function'
+      ? getEffectiveChannelAllowlist(_settings)
+      : (_settings.channelAllowlist || []);
+    if (matchesChannel(info, allowList)) {
       card.querySelector('.iyt-quick-allow-btn, .iyt-quick-block-btn')?.remove();
       return;
     }
@@ -1003,24 +1076,34 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
   if (!card || card.nodeType !== 1) return;
 
   const isAllowlist = _settings?.filterMode === 'allowlist';
+  const studyScheduleActive = typeof isStudyAllowlistScheduleActive === 'function' && isStudyAllowlistScheduleActive(_settings);
+  const channelAllowlist = isAllowlist
+    ? (typeof getEffectiveChannelAllowlist === 'function' ? getEffectiveChannelAllowlist(_settings) : (_settings?.channelAllowlist || []))
+    : [];
+  const keywordAllowlist = _settings?.keywordAllowlist || [];
+  const hasFilters = isAllowlist
+    ? (channelAllowlist.length > 0 || keywordAllowlist.length > 0 || studyScheduleActive)
+    : (channelBlocklist.length > 0 || keywordBlocklist.length > 0);
+  if (!hasFilters && isHomePage() && _settings?.blockHomeFeed && !_settings?.limitHomeFeed
+      && card.closest?.('ytd-browse[page-subtype="home"], ytm-browse[tab-identifier="FEwhat_to_watch"]')) {
+    return;
+  }
   const channelInfo = getCardChannelInfo(card);
-  const title = getCardTitle(card);
 
   if (isAllowlist) {
-    const channelAllowlist = _settings?.channelAllowlist || [];
-    const keywordAllowlist = _settings?.keywordAllowlist || [];
-
-    if (channelAllowlist.length === 0 && keywordAllowlist.length === 0) {
+    if (!studyScheduleActive && channelAllowlist.length === 0 && keywordAllowlist.length === 0) {
       unhideCard(card);
       undimCard(card);
       return;
     }
 
-    const isAllowedChannel = matchesChannel(channelInfo, channelAllowlist, null);
-    const isAllowedKeyword = !isAllowedChannel && keywordAllowlist.length > 0 && (
-      matchesKeyword(title, keywordAllowlist)
-      || getCardDescriptions(card).some(description => matchesKeyword(description, keywordAllowlist))
-    );
+    const isAllowedChannel = channelAllowlist.length > 0 && matchesChannel(channelInfo, channelAllowlist, null);
+    let isAllowedKeyword = false;
+    if (!isAllowedChannel && keywordAllowlist.length > 0) {
+      const title = getCardTitle(card);
+      isAllowedKeyword = matchesKeyword(title, keywordAllowlist)
+        || getCardDescriptions(card).some(description => matchesKeyword(description, keywordAllowlist));
+    }
 
     if (isAllowedChannel || isAllowedKeyword) {
       unhideCard(card);
@@ -1039,11 +1122,13 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
     return;
   }
 
-  const isBlockedChannel = matchesChannel(channelInfo, channelBlocklist, null);
-  const isBlockedKeyword = !isBlockedChannel && keywordBlocklist.length > 0 && (
-    matchesKeyword(title, keywordBlocklist)
-    || getCardDescriptions(card).some(description => matchesKeyword(description, keywordBlocklist))
-  );
+  const isBlockedChannel = channelBlocklist.length > 0 && matchesChannel(channelInfo, channelBlocklist, null);
+  let isBlockedKeyword = false;
+  if (!isBlockedChannel && keywordBlocklist.length > 0) {
+    const title = getCardTitle(card);
+    isBlockedKeyword = matchesKeyword(title, keywordBlocklist)
+      || getCardDescriptions(card).some(description => matchesKeyword(description, keywordBlocklist));
+  }
 
   if (isBlockedChannel || isBlockedKeyword) {
     hideCard(card);
@@ -1053,6 +1138,61 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
     if (_settings?.enableQuickBlock !== false && isEffectiveActive(_settings)) {
       injectQuickBlockButton(card, channelInfo);
     }
+  }
+}
+
+function updateCalmEmptyNotice() {
+  if (typeof document === 'undefined' || !document.body || typeof document.getElementById !== 'function' || typeof document.createElement !== 'function') {
+    return;
+  }
+  const existing = document.getElementById('iyt-calm-empty-notice');
+  const fullBlocked = html.classList?.contains('iyt-scheduled-full-block') || html.classList?.contains('iyt-intent-gate-active');
+  if (!isEffectiveActive(_settings) || fullBlocked) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  let message = '';
+  const homeHidden = isHomePage() && Boolean(_settings?.blockHomeFeed) && !_settings?.limitHomeFeed
+    && (!_settings?.homeRedirect || _settings.homeRedirect === 'none');
+  if (homeHidden) {
+    message = 'Home feed is hidden by Intentional YT — use Search or Subscriptions above.';
+  } else {
+    const path = (typeof window !== 'undefined' && window.location?.pathname) ? window.location.pathname : '';
+    const onWatchOrShorts = path.startsWith('/watch') || isShortsRoute(path);
+    if (!onWatchOrShorts && typeof document.querySelectorAll === 'function') {
+      const filteredCount = document.querySelectorAll('[data-iyt-filtered="true"]').length;
+      if (filteredCount > 0) {
+        const allCards = document.querySelectorAll(CARD_CONTAINER_SELECTORS);
+        let anyVisible = false;
+        for (let i = 0; i < allCards.length; i++) {
+          const card = getCardContainer(allCards[i]);
+          if (card && card.getAttribute?.('data-iyt-filtered') !== 'true') {
+            anyVisible = true;
+            break;
+          }
+        }
+        if (!anyVisible) {
+          message = (typeof isStudyAllowlistScheduleActive === 'function' && isStudyAllowlistScheduleActive(_settings))
+            ? `All ${filteredCount} video${filteredCount === 1 ? '' : 's'} hidden — Study Allowlist schedule is active.`
+            : `All ${filteredCount} video${filteredCount === 1 ? '' : 's'} on this view were hidden by Intentional YT filters.`;
+        }
+      }
+    }
+  }
+
+  if (!message) {
+    if (existing) existing.remove();
+    return;
+  }
+
+  const notice = existing || document.createElement('div');
+  notice.id = 'iyt-calm-empty-notice';
+  notice.setAttribute?.('role', 'status');
+  notice.setAttribute?.('aria-live', 'polite');
+  if (notice.textContent !== message) notice.textContent = message;
+  if (!notice.parentElement) {
+    document.body.appendChild(notice);
   }
 }
 
@@ -1066,15 +1206,19 @@ function scanAllCards(root = document) {
     });
     removeAllQuickBlockButtons();
     restoreOriginalThumbnails(document);
+    updateCalmEmptyNotice();
     return;
   }
 
   const isAllowlist = _settings?.filterMode === 'allowlist';
-  const channelList = isAllowlist ? (_settings?.channelAllowlist || []) : (_settings?.channelBlocklist || []);
+  const studyScheduleActive = typeof isStudyAllowlistScheduleActive === 'function' && isStudyAllowlistScheduleActive(_settings);
+  const channelList = isAllowlist
+    ? (typeof getEffectiveChannelAllowlist === 'function' ? getEffectiveChannelAllowlist(_settings) : (_settings?.channelAllowlist || []))
+    : (_settings?.channelBlocklist || []);
   const keywordList = isAllowlist ? (_settings?.keywordAllowlist || []) : (_settings?.keywordBlocklist || []);
   const enableQuickBlock = _settings?.enableQuickBlock !== false;
 
-  if (channelList.length === 0 && keywordList.length === 0) {
+  if (!studyScheduleActive && channelList.length === 0 && keywordList.length === 0) {
     document.querySelectorAll('[data-iyt-filtered="true"]').forEach(el => {
       unhideCard(el);
     });
@@ -1086,6 +1230,7 @@ function scanAllCards(root = document) {
       if (isEffectiveActive(_settings) && _settings?.neutralThumbnails) {
         replaceThumbnailsWithNeutralFrames(root);
       }
+      updateCalmEmptyNotice();
       return;
     }
   }
@@ -1094,7 +1239,14 @@ function scanAllCards(root = document) {
     removeAllQuickBlockButtons();
   }
 
-  const pageChannelInfo = getCurrentPageChannelInfo();
+  const pageChannelInfo = channelList.length > 0 ? getCurrentPageChannelInfo() : null;
+  if (!studyScheduleActive && channelList.length === 0 && keywordList.length === 0 && isHomePage() && _settings?.blockHomeFeed && !_settings?.limitHomeFeed) {
+    if (isEffectiveActive(_settings) && _settings?.neutralThumbnails) {
+      replaceThumbnailsWithNeutralFrames(root);
+    }
+    updateCalmEmptyNotice();
+    return;
+  }
   const cards = root.querySelectorAll(CARD_CONTAINER_SELECTORS);
   const evaluated = new Set();
   for (let i = 0; i < cards.length; i++) {
@@ -1108,6 +1260,7 @@ function scanAllCards(root = document) {
   if (isEffectiveActive(_settings) && _settings?.neutralThumbnails) {
     replaceThumbnailsWithNeutralFrames(root);
   }
+  updateCalmEmptyNotice();
 }
 
 let _filterDebounceTimer = null;
@@ -1117,10 +1270,14 @@ const MAX_PENDING_FILTER_NODES = 256;
 
 function scheduleFilterScanForNodes(nodes) {
   if (!isEffectiveActive(_settings)) return;
-  const channelList = _settings?.channelBlocklist || [];
-  const keywordList = _settings?.keywordBlocklist || [];
+  const isAllowlist = _settings?.filterMode === 'allowlist';
+  const studyScheduleActive = typeof isStudyAllowlistScheduleActive === 'function' && isStudyAllowlistScheduleActive(_settings);
+  const channelList = isAllowlist
+    ? (typeof getEffectiveChannelAllowlist === 'function' ? getEffectiveChannelAllowlist(_settings) : (_settings?.channelAllowlist || []))
+    : (_settings?.channelBlocklist || []);
+  const keywordList = isAllowlist ? (_settings?.keywordAllowlist || []) : (_settings?.keywordBlocklist || []);
   const enableQuickBlock = _settings?.enableQuickBlock !== false;
-  if (channelList.length === 0 && keywordList.length === 0 && !enableQuickBlock) return;
+  if (!studyScheduleActive && channelList.length === 0 && keywordList.length === 0 && !enableQuickBlock) return;
 
   for (const node of nodes) {
     if (_pendingFullFilterScan) break;
@@ -1157,9 +1314,12 @@ function flushPendingFilterNodes() {
   }
   if (_pendingFilterNodes.size === 0) return;
 
-  const channelList = _settings?.channelBlocklist || [];
-  const keywordList = _settings?.keywordBlocklist || [];
-  const pageChannelInfo = getCurrentPageChannelInfo();
+  const isAllowlist = _settings?.filterMode === 'allowlist';
+  const channelList = isAllowlist
+    ? (typeof getEffectiveChannelAllowlist === 'function' ? getEffectiveChannelAllowlist(_settings) : (_settings?.channelAllowlist || []))
+    : (_settings?.channelBlocklist || []);
+  const keywordList = isAllowlist ? (_settings?.keywordAllowlist || []) : (_settings?.keywordBlocklist || []);
+  const pageChannelInfo = channelList.length > 0 ? getCurrentPageChannelInfo() : null;
 
   const cardsToEvaluate = new Set();
 
@@ -1185,8 +1345,10 @@ function flushPendingFilterNodes() {
   _pendingFilterNodes.clear();
 
   for (const card of cardsToEvaluate) {
+    if (typeof _cardChannelCache !== 'undefined') _cardChannelCache.delete(card);
     evaluateCard(card, channelList, keywordList, pageChannelInfo);
   }
+  if (typeof updateCalmEmptyNotice === 'function') updateCalmEmptyNotice();
 }
 
 const _routeFilterTimers = new Map();
@@ -1226,6 +1388,7 @@ function applyAllClasses(settings) {
         html.classList.remove(cls);
       }
     }
+    pauseBlockedShortsVideos();
     const currentFullWindow = html.classList.contains('iyt-full-window-player');
     if (prevFullWindow !== currentFullWindow) {
       // Trigger YouTube's internal player resize engine immediately and after layout settles
@@ -1259,10 +1422,14 @@ function applyAllClasses(settings) {
     // Ensure any leftover intentional home element is removed
     const existing = document.getElementById('iyt-intentional-home');
     if (existing) existing.remove();
+    updateCalmEmptyNotice();
 
     // Re-evaluate content blocklists whenever settings classes change
     const { stats, ...preferences } = settings;
-    const signature = JSON.stringify(preferences);
+    const signature = JSON.stringify({
+      ...preferences,
+      _studyAllowlistActive: isStudyAllowlistScheduleActive(settings)
+    });
     if (signature !== _lastAppliedPreferences) {
       _lastAppliedPreferences = signature;
       scanAllCards(document);
@@ -1479,6 +1646,19 @@ function scheduleAutoplay() {
 }
 
 let _settingsGeneration = 0;
+
+function applyResolvedSettings(saved) {
+  _settings = IYT_Policy.effective(saved);
+  scheduleSnoozeWakeup(_settings);
+  checkShortsRedirect(_settings);
+  applyAllClasses(_settings);
+  applyAutoplay(_settings);
+  if (isStudyAllowlistScheduleActive(_settings)) {
+    refreshStudyChannels(true);
+  }
+  html.setAttribute('data-iyt-ready', 'true');
+}
+
 async function applyAllSettings(prefetchedSettings) {
   const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime || (typeof browser !== 'undefined' ? browser?.runtime : null);
   if (!prefetchedSettings && (!runtime || !runtime.sendMessage)) return;
@@ -1486,7 +1666,9 @@ async function applyAllSettings(prefetchedSettings) {
   let saved = prefetchedSettings;
   if (!saved) {
     try {
-      saved = await StorageManager.getSettings();
+      saved = typeof IYT_ContentHub !== 'undefined'
+        ? await IYT_ContentHub.getSettings()
+        : await StorageManager.getSettings();
     } catch (e) {
       if (/Extension context invalidated|Receiving end does not exist|Could not establish connection|sendMessage/i.test(String(e?.stack || e?.message || e || '')) || e?.code === 'CONTEXT_INVALIDATED' || (e instanceof TypeError)) {
         return;
@@ -1496,25 +1678,41 @@ async function applyAllSettings(prefetchedSettings) {
     }
   }
   if (generation !== _settingsGeneration || !saved) return;
-  _settings = IYT_Policy.effective(saved);
-  scheduleSnoozeWakeup(_settings);
-  checkShortsRedirect(_settings);
-  applyAllClasses(_settings);
-  applyAutoplay(_settings);
-  html.setAttribute("data-iyt-ready", "true");
+  if (typeof IYT_ContentHub !== 'undefined' && prefetchedSettings) {
+    IYT_ContentHub.setCachedSettings(prefetchedSettings);
+  }
+  if (isStudyAllowlistScheduleActive(saved)) {
+    await refreshStudyChannels(false);
+    if (generation !== _settingsGeneration) return;
+  }
+  applyResolvedSettings(saved);
 }
 
-// React instantly when user toggles settings via storage event
-browser.storage.onChanged.addListener((changes) => {
-  if (!changes.settings?.newValue) return;
-  ++_settingsGeneration;
-  _settings = IYT_Policy.effective(changes.settings.newValue);
-  scheduleSnoozeWakeup(_settings);
-  checkShortsRedirect(_settings);
-  applyAllClasses(_settings);
-  applyAutoplay(_settings);
-  html.setAttribute("data-iyt-ready", "true");
-});
+// React instantly when user toggles settings via shared ContentHub or storage event
+if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
+  IYT_ContentHub.onUpdate(({ settings, hasSettingsChange }) => {
+    if (!hasSettingsChange || !settings) return;
+    ++_settingsGeneration;
+    applyResolvedSettings(settings);
+  });
+} else {
+  browser.storage.onChanged.addListener((changes) => {
+    if (changes.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
+      refreshStudyChannels(true);
+    }
+    if (!changes.settings?.newValue) return;
+    ++_settingsGeneration;
+    applyResolvedSettings(changes.settings.newValue);
+  });
+}
+
+if (typeof IYT_ContentHub !== 'undefined' && browser?.storage?.onChanged?.addListener) {
+  browser.storage.onChanged.addListener((changes) => {
+    if (changes.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
+      refreshStudyChannels(true);
+    }
+  });
+}
 
 // Also react immediately to direct runtime messages from popup
 if (browser && browser.runtime && browser.runtime.onMessage) {
@@ -1532,14 +1730,9 @@ if (browser && browser.runtime && browser.runtime.onMessage) {
       sendResponse({ ready: true });
       return;
     }
-    if (msg && msg.type === 'IYT_APPLY_SETTINGS' && msg.settings) {
+    if (typeof IYT_ContentHub === 'undefined' && msg && msg.type === 'IYT_APPLY_SETTINGS' && msg.settings) {
       ++_settingsGeneration;
-      _settings = IYT_Policy.effective(msg.settings);
-      scheduleSnoozeWakeup(_settings);
-      checkShortsRedirect(_settings);
-      applyAllClasses(_settings);
-      applyAutoplay(_settings);
-      html.setAttribute("data-iyt-ready", "true");
+      applyResolvedSettings(msg.settings);
     }
   });
 }
@@ -1605,7 +1798,14 @@ function initDomObserver() {
     for (let i = 0; i < mutations.length; i++) {
       const mutation = mutations[i];
       const target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
-      if (target?.closest('.iyt-quick-block-btn, .iyt-quick-allow-btn')) continue;
+      if (target?.closest?.('.iyt-quick-block-btn, .iyt-quick-allow-btn, #chat, #chat-container, ytd-live-chat-frame, #comments, ytd-comments, .ytp-caption-window-container, .ytp-tooltip, ytd-masthead, #masthead')) continue;
+      if (target?.closest?.('#movie_player')) {
+        if (mutation.type === 'childList' && _settings?.disableAutoplay && (typeof _observedAutonavBtn === 'undefined' || !_observedAutonavBtn?.isConnected)) {
+          structureChanged = true;
+          scheduleAutoplay();
+        }
+        continue;
+      }
       // Player clocks, captions and live chat update continuously. Only card
       // metadata changes can affect channel/keyword filtering.
       if (mutation.type !== 'childList') {
@@ -1673,23 +1873,31 @@ window.addEventListener('load', () => {
 
 document.addEventListener('yt-navigate-finish', (e) => {
   if (!isHomePage()) _feedNudges = new WeakMap();
+  _cardChannelCache = new WeakMap();
   const url = extractPathFromNavEvent(e);
   updateHomePageState(url);
   checkSnoozeExpiry();
+  checkShortsRedirect(_settings);
+  pauseBlockedShortsVideos();
   scheduleHomeFeedLimit();
   scheduleFullFilterScan(80);
   scheduleFullFilterScan(1000);
 });
 document.addEventListener('yt-page-data-updated', (e) => {
+  _cardChannelCache = new WeakMap();
   const url = extractPathFromNavEvent(e);
   updateHomePageState(url);
   checkSnoozeExpiry();
+  checkShortsRedirect(_settings);
+  pauseBlockedShortsVideos();
   scheduleHomeFeedLimit();
   scheduleFullFilterScan(80);
   scheduleFullFilterScan(1000);
 });
 window.addEventListener('popstate', () => {
   updateHomePageState();
+  checkShortsRedirect(_settings);
+  pauseBlockedShortsVideos();
   scheduleHomeFeedLimit();
   scheduleFullFilterScan(80);
 });
@@ -1709,6 +1917,7 @@ window.__iytBlocker = {
   applyAllSettings,
   applyAutoplay,
   limitHomeFeedEnforce,
+  refreshStudyChannels: () => refreshStudyChannels(true),
   scanContentFilters: () => scanAllCards(document),
   checkShortsRedirect: () => checkShortsRedirect(_settings),
   getSettings: () => _settings

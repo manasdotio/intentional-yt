@@ -1942,7 +1942,8 @@ test('pro analytics computes intentional focus score, channel tagging, hourly he
   const analytics = context.IYT_Analytics;
   assert.ok(analytics, 'IYT_Analytics loaded');
 
-  const testDay = '2026-11-19';
+  const now = new Date(Date.now() - 4 * 3600000);
+  const testDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   // 1. Record channel watch with specific hours
   await analytics.recordChannelWatch(1800, 'UC_study_1', 'Khan Academy', testDay, 10); // 30m at 10 AM
@@ -2433,5 +2434,1543 @@ test('automatic 7-day pro trial (reverse trial) and lifetime licensing engine', 
   assert.ok(popupCss.includes('.settings-pro-status-badge.is-trial'), 'popup.css has trial settings badge styles');
   assert.ok(popupCss.includes('.pro-active-card.is-trial'), 'popup.css has trial active banner styles');
 });
+
+test('shorts blocking pauses hidden shorts players, normalizes full-URL redirects, and covers mobile/desktop selectors', () => {
+  const s = source('content/blocker.js');
+  const css = source('styles/blocker.css');
+
+  // 1. CSS covers desktop & mobile Shorts without unscoped global video backdrop-filter
+  assert.ok(css.includes('html.iyt-no-shorts ytm-rich-section-renderer:has('), 'CSS hides mobile Shorts shelves');
+  assert.ok(css.includes('html.iyt-no-shorts ytm-video-with-context-renderer:has('), 'CSS hides mobile Shorts search/feed cards');
+  assert.ok(css.includes('html.iyt-no-shorts ytm-shorts-page'), 'CSS hides mobile Shorts page');
+  assert.ok(css.includes('html.iyt-no-shorts ytd-reel-video-renderer'), 'CSS hides desktop reel video renderer');
+  assert.ok(!/\nvideo\.html5-main-video,\s*\nvideo\s*\{/.test(css), 'No unscoped global video backdrop-filter rule');
+
+  // 2. pauseBlockedShortsVideos & handleNavStart full-URL redirect
+  let shortsPaused = false;
+  let watchPaused = false;
+  let replacedWith = null;
+  const shortsVideo = { paused: false, pause() { this.paused = true; shortsPaused = true; } };
+  const watchVideo = { paused: false, pause() { this.paused = true; watchPaused = true; } };
+  const settings = { extensionEnabled: true, snoozeUntil: null, blockShorts: true, redirectShorts: true };
+
+  const context = vm.createContext({
+    document: {
+      documentElement: { toggleAttribute() {}, setAttribute() {}, removeAttribute() {}, hasAttribute: () => false, classList: { add() {}, remove() {}, contains: () => false, toggle() {} } },
+      addEventListener() {},
+      querySelectorAll: (sel) => sel.includes('#shorts-player') ? [shortsVideo] : [shortsVideo]
+    },
+    window: {
+      location: { pathname: '/watch', search: '?v=abc12345678', replace(u) { replacedWith = u; } },
+      addEventListener() {}
+    },
+    browser: { storage: { onChanged: { addListener() {} } }, runtime: { onMessage: { addListener() {} } } },
+    IYT_Policy: { active: sObj => Boolean(sObj?.extensionEnabled && !sObj?.snoozeUntil), effective: sObj => sObj, schedules: () => [] },
+    WeakMap, Event, CustomEvent: class {}, URLSearchParams, console
+  });
+  vm.runInContext(s.slice(0, s.indexOf('const _classObserver')), context);
+  context.__testSettings = settings;
+  vm.runInContext('_settings = __testSettings;', context);
+
+  context.pauseBlockedShortsVideos();
+  assert.equal(shortsPaused, true, 'Shorts player video is paused when blockShorts is active');
+  assert.equal(watchPaused, false, 'Watch video is untouched on /watch');
+
+  context.handleNavStart({ detail: { url: 'https://www.youtube.com/shorts/dQw4w9WgXcQ?feature=share' } });
+  assert.equal(replacedWith, '/watch?v=dQw4w9WgXcQ&feature=share', 'Full-URL Shorts navigation redirects immediately');
+});
+
+test('allowlist incremental filtering, reused card cache invalidation, and noisy player/chat subtree skip', () => {
+  const s = source('content/blocker.js');
+  const evaluatedCards = [];
+  const card = { nodeType: 1, isConnected: true };
+  const cache = new Map([[card, { names: ['Old'], handles: ['@old'], ids: [] }]]);
+
+  const context = vm.createContext({
+    _settings: { extensionEnabled: true, filterMode: 'allowlist', channelAllowlist: ['@allowed'], keywordAllowlist: [], channelBlocklist: [], keywordBlocklist: [], enableQuickBlock: false },
+    isEffectiveActive: () => true,
+    CARD_CONTAINER_SELECTORS: 'ytd-rich-item-renderer',
+    getCardContainer: n => n === card ? card : null,
+    getCurrentPageChannelInfo: () => ({ name: '', handle: '' }),
+    _cardChannelCache: { delete: k => cache.delete(k) },
+    evaluateCard: (c, ch, kw) => evaluatedCards.push({ c, ch, kw }),
+    scanAllCards() {},
+    setTimeout: fn => { fn(); return 1; },
+    clearTimeout() {}
+  });
+  vm.runInContext(s.slice(s.indexOf('let _filterDebounceTimer'), s.indexOf('const _routeFilterTimers')), context);
+  context.scheduleFilterScanForNodes([card]);
+
+  assert.equal(evaluatedCards.length, 1, 'Allowlist mode triggers incremental scan even when blocklists and quickBlock are empty');
+  assert.deepEqual(evaluatedCards[0].ch, ['@allowed'], 'flushPendingFilterNodes passes channelAllowlist in allowlist mode');
+  assert.equal(cache.has(card), false, 'Mutated card clears stale _cardChannelCache before re-evaluation');
+
+  // Observer ignores noisy #movie_player, #chat, and #comments mutations
+  let observe, filters = 0;
+  const obsCtx = vm.createContext({
+    document: { body: {}, addEventListener() {} },
+    MutationObserver: class { constructor(fn) { observe = fn; } observe() {} },
+    _settings: { blockShorts: true, disableAutoplay: false, limitHomeFeed: false },
+    isEffectiveActive: () => true,
+    needsCardObservation: () => true,
+    configureDomObserver() {},
+    getCardContainer: () => null,
+    scheduleHomeFeedLimit() {},
+    scheduleFilterScanForNodes: () => filters++,
+    scheduleAutoplay() {},
+    scanAllCards() {}
+  });
+  vm.runInContext(s.slice(s.indexOf('function initDomObserver()'), s.indexOf("if (document.readyState === 'loading')", s.indexOf('function initDomObserver()'))), obsCtx);
+  obsCtx.initDomObserver();
+  const chatNode = { nodeType: 1, closest: sel => sel.includes('#chat') ? {} : null, matches: () => false };
+  const playerNode = { nodeType: 1, closest: sel => sel.includes('#movie_player') ? {} : null, matches: () => false };
+  observe([
+    { type: 'childList', target: chatNode, addedNodes: [{ nodeType: 1, matches: () => false }] },
+    { type: 'childList', target: playerNode, addedNodes: [{ nodeType: 1, matches: () => false }] }
+  ]);
+  assert.equal(filters, 0, 'Live chat and player child mutations do not trigger card filter scans');
+});
+
+test('filters tab (keyword & channel blocking) is visible in Simple mode', () => {
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    const match = html.match(/<button[^>]*id="tab-btn-blocklists"[^>]*>/);
+    assert.ok(match, `${file} contains #tab-btn-blocklists`);
+    assert.ok(!match[0].includes('advanced-only'), `${file} does not hide Filters tab in Simple mode`);
+  }
+
+  const popupJs = source('ui/popup.js');
+  const applyFn = popupJs.slice(popupJs.indexOf('function applyUIMode('), popupJs.indexOf('/* ── Tab Management'));
+  assert.ok(!applyFn.includes("switchTab('block')"), 'applyUIMode does not force users away from Filters tab in Simple mode');
+});
+
+test('intent gate asks how long on entry, schedules chosen duration, honors 10m check, and respects Focus Lock', async () => {
+  const intentSrc = source('content/intentGate.js');
+  const ss = new Map();
+  const timeouts = [];
+  const docListeners = {};
+  const winListeners = {};
+  const classListSet = new Set();
+  const mediaVideo = { tagName: 'VIDEO', paused: false, pause() { this.paused = true; } };
+
+  function makeEl(id = '', cls = '') {
+    return {
+      id, className: cls, dataset: {}, style: {}, children: [], listeners: {}, attrs: {},
+      classList: {
+        add(c) { classListSet.add(c); },
+        remove(c) { classListSet.delete(c); },
+        contains(c) { return classListSet.has(c); },
+        toggle(c, force) { if (force) this._active = true; else this._active = false; }
+      },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      getAttribute(k) { return this.attrs[k]; },
+      appendChild(c) { c.parentElement = this; this.children.push(c); },
+      remove() { this.parentElement = null; },
+      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+      querySelector() { return null; },
+      querySelectorAll() { return []; },
+      focus() {}
+    };
+  }
+
+  let mountedOverlay = null;
+  let capturedHandlers = {};
+  function wireOverlay(el) {
+    Object.defineProperty(el, 'innerHTML', {
+      set(html) {
+        el._html = html;
+        const durationNodes = [...html.matchAll(/data-minutes="([^"]+)"/g)].map(m => {
+          const btn = makeEl('', 'iyt-intent-duration-chip');
+          btn.dataset.minutes = m[1];
+          btn.classList = {
+            _active: html.includes(`data-minutes="${m[1]}"`) && m[0] && html.includes(`iyt-intent-duration-chip active" data-minutes="${m[1]}"`),
+            toggle(c, f) { if (c === 'active') this._active = f === undefined ? !this._active : Boolean(f); },
+            add(c) { if (c === 'active') this._active = true; },
+            remove(c) { if (c === 'active') this._active = false; },
+            contains(c) { return c === 'active' && Boolean(this._active); }
+          };
+          return btn;
+        });
+        const extendNodes = [...html.matchAll(/data-extend="([^"]+)"/g)].map(m => {
+          const btn = makeEl('', 'iyt-intent-duration-chip');
+          btn.dataset.extend = m[1];
+          return btn;
+        });
+        const intentNodes = ['search', 'study', 'quick'].map(intent => {
+          const btn = makeEl('', 'iyt-intent-chip');
+          btn.dataset.intent = intent;
+          return btn;
+        });
+        const proceedBtn = makeEl('iyt-btn-intent-proceed');
+        const continueBtn = makeEl('iyt-btn-checkin-continue');
+        const customInput = Object.assign(makeEl('iyt-intent-custom-input'), { value: '' });
+        const durationCustomWrap = makeEl('iyt-intent-duration-custom-wrap');
+        const durationCustomInput = Object.assign(makeEl('iyt-intent-duration-custom'), { value: '20' });
+        const countdownEl = makeEl('iyt-intent-countdown');
+        const breatheLabel = makeEl('iyt-intent-breathe-label');
+        const btnLabel = makeEl('iyt-intent-btn-label');
+
+        capturedHandlers = { durationNodes, extendNodes, intentNodes, proceedBtn, continueBtn, customInput, durationCustomInput, html };
+        el.querySelector = sel => {
+          if (sel === '#iyt-intent-custom-input') return customInput;
+          if (sel === '#iyt-btn-intent-proceed') return proceedBtn;
+          if (sel === '#iyt-btn-checkin-continue') return continueBtn;
+          if (sel === '#iyt-intent-duration-custom-wrap') return durationCustomWrap;
+          if (sel === '#iyt-intent-duration-custom') return durationCustomInput;
+          if (sel === '#iyt-intent-countdown') return countdownEl;
+          if (sel === '#iyt-intent-breathe-label') return breatheLabel;
+          if (sel === '#iyt-intent-btn-label') return btnLabel;
+          return null;
+        };
+        el.querySelectorAll = sel => {
+          if (sel === '.iyt-intent-duration-chip[data-extend]') return extendNodes;
+          if (sel === '.iyt-intent-duration-chip') return durationNodes;
+          if (sel === '.iyt-intent-chip') return intentNodes;
+          return [];
+        };
+      },
+      get() { return el._html || ''; }
+    });
+    return el;
+  }
+
+  let currentSettings = {
+    extensionEnabled: true,
+    intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 0 },
+    focusLock: { enabled: false },
+    scheduledBlocking: { enabled: false, schedules: [] }
+  };
+
+  const doc = {
+    documentElement: makeEl('html'),
+    body: makeEl('body'),
+    visibilityState: 'visible',
+    getElementById: id => id === 'iyt-intent-gate-screen' ? mountedOverlay : null,
+    createElement: () => { mountedOverlay = wireOverlay(makeEl('iyt-intent-gate-screen')); return mountedOverlay; },
+    querySelector: () => null,
+    querySelectorAll: sel => sel.includes('video') ? [mediaVideo] : [],
+    addEventListener(ev, fn) { (docListeners[ev] ||= []).push(fn); }
+  };
+  doc.documentElement.classList = { add: c => classListSet.add(c), remove: c => classListSet.delete(c), contains: c => classListSet.has(c) };
+
+  const storageChangeListeners = [];
+  const ctx = vm.createContext({
+    document: doc,
+    window: { location: { pathname: '/', replace() {} }, addEventListener(ev, fn) { (winListeners[ev] ||= []).push(fn); }, removeEventListener() {} },
+    browser: { storage: { onChanged: { addListener(fn) { storageChangeListeners.push(fn); } } }, runtime: { onMessage: { addListener() {} } } },
+    sessionStorage: {
+      getItem: k => ss.has(k) ? ss.get(k) : null,
+      setItem: (k, v) => ss.set(k, String(v)),
+      removeItem: k => ss.delete(k)
+    },
+    StorageManager: { getSettings: async () => currentSettings },
+    IYT_Licensing: { isPro: async () => true },
+    IYT_Policy: { schedules: () => [] },
+    IYT_I18nFallback: true,
+    I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    MutationObserver: class { observe() {} disconnect() {} },
+    setTimeout: (fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; },
+    clearTimeout() {},
+    setInterval: () => 1,
+    clearInterval() {},
+    Date
+  });
+  ctx.globalThis = ctx;
+
+  vm.runInContext(intentSrc, ctx);
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.ok(capturedHandlers.html.includes('How long do you want to be here?'), 'Entry gate asks how long the user wants to stay');
+  assert.ok(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '10'), 'Entry gate includes 10m duration pill');
+  assert.ok(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '0'), 'Entry gate includes No timer pill when unlocked');
+
+  // Clicking "10m check" goal chip selects 10m duration and schedules 10-minute check-in
+  const quickChip = capturedHandlers.intentNodes.find(b => b.dataset.intent === 'quick');
+  quickChip.listeners.click[0]({ preventDefault() {} });
+  const chip10m = capturedHandlers.durationNodes.find(b => b.dataset.minutes === '10');
+  assert.equal(chip10m.classList.contains('active'), true, '10m check goal chip automatically selects 10m duration');
+
+  capturedHandlers.proceedBtn.listeners.click[0]({ preventDefault() {} });
+  assert.equal(ss.get('iyt_intent_cleared'), 'true');
+  assert.equal(ss.get('iyt_intent_duration_min'), '10', 'Chosen duration is persisted in sessionStorage');
+  const recheckTimer = timeouts.find(t => t.ms === 10 * 60000);
+  assert.ok(recheckTimer, 'Schedules check-in timer for 10 minutes even when recheckMinutes is 0');
+
+  // Firing check-in timer opens check-in overlay with extend pills
+  recheckTimer.fn();
+  assert.ok(capturedHandlers.html.includes('How much more time?'), 'Check-in overlay asks how much more time');
+  assert.ok(capturedHandlers.extendNodes.some(b => b.dataset.extend === '5'), 'Check-in offers +5m extend option');
+  const extend5 = capturedHandlers.extendNodes.find(b => b.dataset.extend === '5');
+  extend5.listeners.click[0]({ preventDefault() {} });
+  capturedHandlers.continueBtn.listeners.click[0]({ preventDefault() {} });
+  assert.equal(ss.get('iyt_intent_duration_min'), '5', 'Continuing updates session duration to chosen +5m extension');
+
+  // Focus Lock with configured recheckMinutes=15 removes No timer and caps durations to 15m
+  ss.clear();
+  mountedOverlay = null;
+  const oldSettings = currentSettings;
+  currentSettings = {
+    extensionEnabled: true,
+    intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 15 },
+    focusLock: { enabled: true },
+    scheduledBlocking: { enabled: false, schedules: [] }
+  };
+  for (const fn of storageChangeListeners) fn({ settings: { oldValue: oldSettings, newValue: currentSettings } });
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '0'), false, 'Focus Lock removes No timer option');
+  assert.equal(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '30'), false, 'Focus Lock omits preset longer than locked recheckMinutes');
+});
+
+test('analytics mutations serialize through StorageManager and respect local date & resetHour boundaries', async () => {
+  const localState = {};
+  let storageRequests = 0;
+  const ctx = vm.createContext({
+    console, Date, Math, JSON, Object, Array, Number, String, Boolean, Promise, Map, Set,
+    setTimeout, clearTimeout,
+    browser: {
+      runtime: {
+        async sendMessage(msg) {
+          if (msg?.type === 'IYT_STORAGE') {
+            storageRequests++;
+            return { ok: true, settings: await ctx.StorageManager.execute(msg.command) };
+          }
+          return { ok: false };
+        }
+      },
+      storage: {
+        local: {
+          async get(keys) {
+            if (typeof keys === 'string') return { [keys]: localState[keys] === undefined ? undefined : clone(localState[keys]) };
+            const out = {};
+            for (const k of Array.isArray(keys) ? keys : Object.keys(keys || {})) {
+              if (localState[k] !== undefined) out[k] = clone(localState[k]);
+            }
+            return out;
+          },
+          async set(entries) {
+            for (const [k, v] of Object.entries(entries)) {
+              localState[k] = clone(v);
+            }
+          }
+        }
+      }
+    }
+  });
+  ctx.globalThis = ctx;
+  vm.runInContext(source('utils/policy.js'), ctx);
+  vm.runInContext(source('utils/schema.js'), ctx);
+  vm.runInContext(source('utils/storage.js'), ctx);
+  vm.runInContext(source('utils/analytics.js'), ctx);
+
+  const localNow = new Date();
+  localNow.setHours(1, 30, 0, 0); // 01:30 AM belongs to previous activity day when resetHour = 4
+  const expectedDay = ctx.StorageManager.getTodayString(4, localNow.getTime());
+  const dShift = new Date(localNow.getTime() - 4 * 3600000);
+  const expectedLocalStr = `${dShift.getFullYear()}-${String(dShift.getMonth() + 1).padStart(2, '0')}-${String(dShift.getDate()).padStart(2, '0')}`;
+  assert.equal(expectedDay, expectedLocalStr);
+
+  const actualToday = ctx.StorageManager.getTodayString(4);
+
+  // Concurrent writes to the same channel (watch batch + user channel tag) must preserve both updates
+  await Promise.all([
+    ctx.IYT_Analytics.recordChannelWatch(120, 'UC_SERIAL_1', 'Focus Lab', actualToday, 15),
+    ctx.IYT_Analytics.setChannelTag('UC_SERIAL_1', 'study'),
+    ctx.IYT_Analytics.recordChannelWatch(60, 'UC_SERIAL_1', 'Focus Lab', actualToday, 15)
+  ]);
+
+  assert.equal(storageRequests, 3, 'All analytics writes routed through serialized StorageManager IPC');
+  const savedAnalytics = localState.analytics;
+  assert.equal(savedAnalytics.channels.UC_SERIAL_1.seconds, 180, 'Concurrent watch seconds preserved');
+  assert.equal(savedAnalytics.channels.UC_SERIAL_1.tag, 'study', 'Concurrent channel tag preserved');
+
+  // Verify focus score & 7-day history use consistent local dates with resetHour
+  const score = await ctx.IYT_Analytics.getFocusScore(1, null, 4);
+  assert.equal(score.studyMinutes, 3);
+  assert.equal(score.totalMinutes, 3);
+  assert.equal(score.score, 100);
+
+  const history = await ctx.IYT_Analytics.getDailyHistory(7, 4);
+  assert.equal(history.length, 7);
+  assert.equal(history[6].dateStr, actualToday);
+});
+
+test('IYT_ContentHub deduplicates startup getSettings IPC calls and fans out updates', async () => {
+  let getSettingsCalls = 0;
+  const storageListeners = [];
+  const runtimeListeners = [];
+  const initial = { extensionEnabled: true, blockShorts: true };
+
+  const ctx = vm.createContext({
+    console, Promise, Set, Error, TypeError,
+    StorageManager: {
+      async getSettings() {
+        getSettingsCalls++;
+        await new Promise(resolve => setTimeout(resolve, 10));
+        return clone(initial);
+      }
+    },
+    browser: {
+      storage: { onChanged: { addListener: fn => storageListeners.push(fn) } },
+      runtime: { onMessage: { addListener: fn => runtimeListeners.push(fn) } }
+    }
+  });
+  ctx.globalThis = ctx;
+  vm.runInContext(source('utils/contentHub.js'), ctx);
+
+  // Four simultaneous content scripts request settings during page startup
+  const results = await Promise.all([
+    ctx.IYT_ContentHub.getSettings(),
+    ctx.IYT_ContentHub.getSettings(),
+    ctx.IYT_ContentHub.getSettings(),
+    ctx.IYT_ContentHub.getSettings()
+  ]);
+  assert.equal(getSettingsCalls, 1, 'Multiple concurrent getSettings calls coalesce into one IPC request');
+  assert.equal(results[0].blockShorts, true);
+
+  // Subsequent non-forced call uses cached value without another IPC call
+  await ctx.IYT_ContentHub.getSettings();
+  assert.equal(getSettingsCalls, 1, 'Cached settings returned without extra IPC');
+
+  // Updates propagate to all subscribed listeners
+  const seen = [];
+  const off = ctx.IYT_ContentHub.onUpdate(ev => seen.push(ev));
+  storageListeners[0]({ settings: { oldValue: initial, newValue: { extensionEnabled: true, blockShorts: false } } });
+  runtimeListeners[0]({ type: 'IYT_APPLY_SETTINGS', settings: { extensionEnabled: true, blockShorts: true } });
+  assert.equal(seen.length, 2);
+  assert.equal(seen[0].source, 'storage');
+  assert.equal(seen[0].settings.blockShorts, false);
+  assert.equal(seen[1].source, 'message');
+  assert.equal(seen[1].settings.blockShorts, true);
+  off();
+});
+
+test('options.html stays in sync with popup.html and popup lazy tab rendering defers inactive tabs', async () => {
+  const { buildOptionsHtml } = require('../scripts/sync-options.cjs');
+  assert.equal(buildOptionsHtml(source('ui/popup.html')), source('ui/options.html'), 'ui/options.html matches canonical ui/popup.html template');
+
+  // Verify popup-onboarding.js + popup-schedules.js + popup.js initialize lazily for inactive tabs
+  const storageGets = [];
+  const elements = new Map();
+  function stubNode(id) {
+    if (elements.has(id)) return elements.get(id);
+    const node = {
+      id,
+      value: '',
+      checked: false,
+      disabled: false,
+      hidden: false,
+      title: '',
+      textContent: '',
+      innerHTML: '',
+      dataset: {},
+      style: {},
+      options: [],
+      children: [],
+      attributes: {},
+      classList: {
+        _set: new Set(),
+        add(...c) { c.forEach(x => this._set.add(x)); },
+        remove(...c) { c.forEach(x => this._set.delete(x)); },
+        toggle(c, f) { const on = f === undefined ? !this._set.has(c) : Boolean(f); if (on) this._set.add(c); else this._set.delete(c); return on; },
+        contains(c) { return this._set.has(c); }
+      },
+      setAttribute(k, v) { this.attributes[k] = String(v); },
+      getAttribute(k) { return this.attributes[k] || null; },
+      removeAttribute(k) { delete this.attributes[k]; },
+      querySelector() { return stubNode(`${id}__child`); },
+      querySelectorAll() { return []; },
+      appendChild(c) { this.children.push(c); },
+      append(c) { this.children.push(c); },
+      closest() { return stubNode(`${id}__row`); },
+      addEventListener() {},
+      focus() {}
+    };
+    elements.set(id, node);
+    return node;
+  }
+
+  for (const id of [
+    'toggle-extensionEnabled', 'ext-badge', 'protection-status', 'protection-status-main',
+    'protection-status-session', 'protection-status-budget', 'btn-end-focus-session',
+    'hd-shield-pill', 'hd-shield-count', 'stats-time', 'stats-panel-time', 'stats-panel-status',
+    'channel-filter-title', 'panel-block', 'panel-blocklists', 'panel-focus', 'panel-stats', 'panel-settings'
+  ]) stubNode(id);
+
+  const tabs = ['block', 'blocklists', 'focus', 'stats', 'settings'].map(t => {
+    const btn = stubNode(`tab-btn-${t}`);
+    btn.attributes['data-tab'] = t;
+    const panel = stubNode(`panel-${t}`);
+    return { btn, panel };
+  });
+
+  const ctx = vm.createContext({
+    console, Promise, Set, Map, Array, Object, Number, String, Boolean, JSON, Math, Date, URL,
+    setTimeout, clearTimeout, setInterval: () => 1, clearInterval() {},
+    window: { addEventListener() {} },
+    navigator: { language: 'en' },
+    crypto: { subtle: { digest: async () => new Uint8Array(32).buffer } },
+    location: { pathname: '/ui/popup.html' },
+    document: {
+      documentElement: stubNode('__docEl'),
+      body: stubNode('__body'),
+      activeElement: null,
+      getElementById: id => elements.get(id) || stubNode(id),
+      createElement: tag => stubNode(`__created_${tag}_${elements.size}`),
+      querySelectorAll: sel => sel === '#tab-bar .tab-btn' ? tabs.map(x => x.btn) : sel === '#scroll .tab-panel' ? tabs.map(x => x.panel) : [],
+      querySelector: () => null,
+      addEventListener() {}
+    },
+    browser: {
+      storage: {
+        local: {
+          async get(key) { storageGets.push(key); return {}; },
+          async set() {}
+        },
+        onChanged: { addListener() {} }
+      },
+      tabs: { query: async () => [], sendMessage: async () => ({}) },
+      runtime: { sendMessage: async () => ({ ok: true }) }
+    },
+    I18N: { getMessage: (_k, _s, fb) => fb || '', getDirection: () => 'ltr' },
+    IYT_Licensing: { isPro: async () => true, getStatus: async () => ({ tier: 'pro', isPro: true }) }
+  });
+  ctx.globalThis = ctx;
+  vm.runInContext(source('utils/policy.js'), ctx);
+  vm.runInContext(source('utils/schema.js'), ctx);
+  vm.runInContext(source('utils/storage.js'), ctx);
+  vm.runInContext(source('utils/analytics.js'), ctx);
+  vm.runInContext(source('ui/popup-onboarding.js'), ctx);
+  vm.runInContext(source('ui/popup-schedules.js'), ctx);
+  vm.runInContext(source('ui/popup.js'), ctx);
+
+  const settings = ctx.StorageManager.getDefaultSettings();
+  settings.stats = { todayWatchSeconds: 125 };
+  ctx.applyActiveTabDOM('block');
+  ctx.renderAll(settings);
+
+  // Persistent footer updates immediately while hidden Stats panel stays unrendered & skips analytics IPC read
+  assert.equal(elements.get('stats-time').textContent, '2 min', 'Persistent watch-bar footer renders immediately');
+  assert.equal(elements.get('stats-panel-time').textContent, '', 'Inactive Stats panel defers DOM update');
+  assert.equal(storageGets.includes('analytics'), false, 'Inactive Stats tab skips analytics storage read during initial render');
+
+  // Switching to Blocklists and Stats flushes deferred tab renders cleanly
+  await ctx.switchTab('blocklists', { persist: false });
+  assert.equal(elements.get('channel-filter-title').textContent, 'Channel Blocklist', 'Switching to Blocklists flushes deferred render');
+
+  await ctx.switchTab('stats', { persist: false });
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(elements.get('stats-panel-time').textContent, '2 min', 'Switching to Stats flushes deferred panel time');
+  assert.equal(storageGets.includes('analytics'), true, 'Switching to Stats reads analytics storage on demand');
+
+  // Regression guard: toggleScheduleProfile must not throw ReferenceError on removed renderScheduleCards
+  ctx.StorageManager.getSettings = async () => settings;
+  ctx.StorageManager.updateSettings = async patch => ({ ...settings, ...patch });
+  await ctx.toggleScheduleProfile('work');
+});
+
+test('intentGate check-in overlay traps Tab focus and wraps between first and last focusable controls', async () => {
+  const intentSrc = source('content/intentGate.js');
+  const ss = new Map();
+  const timeouts = [];
+  let mountedOverlay = null;
+  let lastFocusables = [];
+
+  function makeBtn(id) {
+    return {
+      id, focused: false, listeners: {}, dataset: {},
+      classList: { _set: new Set(), add(c) { this._set.add(c); }, remove(c) { this._set.delete(c); }, toggle(c, f) { const on = f === undefined ? !this._set.has(c) : Boolean(f); if (on) this._set.add(c); else this._set.delete(c); }, contains(c) { return this._set.has(c); } },
+      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+      focus() { doc.activeElement = this; this.focused = true; },
+      setAttribute() {}, remove() {}
+    };
+  }
+
+  let doc;
+  const overlay = {
+    id: 'iyt-intent-gate-screen', style: {}, listeners: {}, attrs: {},
+    setAttribute(k, v) { this.attrs[k] = v; },
+    getAttribute(k) { return this.attrs[k]; },
+    set innerHTML(val) {
+      this._html = val;
+      const firstBtn = makeBtn('first-ctrl');
+      const continueBtn = makeBtn('iyt-btn-checkin-continue');
+      const closeBtn = makeBtn('iyt-btn-intent-close');
+      lastFocusables = [firstBtn, continueBtn, closeBtn];
+      this._continueBtn = continueBtn;
+      this._closeBtn = closeBtn;
+      this._proceedBtn = makeBtn('iyt-btn-intent-proceed');
+    },
+    get innerHTML() { return this._html || ''; },
+    addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+    removeEventListener(ev, fn) { if (this.listeners[ev]) this.listeners[ev] = this.listeners[ev].filter(f => f !== fn); },
+    querySelector(sel) {
+      if (sel === '#iyt-btn-intent-proceed') return this._proceedBtn;
+      if (sel === '#iyt-btn-checkin-continue') return this._continueBtn;
+      if (sel === '#iyt-btn-intent-close') return this._closeBtn;
+      return null;
+    },
+    querySelectorAll(sel) {
+      if (sel.includes('button:not(:disabled)')) return lastFocusables;
+      if (sel.includes('data-minutes')) { const b = makeBtn('d10'); b.dataset.minutes = '10'; return [b]; }
+      if (sel.includes('data-extend')) { const b = makeBtn('e5'); b.dataset.extend = '5'; return [b]; }
+      return [];
+    },
+    remove() { mountedOverlay = null; }
+  };
+
+  doc = {
+    documentElement: { classList: { add() {}, remove() {}, contains() { return false; } }, appendChild() {} },
+    body: {
+      appendChild(el) { mountedOverlay = el; el.parentElement = doc.body; },
+      querySelectorAll: () => [],
+      inert: false
+    },
+    visibilityState: 'visible',
+    activeElement: null,
+    getElementById: id => id === 'iyt-intent-gate-screen' ? mountedOverlay : null,
+    createElement: () => overlay,
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    addEventListener() {}
+  };
+
+  const ctx = vm.createContext({
+    console, Promise, Map, Set, Number, String, Boolean, Math, Date,
+    document: doc,
+    window: { location: { pathname: '/watch', replace() {} }, addEventListener() {}, removeEventListener() {} },
+    sessionStorage: { getItem: k => ss.get(k) || null, setItem: (k, v) => ss.set(k, String(v)), removeItem: k => ss.delete(k) },
+    StorageManager: { getSettings: async () => ({ extensionEnabled: true, intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 10 }, focusLock: { enabled: false }, scheduledBlocking: { enabled: false, schedules: [] } }) },
+    IYT_Licensing: { isPro: async () => true },
+    IYT_Policy: { schedules: () => [] },
+    I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    MutationObserver: class { observe() {} disconnect() {} },
+    browser: { storage: { onChanged: { addListener() {} } } },
+    setTimeout: (fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; },
+    clearTimeout() {}, setInterval: () => 1, clearInterval() {}
+  });
+  ctx.globalThis = ctx;
+  vm.runInContext(intentSrc, ctx);
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  overlay._proceedBtn.listeners.click[0]({ preventDefault() {} });
+  const checkInTimer = timeouts.find(t => t.ms === 10 * 60000);
+  assert.ok(checkInTimer);
+  checkInTimer.fn();
+
+  assert.equal(doc.activeElement.id, 'iyt-btn-checkin-continue', 'Check-in overlay initially focuses continue button');
+  assert.ok((overlay.listeners.keydown || []).length >= 1, 'Check-in overlay attaches keydown focus trap');
+
+  const keyHandler = overlay.listeners.keydown[overlay.listeners.keydown.length - 1];
+  // Tab from last element wraps to first
+  doc.activeElement = lastFocusables[lastFocusables.length - 1];
+  let preventedForward = false;
+  keyHandler({ key: 'Tab', shiftKey: false, preventDefault() { preventedForward = true; } });
+  assert.equal(preventedForward, true);
+  assert.equal(doc.activeElement.id, 'first-ctrl', 'Tab on last focusable wraps to first element');
+
+  // Shift+Tab from first element wraps to last
+  doc.activeElement = lastFocusables[0];
+  let preventedBackward = false;
+  keyHandler({ key: 'Tab', shiftKey: true, preventDefault() { preventedBackward = true; } });
+  assert.equal(preventedBackward, true);
+  assert.equal(doc.activeElement.id, 'iyt-btn-intent-close', 'Shift+Tab on first focusable wraps to last element');
+});
+
+test('intentGate site scope validates Focus Lock, shares session across tabs, and clears on browser startup', async () => {
+  const env = store();
+  const defaults = env.manager.getDefaultSettings();
+  assert.equal(defaults.intentGate.scope, 'tab');
+  assert.equal(env.validate({ ...defaults, intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 15, scope: 'site' } }).intentGate.scope, 'site');
+  assert.throws(() => env.validate({ ...defaults, intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 0, scope: 'global' } }), /Invalid setting/);
+
+  const lockedSite = {
+    ...defaults,
+    focusLock: { ...defaults.focusLock, enabled: true, pin: 'a'.repeat(64) },
+    intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 15, scope: 'site' }
+  };
+  assert.equal(
+    env.policy.weakens(lockedSite, { ...lockedSite, intentGate: { ...lockedSite.intentGate, scope: 'tab' } }, 'update'),
+    true,
+    'Focus Lock prevents relaxing intentGate scope from site-wide to per-tab'
+  );
+
+  // Verify background onStartup clears stale intentSession
+  const removedKeys = [];
+  let startupCb = null;
+  const bgCtx = vm.createContext({
+    console, Promise, Map, Set, Date, URL, fetch: async () => ({ ok: false }),
+    importScripts() {},
+    IYT_validate: env.validate,
+    IYT_Policy: env.policy,
+    IYT_Analytics: {},
+    IYT_Licensing: { isPro: async () => true },
+    StorageManager: env.manager,
+    browser: {
+      runtime: {
+        id: 'test-ext',
+        getURL: p => `chrome-extension://test-ext/${p}`,
+        onStartup: { addListener(fn) { startupCb = fn; } },
+        onInstalled: { addListener() {} },
+        onMessage: { addListener() {} },
+        setUninstallURL: async () => {}
+      },
+      storage: { local: { remove: async k => { removedKeys.push(k); } } },
+      alarms: { get: async () => null, create: async () => {}, clear: async () => {}, onAlarm: { addListener() {} } },
+      tabs: { query: async () => [], onRemoved: { addListener() {} }, onUpdated: { addListener() {} } },
+      contextMenus: { create() {}, removeAll(cb) { cb(); }, onClicked: { addListener() {} } }
+    }
+  });
+  bgCtx.globalThis = bgCtx;
+  vm.runInContext(source('background/background.js'), bgCtx);
+  startupCb();
+  assert.ok(removedKeys.includes('intentSession'), 'onStartup clears cross-tab intentSession');
+
+  // Verify site-wide session propagates from Tab 1 to Tab 2
+  const sharedLocal = {};
+  const sharedChanges = [];
+  function mountTab(path = '/') {
+    const ss = new Map();
+    const timeouts = [];
+    let mounted = null;
+    function mkBtn(id) {
+      return {
+        id, listeners: {}, dataset: {},
+        classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, f) { const on = f === undefined ? !this._s.has(c) : Boolean(f); if (on) this._s.add(c); else this._s.delete(c); }, contains(c) { return this._s.has(c); } },
+        addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+        focus() {}, setAttribute() {}, remove() {}
+      };
+    }
+    const overlay = {
+      id: 'iyt-intent-gate-screen', style: {}, listeners: {}, attrs: {},
+      setAttribute(k, v) { this.attrs[k] = v; },
+      set innerHTML(val) {
+        this._html = val;
+        this._proceed = mkBtn('iyt-btn-intent-proceed');
+        this._close = mkBtn('iyt-btn-intent-close');
+      },
+      get innerHTML() { return this._html || ''; },
+      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+      removeEventListener() {},
+      querySelector(sel) { return sel === '#iyt-btn-intent-proceed' ? this._proceed : sel === '#iyt-btn-intent-close' ? this._close : null; },
+      querySelectorAll(sel) { if (sel.includes('data-minutes')) { const b = mkBtn('d10'); b.dataset.minutes = '10'; return [b]; } return []; },
+      remove() { mounted = null; }
+    };
+    const tabCtx = vm.createContext({
+      console, Promise, Map, Set, Number, String, Boolean, Math, Date,
+      document: {
+        documentElement: { classList: { add() {}, remove() {}, contains() { return false; } }, appendChild() {} },
+        body: { appendChild(el) { mounted = el; el.parentElement = this; }, querySelectorAll: () => [], inert: false },
+        visibilityState: 'visible', activeElement: null,
+        getElementById: id => id === 'iyt-intent-gate-screen' ? mounted : null,
+        createElement: () => overlay, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}
+      },
+      window: { location: { pathname: path, replace() {} }, addEventListener() {}, removeEventListener() {} },
+      sessionStorage: { getItem: k => ss.has(k) ? ss.get(k) : null, setItem: (k, v) => ss.set(k, String(v)), removeItem: k => ss.delete(k) },
+      StorageManager: { getSettings: async () => ({ extensionEnabled: true, intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 10, scope: 'site' }, focusLock: { enabled: false }, scheduledBlocking: { enabled: false, schedules: [] } }) },
+      IYT_Licensing: { isPro: async () => true },
+      IYT_Policy: { schedules: () => [] },
+      I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+      MutationObserver: class { observe() {} disconnect() {} },
+      browser: {
+        storage: {
+          local: {
+            async get(k) { return { [k]: sharedLocal[k] }; },
+            async set(obj) {
+              for (const [k, v] of Object.entries(obj)) {
+                const oldValue = sharedLocal[k];
+                sharedLocal[k] = clone(v);
+                for (const fn of sharedChanges) fn({ [k]: { oldValue, newValue: clone(v) } });
+              }
+            },
+            async remove(k) { delete sharedLocal[k]; }
+          },
+          onChanged: { addListener(fn) { sharedChanges.push(fn); } }
+        }
+      },
+      setTimeout: (fn, ms) => { timeouts.push({ fn, ms }); return timeouts.length; },
+      clearTimeout() {}, setInterval: () => 1, clearInterval() {}
+    });
+    tabCtx.globalThis = tabCtx;
+    vm.runInContext(source('content/intentGate.js'), tabCtx);
+    return { tabCtx, ss, timeouts, getMounted: () => mounted, overlay };
+  }
+
+  const tab1 = mountTab('/');
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(tab1.getMounted(), 'Tab 1 shows entry gate');
+
+  tab1.overlay._proceed.listeners.click[0]({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(sharedLocal.intentSession?.cleared, true, 'Completing Tab 1 writes shared site-wide intentSession');
+
+  const tab2 = mountTab('/watch');
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(tab2.getMounted(), null, 'Tab 2 skips entry gate when site-wide session is already cleared');
+  assert.ok(tab2.timeouts.some(t => t.ms > 0), 'Tab 2 arms check-in timer from shared session');
+});
+
+test('keyword starter packs and right-click keyword menu add unique keywords safely', async () => {
+  const menus = [];
+  let onClickHandler = null;
+  const listCalls = [];
+  const bgCtx = vm.createContext({
+    console, Promise, Map, Set, Date, URL, fetch: async () => ({ ok: false }),
+    importScripts() {},
+    StorageManager: {
+      getSettings: async () => ({ filterMode: 'blocklist', keywordBlocklist: ['existing'], channelBlocklist: [] }),
+      changeList: async (key, value) => { listCalls.push({ key, value }); return { [key]: ['existing', value] }; },
+      execute: async () => ({ dailyLimit: { resetHour: 4 }, scheduledBlocking: { schedules: [] }, focusLock: {} }),
+      reviewPrompt: async () => false
+    },
+    browser: {
+      runtime: { id: 'ext', getURL: p => p, onStartup: { addListener() {} }, onInstalled: { addListener() {} }, onMessage: { addListener() {} }, setUninstallURL: async () => {} },
+      storage: { local: { remove: async () => {} } },
+      alarms: { get: async () => null, create: async () => {}, clear: async () => {}, onAlarm: { addListener() {} } },
+      tabs: { query: async () => [], onRemoved: { addListener() {} }, onUpdated: { addListener() {} } },
+      contextMenus: {
+        create(def) { menus.push(def); },
+        removeAll(cb) { cb(); },
+        onClicked: { addListener(fn) { onClickHandler = fn; } }
+      }
+    }
+  });
+  bgCtx.globalThis = bgCtx;
+  vm.runInContext(source('background/background.js'), bgCtx);
+  assert.ok(menus.some(m => m.id === 'iyt-block-channel'));
+  assert.ok(menus.some(m => m.id === 'iyt-block-keyword' && m.contexts.includes('selection')));
+  await onClickHandler({ menuItemId: 'iyt-block-keyword', selectionText: '  Spoiler Alert  ' }, {});
+  assert.deepEqual(listCalls, [{ key: 'keywordBlocklist', value: 'spoiler alert' }]);
+});
+
+test('blocker displays calm empty-state indicator on hidden Home and all-filtered Search views', () => {
+  const blockerSrc = source('content/blocker.js');
+  const slice = blockerSrc.slice(
+    blockerSrc.indexOf('function updateCalmEmptyNotice()'),
+    blockerSrc.indexOf('function scanAllCards(')
+  );
+
+  let noticeEl = null;
+  let attrs = {};
+  let path = '/';
+  let filteredCount = 0;
+  let visibleCardCount = 0;
+
+  const ctx = vm.createContext({
+    _settings: { extensionEnabled: true, blockHomeFeed: true, limitHomeFeed: false, homeRedirect: 'none' },
+    isEffectiveActive: s => Boolean(s?.extensionEnabled),
+    isHomePage: () => path === '/',
+    isShortsRoute: p => p.startsWith('/shorts'),
+    CARD_CONTAINER_SELECTORS: 'ytd-video-renderer',
+    getCardContainer: el => el,
+    html: { classList: { contains: cls => cls ? Boolean(attrs[cls]) : false } },
+    window: { get location() { return { pathname: path }; } },
+    document: {
+      body: {
+        appendChild(el) { noticeEl = el; el.parentElement = this; }
+      },
+      getElementById: id => id === 'iyt-calm-empty-notice' ? noticeEl : null,
+      createElement: () => ({ id: '', textContent: '', setAttribute() {}, remove() { noticeEl = null; } }),
+      querySelectorAll(sel) {
+        if (sel === '[data-iyt-filtered="true"]') return Array.from({ length: filteredCount }, () => ({ getAttribute: () => 'true' }));
+        if (sel === 'ytd-video-renderer') {
+          return [
+            ...Array.from({ length: filteredCount }, () => ({ getAttribute: () => 'true' })),
+            ...Array.from({ length: visibleCardCount }, () => ({ getAttribute: () => null }))
+          ];
+        }
+        return [];
+      }
+    }
+  });
+
+  vm.runInContext(slice, ctx);
+  ctx.updateCalmEmptyNotice();
+  assert.ok(noticeEl?.textContent.includes('Home feed is hidden by Intentional YT'), 'Shows calm banner on hidden Home page');
+
+  // Switch to Search where 3 cards are filtered and 0 visible cards remain
+  path = '/results';
+  filteredCount = 3;
+  visibleCardCount = 0;
+  ctx.updateCalmEmptyNotice();
+  assert.ok(noticeEl?.textContent.includes('All 3 videos on this view were hidden'), 'Shows calm filter count when Search is emptied by filters');
+
+  // When a visible card remains, banner disappears
+  visibleCardCount = 1;
+  ctx.updateCalmEmptyNotice();
+  assert.equal(noticeEl, null, 'Removes notice when visible results remain');
+});
+
+test('Simple mode supports settings search, preserves main Hide Shorts switch, and syncs Welcome onboarding', async () => {
+  const popupHtml = source('ui/popup.html');
+  const optionsHtml = source('ui/options.html');
+  for (const [name, html] of [['popup.html', popupHtml], ['options.html', optionsHtml]]) {
+    assert.ok(html.includes('<div class="toggle-search-wrap">'), `${name} search wrapper is visible in Simple mode`);
+    assert.ok(html.includes('id="toggle-blockShorts"'), `${name} keeps main toggle-blockShorts switch`);
+    assert.ok(html.includes('id="toggle-redirectShorts"'), `${name} retains redirectShorts sub-toggle`);
+    assert.ok(html.includes('id="keyword-starter-packs"'), `${name} includes quick keyword packs`);
+    assert.ok(html.includes('id="select-intentGateScope"'), `${name} includes Intent Gate scope selector`);
+  }
+
+  // Test welcome.js listener closes on welcomeDismissed storage change & popup-onboarding closes welcome tabs
+  let closedTabIds = [];
+  let welcomeWindowClosed = false;
+  const storageListeners = [];
+  const welcomeCtx = vm.createContext({
+    console, Promise, JSON,
+    document: {
+      documentElement: { setAttribute() {}, removeAttribute() {} },
+      querySelectorAll: () => [],
+      addEventListener() {},
+      getElementById: () => null
+    },
+    window: { close() { welcomeWindowClosed = true; } },
+    browser: {
+      storage: { onChanged: { addListener(fn) { storageListeners.push(fn); } } },
+      runtime: { sendMessage: async () => ({}) }
+    },
+    StorageManager: { getSettings: async () => ({ themeMode: 'auto' }) }
+  });
+  welcomeCtx.globalThis = welcomeCtx;
+  vm.runInContext(source('ui/welcome.js'), welcomeCtx);
+  await welcomeCtx.initWelcome();
+  for (const fn of storageListeners) fn({ welcomeDismissed: { newValue: true } });
+  assert.equal(welcomeWindowClosed, true, 'welcome.js closes open welcome tab when dismissed from popup');
+
+  const elements = new Map();
+  const card = { style: { display: 'flex' } };
+  elements.set('welcome-card', card);
+  const onboardingCtx = vm.createContext({
+    console, Promise, Set, setTimeout: fn => { fn(); return 1; },
+    $: id => elements.get(id) || null,
+    _s: null, SECTION_TOGGLES: { feed: [], video: [], interface: [] }, PRESET_DEFINITIONS: {},
+    getMsg: (_k, _s, fb) => fb, t: (_k, _s, fb) => fb,
+    browser: {
+      storage: { local: { set: async () => {} } },
+      runtime: { getURL: p => `chrome-extension://ext/${p}` },
+      tabs: { query: async () => [{ id: 42 }], remove: async ids => { closedTabIds = ids; } }
+    }
+  });
+  onboardingCtx.globalThis = onboardingCtx;
+  vm.runInContext(source('ui/popup-onboarding.js'), onboardingCtx);
+  await onboardingCtx.dismissWelcomeCard();
+  assert.deepEqual(closedTabIds, [42], 'dismissWelcomeCard closes open welcome.html tabs');
+
+  // Test filterToggles in Simple mode exposes search-match & applyKeywordPack adds unique terms
+  const popupSlice = source('ui/popup.js');
+  function mkClassList(init = []) {
+    const s = new Set(init);
+    return {
+      add(...c) { c.forEach(x => s.add(x)); },
+      remove(...c) { c.forEach(x => s.delete(x)); },
+      toggle(c, f) { const on = f === undefined ? !s.has(c) : Boolean(f); if (on) s.add(c); else s.delete(c); return on; },
+      contains(c) { return s.has(c); }
+    };
+  }
+  const commentsRow = {
+    textContent: 'Hide comments', dataset: {}, style: {}, classList: mkClassList(['row', 'advanced-only']),
+    querySelector: sel => sel === 'input.chk' ? { id: 'toggle-blockComments' } : null,
+    closest: () => null
+  };
+  const videoSecBody = { querySelectorAll: () => [commentsRow], querySelector: () => null };
+  const videoSec = {
+    id: 'sec-video', style: {}, classList: mkClassList(['accordion-section', 'collapsed']),
+    querySelector: () => ({ setAttribute() {} })
+  };
+  const bodyNode = { classList: mkClassList(['mode-simple']) };
+  let storedKeywords = [];
+  const filterCtx = vm.createContext({
+    console, Promise, Set, Array, Object, Boolean, String, JSON,
+    ACCORDION_SECTIONS: ['feed', 'video', 'interface'],
+    _s: { filterMode: 'blocklist', keywordBlocklist: [] },
+    t: (_k, _s, fb) => fb || '',
+    $: id => id === 'sec-video' ? videoSec : id === 'sec-video-body' ? videoSecBody : null,
+    renderSubRows() {},
+    updateAccordionBadges() {},
+    broadcastSettingsToTabs() {},
+    renderBlocklist(_t, items) { storedKeywords = items; },
+    showToast() {},
+    StorageManager: {
+      updateSetting: async (k, val) => ({ filterMode: 'blocklist', [k]: val })
+    },
+    document: {
+      body: bodyNode, activeElement: null,
+      querySelector: () => null,
+      querySelectorAll: () => []
+    }
+  });
+  filterCtx.globalThis = filterCtx;
+  vm.runInContext(
+    popupSlice.slice(
+      popupSlice.indexOf('const SEARCH_ALIASES ='),
+      popupSlice.indexOf('/* ── Simple vs Advanced Mode')
+    ) + '\n' + popupSlice.slice(
+      popupSlice.indexOf('const KEYWORD_PACKS ='),
+      popupSlice.indexOf('function getListSettingKey(')
+    ),
+    filterCtx
+  );
+
+  filterCtx.filterToggles('comments');
+  assert.equal(bodyNode.classList.contains('is-searching'), true, 'Search sets is-searching in Simple mode');
+  assert.equal(commentsRow.classList.contains('search-match'), true, 'Search reveals matched advanced-only row in Simple mode');
+  assert.equal(videoSec.classList.contains('search-match'), true, 'Search expands matched accordion section');
+  filterCtx.filterToggles('');
+  assert.equal(bodyNode.classList.contains('is-searching'), false, 'Clearing search removes is-searching');
+
+  await filterCtx.applyKeywordPack('spoilers');
+  assert.ok(storedKeywords.includes('spoiler') && storedKeywords.includes('plot twist'), 'Keyword starter pack adds spoiler filters cleanly');
+});
+
+test('licensing rejects trivial fake keys, validates signed IYT and UUID tokens, and hides reviewer key from UI', async () => {
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    assert.ok(!html.includes('DEV-LIFETIME-PRO'), `${file} does not leak reviewer test key`);
+    assert.ok(!html.includes('pro-dev-hint'), `${file} does not render reviewer test key hint`);
+  }
+
+  const env = store();
+  vm.runInContext(source('utils/licensing.js'), env.context);
+  const lic = env.context.IYT_Licensing;
+
+  for (const fakeKey of ['12345678', 'aaaaaaaa', 'free-pro', 'IYT-ABCD-EFGH-0000', 'short']) {
+    await assert.rejects(() => lic.activate(fakeKey), /Invalid license key|too short/, `Rejects trivial key: ${fakeKey}`);
+  }
+
+  // Signed IYT-* token succeeds
+  const checksum = lic._checksumTag('IYT-ABCD-EFGH');
+  const signedRes = await lic.activate(`IYT-ABCD-EFGH-${checksum}`);
+  assert.equal(signedRes.success, true);
+  assert.equal((await lic.getLicense()).isPro, true);
+
+  // Standard UUID checkout token succeeds
+  await lic.deactivate();
+  const uuidRes = await lic.activate('550e8400-e29b-41d4-a716-446655440000');
+  assert.equal(uuidRes.success, true);
+  assert.equal((await lic.getLicense()).isPro, true);
+});
+
+test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and ships /pro site page', async () => {
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    assert.ok(html.includes('id="badge-pro-video-session"'), `${file} shows PRO badge on One-Video Session`);
+    assert.ok(html.includes('id="toggle-limitExemptStudy"'), `${file} includes Study-exempt daily limit control`);
+    assert.ok(html.includes('id="pro-trial-trust-text"'), `${file} includes dynamic trial trust pill`);
+  }
+  assert.ok(fs.existsSync(path.join(root, 'app/(site)/pro/page.jsx')), '/pro Next.js route exists');
+  assert.ok(fs.existsSync(path.join(root, 'src/components/ProPage.jsx')), 'ProPage component exists');
+
+  let currentLicense = { isPro: true, isTrial: true, trialExpired: false, daysLeft: 5, licenseKey: null };
+  const nodes = new Map();
+  function mkEl(id) {
+    const s = new Set();
+    const el = {
+      id, textContent: '', title: '', style: {},
+      classList: {
+        add: c => s.add(c),
+        remove: c => s.delete(c),
+        toggle: (c, f) => { const on = f === undefined ? !s.has(c) : Boolean(f); if (on) s.add(c); else s.delete(c); return on; },
+        contains: c => s.has(c)
+      }
+    };
+    nodes.set(id, el);
+    return el;
+  }
+  for (const id of [
+    'btn-header-pro', 'hd-pro-text', 'btn-sidebar-pro', 'sidebar-pro-text',
+    'settings-pro-badge', 'settings-pro-sub', 'pro-active-banner', 'pro-active-title',
+    'pro-active-masked-key', 'pro-license-entry-wrap', 'btn-deactivate-license',
+    'pro-modal-status-pill', 'pro-buy-btn-title', 'pro-buy-btn-sub',
+    'pro-trial-trust-text', 'pro-anchor-heading', 'pro-anchor-sub',
+    'btn-chart-tab-hours', 'btn-export-csv', 'btn-export-json', 'kpi-focus-card'
+  ]) mkEl(id);
+
+  const bodyEl = mkEl('__body');
+  const popupSrc = source('ui/popup.js');
+  const ctx = vm.createContext({
+    console, Promise, Number, String, Boolean, Math, Set,
+    document: { body: bodyEl },
+    _s: { blockShorts: true, stats: { todayWatchSeconds: 180 } },
+    _SHIELD_BOOL_KEYS: ['blockShorts'],
+    fmtTime: s => `${Math.round(s / 60)} min`,
+    t: k => k,
+    $: id => nodes.get(id) || null,
+    IYT_Licensing: { getLicense: async () => currentLicense }
+  });
+  ctx.globalThis = ctx;
+  vm.runInContext(
+    popupSrc.slice(popupSrc.indexOf('async function renderProState()'), popupSrc.indexOf('function openProModal()')),
+    ctx
+  );
+
+  // 1. Active trial state
+  await ctx.renderProState();
+  assert.equal(nodes.get('hd-pro-text').textContent, 'TRIAL · 5D');
+  assert.equal(nodes.get('pro-trial-trust-text').textContent, '5d Left in Free Trial');
+  assert.equal(bodyEl.classList.contains('is-pro-user'), true);
+  assert.equal(nodes.get('btn-chart-tab-hours').classList.contains('is-pro-locked'), false);
+
+  // 2. Trial expired state
+  currentLicense = { isPro: false, isTrial: false, trialExpired: true, daysLeft: 0, licenseKey: null };
+  await ctx.renderProState();
+  assert.equal(nodes.get('hd-pro-text').textContent, 'UPGRADE');
+  assert.equal(nodes.get('pro-trial-trust-text').textContent, '7-Day Free Trial Ended');
+  assert.equal(bodyEl.classList.contains('is-pro-user'), false);
+  assert.equal(nodes.get('btn-chart-tab-hours').classList.contains('is-pro-locked'), true);
+  assert.equal(nodes.get('btn-export-csv').classList.contains('is-pro-locked'), true);
+});
+
+test('exemptStudyChannels lets Pro Study-tagged channels bypass daily limit without counting leisure time & respects Focus Lock', async () => {
+  const env = store();
+  const defaults = env.manager.getDefaultSettings();
+  assert.equal(defaults.exemptStudyChannels, false, 'exemptStudyChannels defaults to false');
+
+  // Focus Lock blocks enabling exemptStudyChannels while dailyLimit is active
+  const locked = {
+    ...defaults,
+    focusLock: { ...defaults.focusLock, enabled: true, pin: 'b'.repeat(64) },
+    dailyLimit: { enabled: true, limitMinutes: 30, warningEnabled: true, resetHour: 4 },
+    exemptStudyChannels: false
+  };
+  assert.equal(
+    env.policy.weakens(locked, { ...locked, exemptStudyChannels: true }, 'update'),
+    true,
+    'Enabling Study exemption while dailyLimit + Focus Lock are active is guarded'
+  );
+
+  // Timer test: Study-tagged channel bypasses 1-minute limit and logs analytics without burning todayWatchSeconds
+  let currentChannel = { id: '@3blue1brown', name: '3Blue1Brown', tag: 'study' };
+  const analyticsLogs = [];
+  let settings = Object.assign(env.manager.getDefaultSettings(), {
+    dailyLimit: { enabled: true, limitMinutes: 1, warningEnabled: false, resetHour: 4 },
+    exemptStudyChannels: true
+  });
+  let now = 0, timerId = 0;
+  const intervals = new Map(), timeouts = new Map(), nodes = new Map(), changes = [];
+  function element() {
+    return {
+      children: [], style: {}, classList: { add() {}, remove() {} }, listeners: {},
+      setAttribute() {}, getAttribute() { return null; }, querySelector() { return null; }, closest() { return null; },
+      append(...c) { c.forEach(x => this.appendChild(x)); },
+      appendChild(c) { this.children.push(c); c.parentElement = this; if (c.id) nodes.set(c.id, c); },
+      addEventListener(n, fn) { (this.listeners[n] ||= new Set()).add(fn); },
+      removeEventListener(n, fn) { this.listeners[n]?.delete(fn); },
+      remove() { if (this.id) nodes.delete(this.id); },
+      emit(n) { for (const fn of this.listeners[n] || []) fn({ stopPropagation() {} }); }
+    };
+  }
+  const player = element();
+  const video = Object.assign(element(), {
+    isConnected: true, paused: false, seeking: false, readyState: 4,
+    currentTime: 0, duration: 600, playbackRate: 1, ended: false
+  });
+  video.closest = () => player;
+  video.pause = () => { if (!video.paused) { video.paused = true; video.emit('pause'); } };
+  video.play = async () => { video.paused = false; video.emit('playing'); };
+
+  const location = { pathname: '/watch', search: '?v=studyvideo11', href: 'https://www.youtube.com/watch?v=studyvideo11' };
+  const ctx = vm.createContext({
+    document: {
+      body: element(), addEventListener() {},
+      getElementById: id => nodes.get(id),
+      createElement: tag => Object.assign(element(), { tagName: tag }),
+      querySelectorAll: () => [video],
+      querySelector: sel => sel.includes('video-owner-renderer')
+        ? { textContent: currentChannel.name, href: `https://www.youtube.com/${currentChannel.id}`, closest: () => ({ href: `https://www.youtube.com/${currentChannel.id}` }) }
+        : sel === '#movie_player' ? player : sel.includes('video') && !sel.includes('.ad') ? video : null
+    },
+    window: { location, addEventListener() {}, removeEventListener() {} },
+    location, console, crypto: crypto.webcrypto, URLSearchParams, URL,
+    IYT_Policy: env.policy,
+    IYT_Licensing: { isPro: async () => true },
+    IYT_Analytics: {
+      getChannelTag: async chId => chId === currentChannel.id ? currentChannel.tag : 'unassigned',
+      recordChannelWatch: async (secs, id) => { analyticsLogs.push({ secs, id }); }
+    },
+    I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    StorageManager: {
+      getTodayString: () => env.manager.getTodayString(),
+      getSettings: async () => clone(settings),
+      recordWatch: async secs => { settings.stats.todayWatchSeconds += secs; return clone(settings); }
+    },
+    performance: { now: () => now },
+    getComputedStyle: () => ({ position: 'relative' }),
+    requestAnimationFrame: fn => fn(),
+    setInterval: fn => { const id = ++timerId; intervals.set(id, fn); return id; },
+    clearInterval: id => intervals.delete(id),
+    setTimeout: fn => { const id = ++timerId; timeouts.set(id, fn); return id; },
+    clearTimeout: id => timeouts.delete(id),
+    browser: { storage: { onChanged: { addListener: fn => changes.push(fn) } }, runtime: { id: 'ext', sendMessage() {}, onMessage: { addListener() {} } } }
+  });
+  vm.runInContext(source('content/timerToast.js'), ctx);
+
+  await ctx.window.__iytTimer.attach();
+  for (let i = 0; i < 5; i++) {
+    now += 15000;
+    video.currentTime += 15;
+    for (const fn of [...intervals.values()]) fn();
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+  assert.equal(video.paused, false, 'Study channel video keeps playing past 1-minute limit');
+  assert.equal(nodes.has('iyt-limit-overlay'), false, 'Study channel does not show limit overlay');
+  assert.equal(settings.stats.todayWatchSeconds, 0, 'Study channel does not consume daily entertainment budget');
+  assert.ok(analyticsLogs.some(x => x.id === '@3blue1brown' && x.secs === 15), 'Study watch time still logs to Analytics');
+
+  // Switching to an untagged entertainment video resumes normal counting & limit enforcement
+  currentChannel = { id: '@gaming', name: 'Random Gaming', tag: 'leisure' };
+  video.emit('loadedmetadata');
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  now += 61000;
+  video.currentTime += 61;
+  for (const fn of [...intervals.values()]) fn();
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(video.paused, true, 'Leisure channel pauses when daily limit is reached');
+  assert.ok(nodes.has('iyt-limit-overlay'), 'Leisure channel triggers daily limit overlay');
+});
+
+test('leisureLimitMinutes split cap keeps Study unlimited while enforcing strict Leisure cap & Focus Lock', async () => {
+  const env = store();
+  const defaults = env.manager.getDefaultSettings();
+  assert.equal(defaults.leisureLimitMinutes, 0, 'leisureLimitMinutes defaults to 0 (inherit daily limit)');
+
+  const valid = env.validate({ ...defaults, exemptStudyChannels: true, leisureLimitMinutes: 20 });
+  assert.equal(valid.leisureLimitMinutes, 20);
+  assert.throws(() => env.validate({ ...defaults, leisureLimitMinutes: -1 }), /Invalid setting: leisureLimitMinutes/);
+  assert.throws(() => env.validate({ ...defaults, leisureLimitMinutes: 1441 }), /Invalid setting: leisureLimitMinutes/);
+
+  // Effective limit only uses leisureLimitMinutes when exemptStudyChannels is active and > 0
+  assert.equal(env.policy.effectiveLimitMinutes({ ...defaults, dailyLimit: { enabled: true, limitMinutes: 60 }, exemptStudyChannels: false, leisureLimitMinutes: 20 }), 60);
+  assert.equal(env.policy.effectiveLimitMinutes({ ...defaults, dailyLimit: { enabled: true, limitMinutes: 60 }, exemptStudyChannels: true, leisureLimitMinutes: 20 }), 20);
+  assert.equal(env.policy.effectiveLimitMinutes({ ...defaults, dailyLimit: { enabled: true, limitMinutes: 60 }, exemptStudyChannels: true, leisureLimitMinutes: 0 }), 60);
+
+  // Warning threshold follows effective leisure cap (20m - 16m = 4m left <= 5m)
+  const warnSettings = {
+    ...defaults,
+    dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
+    exemptStudyChannels: true,
+    leisureLimitMinutes: 20,
+    stats: { ...defaults.stats, todayWatchSeconds: 16 * 60 }
+  };
+  assert.equal(env.policy.limitWarning(warnSettings), 4, 'Limit warning triggers relative to 20m leisure cap');
+
+  // Focus Lock blocks widening leisure cap, allows tightening
+  const locked20 = {
+    ...warnSettings,
+    focusLock: { ...defaults.focusLock, enabled: true, pin: 'a'.repeat(64) }
+  };
+  assert.equal(env.policy.weakens(locked20, { ...locked20, leisureLimitMinutes: 45 }, 'update'), true, 'Cannot raise leisure cap under Focus Lock');
+  assert.equal(env.policy.weakens(locked20, { ...locked20, leisureLimitMinutes: 0 }, 'update'), true, 'Cannot reset 20m leisure cap back to 60m under Focus Lock');
+  assert.equal(env.policy.weakens(locked20, { ...locked20, leisureLimitMinutes: 10 }, 'update'), false, 'Tightening leisure cap 20m -> 10m is allowed');
+
+  // timerToast enforces leisureLimitMinutes (1m) even when dailyLimit.limitMinutes is 60m, and keeps Study unlimited
+  let currentChannel = { id: '@mitocw', name: 'MIT OpenCourseWare', tag: 'study' };
+  let settings = Object.assign(env.manager.getDefaultSettings(), {
+    dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: false, resetHour: 4 },
+    exemptStudyChannels: true,
+    leisureLimitMinutes: 1
+  });
+  let now = 0, timerId = 0;
+  const intervals = new Map(), nodes = new Map();
+  function element() {
+    return {
+      children: [], style: {}, classList: { add() {}, remove() {} }, listeners: {},
+      setAttribute() {}, getAttribute() { return null; }, querySelector() { return null; }, closest() { return null; },
+      append(...c) { c.forEach(x => this.appendChild(x)); },
+      appendChild(c) { this.children.push(c); c.parentElement = this; if (c.id) nodes.set(c.id, c); },
+      addEventListener(n, fn) { (this.listeners[n] ||= new Set()).add(fn); },
+      removeEventListener(n, fn) { this.listeners[n]?.delete(fn); },
+      remove() { if (this.id) nodes.delete(this.id); },
+      emit(n) { for (const fn of this.listeners[n] || []) fn({ stopPropagation() {} }); }
+    };
+  }
+  const player = element();
+  const video = Object.assign(element(), {
+    isConnected: true, paused: false, seeking: false, readyState: 4,
+    currentTime: 0, duration: 600, playbackRate: 1, ended: false
+  });
+  video.closest = () => player;
+  video.pause = () => { if (!video.paused) { video.paused = true; video.emit('pause'); } };
+  video.play = async () => { video.paused = false; video.emit('playing'); };
+  const location = { pathname: '/watch', search: '?v=splitcap111', href: 'https://www.youtube.com/watch?v=splitcap111' };
+  const ctx = vm.createContext({
+    document: {
+      body: element(), addEventListener() {},
+      getElementById: id => nodes.get(id),
+      createElement: tag => Object.assign(element(), { tagName: tag }),
+      querySelectorAll: () => [video],
+      querySelector: sel => sel.includes('video-owner-renderer')
+        ? { textContent: currentChannel.name, href: `https://www.youtube.com/${currentChannel.id}`, closest: () => ({ href: `https://www.youtube.com/${currentChannel.id}` }) }
+        : sel === '#movie_player' ? player : sel.includes('video') && !sel.includes('.ad') ? video : null
+    },
+    window: { location, addEventListener() {}, removeEventListener() {} },
+    location, console, crypto: crypto.webcrypto, URLSearchParams, URL,
+    IYT_Policy: env.policy,
+    IYT_Licensing: { isPro: async () => true },
+    IYT_Analytics: {
+      getChannelTag: async chId => chId === currentChannel.id ? currentChannel.tag : 'unassigned',
+      recordChannelWatch: async () => {}
+    },
+    I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    StorageManager: {
+      getTodayString: () => env.manager.getTodayString(),
+      getSettings: async () => clone(settings),
+      recordWatch: async secs => { settings.stats.todayWatchSeconds += secs; return clone(settings); }
+    },
+    performance: { now: () => now },
+    getComputedStyle: () => ({ position: 'relative' }),
+    requestAnimationFrame: fn => fn(),
+    setInterval: fn => { const id = ++timerId; intervals.set(id, fn); return id; },
+    clearInterval: id => intervals.delete(id),
+    setTimeout: fn => ++timerId,
+    clearTimeout() {},
+    browser: { storage: { onChanged: { addListener() {} } }, runtime: { id: 'ext', sendMessage() {}, onMessage: { addListener() {} } } }
+  });
+  vm.runInContext(source('content/timerToast.js'), ctx);
+
+  await ctx.window.__iytTimer.attach();
+  for (let i = 0; i < 5; i++) {
+    now += 15000;
+    video.currentTime += 15;
+    for (const fn of [...intervals.values()]) fn();
+    await Promise.resolve();
+    await Promise.resolve();
+  }
+  assert.equal(video.paused, false, 'Study channel runs unlimited even with 1m leisure cap');
+
+  currentChannel = { id: '@entertainment', name: 'Fun Clips', tag: 'leisure' };
+  video.emit('loadedmetadata');
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  now += 61000;
+  video.currentTime += 61;
+  for (const fn of [...intervals.values()]) fn();
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(video.paused, true, 'Leisure channel pauses at 1m leisure cap');
+  const overlay = nodes.get('iyt-limit-overlay');
+  assert.ok(overlay, 'Overlay mounts for Leisure cap');
+  const overlayText = overlay.children.map(c => c.textContent || '').join(' | ');
+  assert.ok(overlayText.includes('Leisure Limit Reached') && overlayText.includes('Study channels remain unlimited'), 'Explains split Study/Leisure limit cleanly');
+});
+
+test('study_allowlist schedule enforces allowlist+hide with Study channels during window and relaxes afterwards', async () => {
+  const env = store();
+  const defaults = env.manager.getDefaultSettings();
+  const schedule = {
+    id: 'sched-study',
+    label: 'Study Hours',
+    days: [1], // Monday
+    startTime: '09:00',
+    endTime: '17:00',
+    mode: 'study_allowlist',
+    enabled: true
+  };
+  const valid = env.validate({
+    ...defaults,
+    filterMode: 'blocklist',
+    allowlistAction: 'dim',
+    scheduledBlocking: { enabled: true, schedules: [schedule] }
+  });
+  assert.equal(valid.scheduledBlocking.schedules[0].mode, 'study_allowlist');
+
+  // Mon 2026-11-30 10:00 vs Mon 2026-11-30 18:00
+  const inside = new Date(2026, 10, 30, 10, 0, 0);
+  const outside = new Date(2026, 10, 30, 18, 0, 0);
+  assert.equal(env.policy.studyAllowlistActive(valid, inside), true);
+  assert.equal(env.policy.studyAllowlistActive(valid, outside), false);
+
+  const effInside = env.policy.effective(valid, inside);
+  const effOutside = env.policy.effective(valid, outside);
+  assert.equal(effInside.filterMode, 'allowlist', 'Switches to allowlist during study_allowlist window');
+  assert.equal(effInside.allowlistAction, 'hide', 'Hides non-study videos during study_allowlist window');
+  assert.equal(effOutside.filterMode, 'blocklist', 'Relaxes back to user filterMode outside window');
+  assert.equal(effOutside.allowlistAction, 'dim', 'Relaxes back to user allowlistAction outside window');
+
+  // Focus Lock protects enabled study_allowlist schedule
+  const lockedSched = {
+    ...valid,
+    focusLock: { ...defaults.focusLock, enabled: true, pin: 'a'.repeat(64) }
+  };
+  assert.equal(
+    env.policy.weakens(lockedSched, { ...lockedSched, scheduledBlocking: { enabled: true, schedules: [{ ...schedule, enabled: false }] } }, 'update'),
+    true,
+    'Focus Lock blocks disabling study_allowlist schedule'
+  );
+
+  // Analytics getStudyChannels + blocker evaluateCard merges Study channels during active study_allowlist
+  const analyticsState = {
+    analytics: {
+      channels: {
+        '@mitocw': { name: 'MIT OpenCourseWare', tag: 'study', seconds: 300 },
+        '@gaming': { name: 'Random Gaming', tag: 'leisure', seconds: 200 },
+        '@untagged': { name: 'Misc', tag: 'unassigned', seconds: 100 }
+      },
+      dailyHistory: {},
+      streaks: { focusStreak: 0, lastFocusDay: '', longestStreak: 0 }
+    }
+  };
+  const aCtx = vm.createContext({
+    console, Promise,
+    browser: { storage: { local: { get: async k => ({ [k]: analyticsState[k] }), set: async () => {} } }, runtime: { id: 'ext' } },
+    StorageManager: {}
+  });
+  vm.runInContext(source('utils/analytics.js'), aCtx);
+  const studyEntries = await aCtx.IYT_Analytics.getStudyChannels();
+  assert.ok(studyEntries.includes('@mitocw') && studyEntries.includes('MIT OpenCourseWare'));
+  assert.ok(!studyEntries.includes('@gaming') && !studyEntries.includes('@untagged'));
+
+  // Test blocker evaluateCard logic with merged Study channels
+  const blockerSrc = source('content/blocker.js');
+  const helperCode = [
+    blockerSrc.slice(blockerSrc.indexOf('let _studyChannels = [];'), blockerSrc.indexOf('function normalizePathname(')),
+    blockerSrc.slice(blockerSrc.indexOf('function cleanChannelText'), blockerSrc.indexOf('function getCurrentPageChannelInfo')),
+    blockerSrc.slice(blockerSrc.indexOf('function matchesChannel('), blockerSrc.indexOf('function matchesKeyword(')),
+    blockerSrc.slice(blockerSrc.indexOf('function evaluateCard('), blockerSrc.indexOf('function updateCalmEmptyNotice('))
+  ].join('\n');
+
+  const hidden = new WeakMap();
+  const makeCard = (channelHandle, title) => ({
+    nodeType: 1,
+    closest: () => null,
+    querySelectorAll: sel => sel.includes('video-title')
+      ? [{ textContent: title, getAttribute: () => title }]
+      : [{ getAttribute: attr => attr === 'href' ? `/${channelHandle}` : null, textContent: channelHandle, closest: () => false }]
+  });
+  const studyCard = makeCard('@mitocw', 'Linear Algebra');
+  const leisureCard = makeCard('@gaming', 'Highlight Reel');
+
+  const bCtx = vm.createContext({
+    decodeURIComponent, WeakMap, Set, Array, Object, JSON,
+    _settings: { ...effInside, enableQuickBlock: false },
+    IYT_Policy: { studyAllowlistActive: () => true },
+    IYT_Analytics: aCtx.IYT_Analytics,
+    isEffectiveActive: () => true,
+    isHomePage: () => false,
+    getCardDescriptions: () => [],
+    getCardTitle: c => c.querySelectorAll('video-title')[0].textContent,
+    matchesKeyword: () => false,
+    hideCard: c => hidden.set(c, 'hide'),
+    dimCard: c => hidden.set(c, 'dim'),
+    unhideCard: c => hidden.delete(c),
+    undimCard: c => hidden.delete(c),
+    injectQuickBlockButton() {}
+  });
+  vm.runInContext(helperCode, bCtx);
+  await bCtx.refreshStudyChannels(false);
+
+  bCtx.evaluateCard(studyCard, [], [], null);
+  bCtx.evaluateCard(leisureCard, [], [], null);
+  assert.equal(hidden.get(studyCard), undefined, 'Study-tagged channel stays visible during study_allowlist schedule');
+  assert.equal(hidden.get(leisureCard), 'hide', 'Leisure channel is hidden even when manual allowlist is empty');
+
+  // Outside study_allowlist with manual allowlist and empty lists preserves unhidden state
+  bCtx.IYT_Policy.studyAllowlistActive = () => false;
+  bCtx._settings = { ...defaults, filterMode: 'allowlist', channelAllowlist: [], keywordAllowlist: [], enableQuickBlock: false };
+  bCtx.evaluateCard(leisureCard, [], [], null);
+  assert.equal(hidden.get(leisureCard), undefined, 'Normal manual empty allowlist leaves cards unhidden');
+
+  // Check synced UI markup across popup.html and options.html
+  for (const name of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(name);
+    assert.ok(html.includes('id="select-leisureLimitMinutes"'), `${name} has Leisure cap select`);
+    assert.ok(html.includes('value="study_allowlist"'), `${name} has Study Allowlist schedule radio`);
+  }
+});
+
+test('UX simplification clarifies modes, unlocks Focus Lock in Simple mode, and switches filter/schedule hints cleanly', () => {
+  for (const name of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(name);
+    assert.ok(html.includes('<div class="focus-section-card" id="card-focus-lock">'), `${name} exposes Focus Lock in Simple mode`);
+    assert.ok(html.includes('Lock to 1 Video') && html.includes('Timed Focus Mode'), `${name} clearly separates 1-video lock vs timed focus`);
+    assert.ok(html.includes('id="filter-mode-explanation"') && html.includes('id="study-allowlist-schedule-note"'), `${name} includes context-aware filter explanation and Study Allowlist note`);
+    assert.ok(html.includes('id="schedules-paused-hint"'), `${name} includes paused schedules helper hint`);
+    assert.ok(html.includes('Guided Setup'), `${name} avoids technical wizard wording`);
+    assert.ok(html.includes('0m Study · 0m Leisure · 0m untagged'), `${name} uses consistent untagged wording`);
+  }
+
+  const en = JSON.parse(source('_locales/en/messages.json'));
+  assert.equal(en.toggle_redirect_shorts.message, 'Open Shorts as Normal Videos');
+  assert.ok(!en.focus_lock_method_strict.message.includes('Irreversible'));
+  assert.ok(!en.allowlist_explanation.message.includes('cards'));
+
+  // Test renderFilterMode swaps Blocklist vs Allowlist copy and toggles Study Allowlist schedule note
+  const nodes = new Map();
+  const el = id => {
+    if (!nodes.has(id)) {
+      nodes.set(id, {
+        id, textContent: '', placeholder: '', style: {}, attrs: {},
+        classList: { toggle() {}, add() {}, remove() {} },
+        setAttribute(k, v) { this.attrs[k] = v; },
+        appendChild() {}
+      });
+    }
+    return nodes.get(id);
+  };
+  const popupSrc = source('ui/popup.js');
+  const filterFn = popupSrc.slice(
+    popupSrc.indexOf('function renderFilterMode()'),
+    popupSrc.indexOf('/* ── Master Render')
+  );
+  let studySchedActive = false;
+  const fCtx = vm.createContext({
+    $: el,
+    t: k => en[k]?.message || '',
+    _dirtyTabs: new Set(['blocklists']),
+    IYT_Policy: { studyAllowlistActive: () => studySchedActive },
+    getListSettingKey: k => `channel${k}`,
+    renderBlocklist() {},
+    _s: { filterMode: 'blocklist', allowlistAction: 'dim', channelBlocklist: [], keywordBlocklist: [] }
+  });
+  vm.runInContext(filterFn, fCtx);
+
+  fCtx.renderFilterMode();
+  assert.ok(el('filter-mode-explanation').textContent.includes('hidden from feeds and search'), 'Blocklist mode explains blocklist behavior instead of allowlist');
+  assert.equal(el('study-allowlist-schedule-note').style.display, 'none');
+
+  studySchedActive = true;
+  fCtx._s = { filterMode: 'allowlist', allowlistAction: 'hide', channelAllowlist: [], keywordAllowlist: [] };
+  fCtx.renderFilterMode();
+  assert.ok(el('filter-mode-explanation').textContent.includes('Only videos matching'), 'Allowlist mode explains allowlist behavior in plain English');
+  assert.equal(el('study-allowlist-schedule-note').style.display, 'block', 'Shows Study Allowlist note when schedule is active');
+
+  // Test renderSchedulesList reveals paused hint only when schedules exist while master toggle is off
+  const schedSrc = source('ui/popup-schedules.js');
+  const schedCtx = vm.createContext({
+    $: el,
+    t: k => en[k]?.message || '',
+    document: { createElement: () => ({ className: '', innerHTML: '', querySelector: () => ({ textContent: '', classList: { add() {} }, addEventListener() {}, setAttribute() {} }) }), querySelectorAll: () => [] },
+    renderScheduleProfiles() {},
+    isFocusLockActive: () => false
+  });
+  vm.runInContext(schedSrc, schedCtx);
+  schedCtx.renderSchedulesList({
+    scheduledBlocking: {
+      enabled: false,
+      schedules: [{ id: 's1', label: 'Work', days: [1], startTime: '09:00', endTime: '17:00', mode: 'strict', enabled: true }]
+    }
+  });
+  assert.equal(el('schedules-paused-hint').style.display, 'block', 'Shows paused hint when schedules exist with toggle off');
+
+  schedCtx.renderSchedulesList({
+    scheduledBlocking: {
+      enabled: true,
+      schedules: [{ id: 's1', label: 'Work', days: [1], startTime: '09:00', endTime: '17:00', mode: 'strict', enabled: true }]
+    }
+  });
+  assert.equal(el('schedules-paused-hint').style.display, 'none', 'Hides paused hint when Scheduled Blocking is on');
+});
+
 
 

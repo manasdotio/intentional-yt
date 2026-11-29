@@ -25,6 +25,7 @@ export default function sitemap() {
     { url: SITE_URL + '/tools/study-allowlist' },
     { url: SITE_URL + '/tools/screen-time-calculator' },
     { url: SITE_URL + '/setup' },
+    { url: SITE_URL + '/pro' },
     { url: SITE_URL + '/privacy' }
   ]
 }
