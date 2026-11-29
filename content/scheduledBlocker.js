@@ -235,8 +235,11 @@ var browser = globalThis.browser || globalThis.chrome;
   async function evaluateSchedules(prefetchedSettings) {
     if (_contextInvalidated) return;
     const generation = ++_evaluation;
+    const resolvedPrefetched = (prefetchedSettings && typeof prefetchedSettings === 'object' && !Array.isArray(prefetchedSettings) && 'extensionEnabled' in prefetchedSettings)
+      ? prefetchedSettings
+      : null;
     try {
-      const settings = prefetchedSettings
+      const settings = resolvedPrefetched
         || (typeof IYT_ContentHub !== 'undefined' ? await IYT_ContentHub.getSettings() : await StorageManager.getSettings());
       if (generation !== _evaluation || !settings) return;
       const targetLang = settings.userLanguage || 'auto';
@@ -298,10 +301,10 @@ var browser = globalThis.browser || globalThis.chrome;
       storage?.onChanged?.addListener(changes => { if (changes.settings) evaluateSchedules(); });
     } catch (_) {}
   }
-  document.addEventListener('yt-navigate-finish', evaluateSchedules);
-  window.addEventListener('popstate', evaluateSchedules);
-  window.addEventListener('focus', evaluateSchedules);
+  document.addEventListener('yt-navigate-finish', () => evaluateSchedules());
+  window.addEventListener('popstate', () => evaluateSchedules());
+  window.addEventListener('focus', () => evaluateSchedules());
   document.addEventListener('visibilitychange', () => { if (!document.hidden) evaluateSchedules(); });
   evaluateSchedules();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', evaluateSchedules, { once: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => evaluateSchedules(), { once: true });
 })();

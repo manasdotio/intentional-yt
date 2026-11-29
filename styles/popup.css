@@ -2615,6 +2615,7 @@ body.ext-off .about-wrap {
 .time-expand {
   display: none;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 7px 15px 9px 15px;
   background: var(--surface-inset);
@@ -2622,6 +2623,13 @@ body.ext-off .about-wrap {
 }
 
 .time-expand.open { display: flex; }
+
+.focus-card-body .daily-limit-expand.open {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
 
 .time-hint {
   font-size: 13px;
@@ -2631,6 +2639,9 @@ body.ext-off .about-wrap {
 }
 
 .time-sel {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
   background: var(--input-bg);
   color: var(--ink-primary);
   border: 1px solid var(--input-border);
@@ -7003,26 +7014,87 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   opacity: 0.55;
 }
 
-#row-limit-exempt-study {
+.daily-limit-main-row {
+  flex-wrap: wrap;
+}
+
+.daily-limit-controls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.daily-limit-divider {
+  height: 1px;
+  background: var(--rule-hairline);
+}
+
+.daily-limit-expand .focus-warning-option {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.daily-limit-expand .focus-warning-option input[type="checkbox"] {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.daily-limit-expand .focus-warning-option > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+}
+
+#row-limit-exempt-study .badge-pro-micro {
+  margin-inline-start: auto;
+  flex-shrink: 0;
 }
 
 .focus-leisure-cap-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 6px 8px 6px 26px;
-  margin-top: 2px;
-  border-radius: 6px;
-  background: var(--surface-inset);
+  flex-wrap: wrap;
+  gap: 8px;
+  box-sizing: border-box;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  margin-inline-start: 22px;
+  border-radius: 7px;
+  background: var(--surface-elevated);
+  border: 1px solid var(--rule-hairline);
+}
+
+.focus-leisure-cap-row .time-sel {
+  max-width: 100%;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+@media (max-width: 380px) {
+  .focus-leisure-cap-row,
+  .focus-sub-note {
+    margin-inline-start: 0;
+    padding-inline-start: 10px;
+  }
+  .focus-leisure-cap-row .time-sel {
+    width: 100%;
+  }
 }
 
 .focus-leisure-cap-label {
   font-size: 11.5px;
-  font-weight: 500;
+  font-weight: 550;
   color: var(--ink-secondary);
 }
 
@@ -7055,7 +7127,8 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   font-size: 10.5px;
   line-height: 1.4;
   color: var(--ink-tertiary);
-  padding: 2px 2px 4px 24px;
+  padding-inline-start: 22px;
+  margin-top: -4px;
 }
 
 .study-allowlist-note {

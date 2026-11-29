@@ -56,7 +56,7 @@
   }
 
   function setCachedSettings(settings) {
-    if (settings && typeof settings === 'object') {
+    if (settings && typeof settings === 'object' && !Array.isArray(settings) && 'extensionEnabled' in settings) {
       _cachedSettings = settings;
     }
   }

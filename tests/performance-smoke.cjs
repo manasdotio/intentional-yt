@@ -24,7 +24,7 @@ const root = path.resolve(__dirname, '..');
       StorageManager.getSettings = async () => testSettings;
     });
     await page.addScriptTag({ path: path.join(root, 'content/blocker.js') });
-    await page.waitForTimeout(1200);
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => setTimeout(r, 400))));
     const before = await page.evaluate(() => resizeCount);
     await page.waitForTimeout(2000);
     assert.equal(await page.evaluate(() => resizeCount), before, 'Short feed must become idle');

@@ -108,6 +108,11 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     console.log('PASS invalid channel links never save; correction, valid channel links and duplicate handling work');
 
     // Discoverable for free users; the start control opens the paid-feature explanation.
+    const trialSnapshot = await popup.evaluate(async () => {
+      const prev = await browser.storage.local.get('proTrial');
+      await browser.storage.local.set({ proTrial: { startedAt: Date.now() - 8 * 86400000, expiresAt: Date.now() - 86400000 } });
+      return prev;
+    });
     const videoBaseline=await popup.evaluate(() => StorageManager.getSettings());
     await popup.locator('#tab-btn-focus').click();
     await popup.evaluate(() => {
@@ -118,6 +123,7 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.locator('#modal-pro-license').waitFor({state:'visible'});
     await popup.locator('#input-license-key').press('Escape');
     await popup.locator('#modal-pro-license').waitFor({state:'hidden'});
+    await popup.evaluate(prev => browser.storage.local.set(prev), trialSnapshot);
     assert.deepEqual(await popup.evaluate(() => StorageManager.getSettings()),videoBaseline,'free discovery never changes protections');
     for (const [reason,patch] of [
       ['off',{extensionEnabled:false}], ['snooze',{snoozeUntil:Date.now()+60000}],

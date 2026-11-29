@@ -345,6 +345,9 @@ class StorageManager {
         if (JSON.stringify(usage) !== JSON.stringify(stored.usage)) updates.usage = usage;
         if (Object.keys(updates).length) await browser.storage.local.set(updates);
         if (stored.presetUndo !== undefined) await browser.storage.local.remove('presetUndo');
+        if (updates.settings && (!settings.intentGate?.enabled || settings.intentGate?.scope !== 'site' || command.op === 'reset')) {
+          browser?.storage?.local?.remove?.('intentSession')?.catch?.(() => {});
+        }
         return settings;
       };
       if (command.op === 'videoStart') {

@@ -185,16 +185,13 @@
           <div class="row-badge badge-red" aria-hidden="true">
             <svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
           </div>
-          <div class="row-text-group">
-            <span class="row-text" data-i18n="toggle_block_shorts">Hide Shorts</span>
-            <span class="row-subtext" data-i18n="desc_block_shorts">Hides Shorts from supported feeds, search results and channel pages</span>
-          </div>
+          <span class="row-text" data-i18n="toggle_block_shorts">Hide Shorts</span>
           <input type="checkbox" class="chk" id="toggle-blockShorts" />
         </label>
         <label class="row sub-row" id="row-redirectShorts" data-setting="redirectShorts">
           <div class="row-text-group">
             <span class="row-text" data-i18n="toggle_redirect_shorts">Open Shorts as Normal Videos</span>
-            <span class="row-subtext" data-i18n="desc_redirect_shorts">Plays Shorts links in the regular video player instead of the swipe feed</span>
+            <span class="row-subtext" data-i18n="desc_redirect_shorts">Plays Shorts in the regular player</span>
           </div>
           <input type="checkbox" class="chk" id="toggle-redirectShorts">
         </label>
@@ -204,6 +201,7 @@
               <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             </div>
             <label class="row-text" id="label-select-homeFeed" for="select-homeFeed" data-i18n="home_feed_label">Home page videos</label>
+            <span id="home-feed-description" class="setting-help-text" hidden data-i18n="home_feed_description">Choose how many videos appear on the home page. The 15-video limit stops infinite scrolling.</span>
           </div>
           <select id="select-homeFeed" data-home-feed><option value="show" data-i18n="home_feed_show">Show all</option><option value="limit" data-i18n="home_feed_limit">Show only the first 15</option><option value="hide" data-i18n="home_feed_hide">Hide all</option></select>
         </div>
@@ -290,7 +288,7 @@
               </label><div class="row advanced-only">
                 <div class="row-text-group">
                   <label class="row-text" id="label-toggle-blockEndScreens" for="toggle-blockEndScreens" data-i18n="toggle_block_endscreens">Hide End Screens</label>
-                  <span id="help-toggle-blockEndScreens" class="row-subtext" data-i18n="desc_block_endscreens">Hides video grids and creator cards at the end</span>
+                  <span id="help-toggle-blockEndScreens" class="row-subtext" data-i18n="desc_block_endscreens">Hides video popups at the end</span>
                 </div>
                 <input type="checkbox" class="chk" id="toggle-blockEndScreens" aria-describedby="help-toggle-blockEndScreens">
               </div><label class="row advanced-only">
@@ -426,7 +424,7 @@
             </div>
             <button type="button" class="btn-blocklist-clear" id="btn-clear-channels" style="display:none" data-i18n="btn_clear_all">Clear all</button>
           </div>
-          <div id="help-filter-channel" class="setting-help-text" hidden><span data-i18n="desc_channel_blocklist">Hide video cards from specific creators across feeds, search, and related videos.</span> <span data-i18n="blocklist_privacy_note">Filters hide matching video cards. Direct video links still open. Your lists stay in this browser.</span></div>
+          <div id="help-filter-channel" class="setting-help-text" hidden><span data-i18n="desc_channel_blocklist">Hides videos from these channels everywhere you browse.</span> <span data-i18n="blocklist_privacy_note">Direct video links still open. Saved only in this browser.</span></div>
           <div class="blocklist-input-group">
             <input type="text" id="input-channel-blocklist" class="blocklist-text-input" aria-labelledby="channel-filter-title" aria-describedby="help-filter-channel channel-input-error" placeholder="Channel name or @handle..." data-i18n-placeholder="placeholder_channel_input" autocomplete="off" spellcheck="false" />
             <button type="button" id="btn-add-channel" class="btn-blocklist-add" data-i18n-aria="btn_add_channel" data-i18n-title="btn_add_channel" aria-label="Add" title="Add"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="blocklist-add-label" data-i18n="btn_add_channel">Add</span></button>
@@ -451,7 +449,7 @@
             </div>
             <button type="button" class="btn-blocklist-clear" id="btn-clear-keywords" style="display:none" data-i18n="btn_clear_all">Clear all</button>
           </div>
-          <div id="help-filter-keyword" class="setting-help-text" hidden><span data-i18n="desc_keyword_blocklist">Hide videos with matching words or phrases in their titles or description snippets shown on video cards. Full descriptions aren't checked.</span> <span data-i18n="blocklist_privacy_note">Filters hide matching video cards. Direct video links still open. Your lists stay in this browser.</span></div>
+          <div id="help-filter-keyword" class="setting-help-text" hidden><span data-i18n="desc_keyword_blocklist">Hides videos matching these words in titles or cards.</span> <span data-i18n="blocklist_privacy_note">Direct video links still open. Saved only in this browser.</span></div>
           <div class="blocklist-input-group">
             <input type="text" id="input-keyword-blocklist" class="blocklist-text-input" aria-labelledby="keyword-filter-title" aria-describedby="help-filter-keyword" placeholder="e.g. podcast, spoiler, react..." data-i18n-placeholder="placeholder_keyword_input" autocomplete="off" spellcheck="false" />
             <button type="button" id="btn-add-keyword" class="btn-blocklist-add" data-i18n-aria="btn_add_keyword" data-i18n-title="btn_add_keyword" aria-label="Add" title="Add"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="blocklist-add-label" data-i18n="btn_add_keyword">Add</span></button>
@@ -479,7 +477,7 @@
       <div class="focus-cards-wrap">
         <section class="focus-section-card focus-session-card" aria-labelledby="focus-session-title">
           <div class="setting-label"><h2 id="focus-session-title" class="focus-card-title" data-i18n="focus_session_title">Focus session</h2><button type="button" class="setting-help" aria-labelledby="focus-session-title" aria-describedby="help-focus-session" data-help="help-focus-session"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button></div>
-          <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Start a timed session using your chosen blocking settings. Schedules and daily limits still apply.</p>
+          <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Locks in your blocking settings until the timer runs out.</p>
           <div class="video-session-controls">
             <div class="focus-sub-header">
               <span class="focus-sub-title">Lock to 1 Video</span>
@@ -488,7 +486,7 @@
             <div class="video-session-start-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <button type="button" class="btn-secondary" id="btn-video-session-start" data-i18n="video_session_start" aria-describedby="video-session-description video-session-status">Watch only this video</button>
             </div>
-            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Locks playback to this 1 video in this tab, then pauses YouTube for a mandatory 5-minute break (max 24h).</p>
+            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Lets you watch only this 1 video, then takes a 5-minute break.</p>
             <p id="video-session-title" class="video-session-title" hidden></p>
             <p id="video-session-status" class="video-session-copy" role="status" aria-live="polite" data-i18n="video_session_checking">Checking the current video…</p>
             <button type="button" class="btn-secondary" id="btn-video-session-finish" hidden data-i18n="video_session_finish_now">Finish now and take a 5-minute break</button>
@@ -541,7 +539,7 @@
             <div class="row row-tier1">
               <div class="row-text-group">
                 <label class="row-text" id="label-toggle-intentGateEnabled" for="toggle-intentGateEnabled" data-i18n="toggle_intent_gate">Mindful Intent Gate</label>
-                <span id="help-toggle-intentGateEnabled" class="row-subtext" data-i18n="desc_intent_gate">Interrupt autopilot with a mindful pause and goal check before YouTube opens.</span>
+                <span id="help-toggle-intentGateEnabled" class="row-subtext" data-i18n="desc_intent_gate">Quick mindful pause before YouTube opens</span>
               </div>
               <input type="checkbox" class="chk" id="toggle-intentGateEnabled" aria-describedby="help-toggle-intentGateEnabled" />
             </div>
@@ -600,7 +598,7 @@
             <div class="row row-tier1">
               <div class="row-text-group">
                 <label class="row-text" id="label-toggle-softReminder" for="toggle-softReminder" data-i18n="toggle_soft_reminder">Break reminder</label>
-                <span id="help-toggle-softReminder" class="row-subtext" data-i18n="desc_soft_reminder">Remind me to take a break while a video is playing.</span>
+                <span id="help-toggle-softReminder" class="row-subtext" data-i18n="desc_soft_reminder">Gentle break reminder while watching</span>
               </div>
               <input type="checkbox" class="chk" id="toggle-softReminder" aria-describedby="help-toggle-softReminder" />
             </div>
@@ -629,47 +627,52 @@
             <div class="row row-tier1">
               <div class="row-text-group">
                 <label class="row-text" id="label-toggle-dailyLimit" for="toggle-dailyLimit" data-i18n="toggle_daily_limit">Daily limit</label>
-                <span id="help-toggle-dailyLimit" class="row-subtext" data-i18n="desc_daily_limit">Pause video playback when your daily watch threshold is reached</span>
+                <span id="help-toggle-dailyLimit" class="row-subtext" data-i18n="desc_daily_limit">Pauses YouTube when your daily time runs out</span>
               </div>
               <input type="checkbox" class="chk" id="toggle-dailyLimit" aria-describedby="help-toggle-dailyLimit" />
             </div>
-            <div class="time-expand" id="daily-limit-expand">
-              <span class="time-hint" data-i18n="time_hint_stop_after">Stop after</span>
-              <select class="time-sel" id="select-dailyLimitMinutes">
-                <option value="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</option>
-                <option value="30" data-i18n="time_option_minutes" data-i18n-arg="30">30 min</option>
-                <option value="45" data-i18n="time_option_minutes" data-i18n-arg="45">45 min</option>
-                <option value="60" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</option>
-                <option value="90" data-i18n="time_option_minutes" data-i18n-arg="90">90 min</option>
-                <option value="120" data-i18n="time_option_minutes" data-i18n-arg="120">120 min</option>
-                <option value="custom" data-i18n="time_option_custom">Custom...</option>
-              </select>
-              <div class="custom-time-wrap" id="daily-limit-custom-wrap" style="display:none">
-                <input type="number" class="time-input" id="input-dailyLimitCustom" min="1" max="1440" placeholder="min" data-i18n-placeholder="time_placeholder_min" />
-                <span class="time-unit" data-i18n="time_unit_min">min</span>
+            <div class="time-expand daily-limit-expand" id="daily-limit-expand">
+              <div class="config-row daily-limit-main-row">
+                <span class="time-hint" data-i18n="time_hint_stop_after">Stop after</span>
+                <div class="daily-limit-controls">
+                  <select class="time-sel" id="select-dailyLimitMinutes">
+                    <option value="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</option>
+                    <option value="30" data-i18n="time_option_minutes" data-i18n-arg="30">30 min</option>
+                    <option value="45" data-i18n="time_option_minutes" data-i18n-arg="45">45 min</option>
+                    <option value="60" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</option>
+                    <option value="90" data-i18n="time_option_minutes" data-i18n-arg="90">90 min</option>
+                    <option value="120" data-i18n="time_option_minutes" data-i18n-arg="120">120 min</option>
+                    <option value="custom" data-i18n="time_option_custom">Custom...</option>
+                  </select>
+                  <div class="custom-time-wrap" id="daily-limit-custom-wrap" style="display:none">
+                    <input type="number" class="time-input" id="input-dailyLimitCustom" min="1" max="1440" placeholder="min" data-i18n-placeholder="time_placeholder_min" />
+                    <span class="time-unit" data-i18n="time_unit_min">min</span>
+                  </div>
+                </div>
               </div>
-        <label class="focus-warning-option">
-          <input type="checkbox" id="toggle-limitWarning" />
-          <span data-i18n="limit_warning_option">Warn me with 5 minutes left (1 minute for short limits).</span>
-        </label>
-        <label class="focus-warning-option" id="row-limit-exempt-study">
-          <input type="checkbox" id="toggle-limitExemptStudy" />
-          <span>Exempt <strong>Study</strong>-tagged channels from daily limit</span>
-          <span class="badge-pro-micro">PRO</span>
-        </label>
-        <div class="focus-sub-note" id="hint-limit-exempt-study">Tag channels as <strong>Study</strong> in the Stats tab so educational videos never pause or burn your limit.</div>
-        <div class="focus-leisure-cap-row" id="row-leisure-cap" style="display:none">
-          <label for="select-leisureLimitMinutes" class="focus-leisure-cap-label">Entertainment limit (Leisure &amp; untagged)</label>
-          <select class="time-select" id="select-leisureLimitMinutes">
-            <option value="0">Use Daily Limit above</option>
-            <option value="10">10 min</option>
-            <option value="15">15 min</option>
-            <option value="20">20 min</option>
-            <option value="30">30 min</option>
-            <option value="45">45 min</option>
-            <option value="60">60 min</option>
-          </select>
-        </div>
+              <div class="daily-limit-divider"></div>
+              <label class="focus-warning-option">
+                <input type="checkbox" id="toggle-limitWarning" />
+                <span data-i18n="limit_warning_option">Warn me with 5 minutes left (1 minute for short limits).</span>
+              </label>
+              <label class="focus-warning-option" id="row-limit-exempt-study">
+                <input type="checkbox" id="toggle-limitExemptStudy" />
+                <span>Exempt <strong>Study</strong>-tagged channels</span>
+                <span class="badge-pro-micro">PRO</span>
+              </label>
+              <div class="focus-sub-note" id="hint-limit-exempt-study">Tag channels as <strong>Study</strong> in Stats so educational videos never pause or count toward your cap.</div>
+              <div class="focus-leisure-cap-row" id="row-leisure-cap" style="display:none">
+                <label for="select-leisureLimitMinutes" class="focus-leisure-cap-label">Leisure / untagged cap</label>
+                <select class="time-sel" id="select-leisureLimitMinutes">
+                  <option value="0">Use Daily Limit above</option>
+                  <option value="10">10 min</option>
+                  <option value="15">15 min</option>
+                  <option value="20">20 min</option>
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -695,7 +698,7 @@
             <div class="row row-tier1">
               <div class="row-text-group">
                 <label class="row-text" id="label-toggle-focusLockEnabled" for="toggle-focusLockEnabled" data-i18n="toggle_focus_lock">Focus Lock</label>
-                <span id="help-toggle-focusLockEnabled" class="row-subtext" data-i18n="desc_focus_lock">Require a delay before disabling protections</span>
+                <span id="help-toggle-focusLockEnabled" class="row-subtext" data-i18n="desc_focus_lock">Adds a wait timer before turning blocks off</span>
               </div>
               <input type="checkbox" class="chk" id="toggle-focusLockEnabled" aria-describedby="help-toggle-focusLockEnabled" />
             </div>
@@ -885,8 +888,8 @@
                     <label class="mode-radio-label">
                       <input type="radio" name="schedule-mode" value="study_allowlist" />
                       <div class="mode-info">
-                        <span class="mode-title">Study Allowlist Only <span class="badge-pro-micro">PRO</span></span>
-                        <span class="mode-desc">Shows only Study-tagged channels (Stats) &amp; allowlist rules; hides everything else</span>
+                        <span class="mode-title">Study Channels Only <span class="badge-pro-micro">PRO</span></span>
+                        <span class="mode-desc">Shows only your Study channels &amp; allowed list; hides everything else</span>
                       </div>
                     </label>
                   </div>
@@ -929,7 +932,7 @@
             </div>
             <span class="stats-live-indicator">Live</span>
           </div>
-          <div id="help-stats-playback" class="setting-help-text" hidden>Tracks active video playback across all open YouTube tabs. Excludes paused time and buffering. Resets daily at your configured reset hour (default midnight).</div>
+          <div id="help-stats-playback" class="setting-help-text" hidden>Counts only time you're actively watching (ignores paused tabs). Resets every day.</div>
 
           <div class="stats-hero-body">
             <div class="stats-metric-row">
@@ -969,7 +972,7 @@
             </div>
             <div class="stats-kpi-val" id="stats-streak-current">0d</div>
             <div class="stats-kpi-sub" id="stats-streak-best">Best: 0d</div>
-            <div id="help-stats-streak" class="setting-help-text" hidden>Consecutive days where your YouTube watch time stayed under your daily limit (or under 30 minutes if no limit is configured).</div>
+            <div id="help-stats-streak" class="setting-help-text" hidden>Days in a row you stayed under your daily limit (or under 30 min if none is set).</div>
           </div>
 
           <!-- KPI 2: Daily Average -->
@@ -983,7 +986,7 @@
             </div>
             <div class="stats-kpi-val" id="stats-daily-avg">0m</div>
             <div class="stats-kpi-sub">Past 7 days</div>
-            <div id="help-stats-avg" class="setting-help-text" hidden>Average daily watch time calculated over your last 7 calendar days.</div>
+            <div id="help-stats-avg" class="setting-help-text" hidden>Your average YouTube watch time per day over the last 7 days.</div>
           </div>
 
           <!-- KPI 3: Focus Score (Pro) -->
@@ -999,7 +1002,7 @@
             <div class="stats-kpi-val" id="stats-kpi-focus-score">--%</div>
             <div class="stats-kpi-sub" id="stats-kpi-focus-sub" data-i18n="stats_learning_denominator">of tagged watch time</div>
             <span id="stats-protections-active" style="display:none">0 / 26</span>
-            <div id="help-stats-focus" class="setting-help-text" hidden data-i18n="stats_learning_help">Today's Study / (Study + Leisure) watch time, based on your channel tags. Untagged time is excluded from the percentage and shown separately. This is not a measure of concentration or distraction.</div>
+            <div id="help-stats-focus" class="setting-help-text" hidden data-i18n="stats_learning_help">Shows how much of your tagged watch time today went to Study channels instead of Leisure channels.</div>
           </div>
         </div>
 
@@ -1019,7 +1022,7 @@
               </button>
             </div>
           </div>
-          <div id="help-stats-activity" class="setting-help-text" hidden data-i18n="stats_busiest_help">Switch between your free 7-day watch history and Pro hourly playback totals. Busiest viewing hours sums watch time across the last 7 days; it does not measure vulnerability or doomscrolling. Use a real busiest window to prefill a custom schedule.</div>
+          <div id="help-stats-activity" class="setting-help-text" hidden data-i18n="stats_busiest_help">Shows your watch time for each day of the week, or which hours of the day you watch most. Click 'Set schedule' to block your busiest hours.</div>
 
           <!-- View 1: 7-Day Activity -->
           <div class="stats-chart-view" id="stats-view-days">
@@ -1072,7 +1075,7 @@
             </div>
             <span class="stats-channels-badge">Last 7 days</span>
           </div>
-          <div id="help-stats-channels" class="setting-help-text" hidden data-i18n="stats_learning_channels_help">Your top watched channels from the last 7 days. Choose Study or Leisure tags to describe your viewing; neither tag judges its value. The learning share above uses today's tagged watch time. Untagged minutes are always shown separately.</div>
+          <div id="help-stats-channels" class="setting-help-text" hidden data-i18n="stats_learning_channels_help">Your top channels from the last 7 days. Tag any channel as Study or Leisure to separate learning time from entertainment.</div>
 
           <!-- Integrated Focus Ratio Meter (animates when tags are clicked directly below!) -->
           <div class="stats-fs-meter-box" id="stats-fs-meter-box">

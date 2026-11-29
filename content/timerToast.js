@@ -31,7 +31,11 @@ const IYT_Timer = (() => {
       const ownerEl = document.querySelector('ytd-video-owner-renderer #channel-name yt-formatted-string, ytd-video-owner-renderer #owner-name a');
       if (ownerEl?.textContent?.trim()) {
         const name = ownerEl.textContent.trim();
-        const href = ownerEl.closest('a')?.href || ownerEl.href || '';
+        const href = ownerEl.closest('a')?.href
+          || ownerEl.querySelector?.('a')?.href
+          || ownerEl.closest?.('ytd-channel-name, ytd-video-owner-renderer')?.querySelector?.('a[href*="/@"], a[href*="/channel/"], a[href*="/c/"], a[href*="/user/"]')?.href
+          || ownerEl.href
+          || '';
         const id = _extractChannelId(href) || name;
         return { id, name };
       }
@@ -105,23 +109,36 @@ const IYT_Timer = (() => {
   let _startDeparted = false;
   let _startingVideoId = null;
   let _settingsGeneration = 0;
+  let _readGeneration = 0;
   let _studyChannelExempt = false;
+  let _lastExemptChannelKey = '';
+  let _studyLookupInFlight = null;
+
+  function _getChannelKey(channel = _getChannelInfo()) {
+    return `${channel?.id || 'unknown'}|${channel?.name || 'Unknown'}`;
+  }
 
   async function _refreshStudyExemption() {
     if (!_settings?.exemptStudyChannels || typeof IYT_Analytics === 'undefined' || typeof IYT_Licensing === 'undefined') {
       _studyChannelExempt = false;
+      _lastExemptChannelKey = '';
       return false;
     }
+    const targetVideoId = _attachedId;
+    const channel = _getChannelInfo();
+    const channelKey = _getChannelKey(channel);
+    _lastExemptChannelKey = channelKey;
     try {
-      const channel = _getChannelInfo();
       const [isPro, tag] = await Promise.all([
         IYT_Licensing.isPro(),
         channel?.id && channel.id !== 'unknown' && typeof IYT_Analytics.getChannelTag === 'function'
-          ? IYT_Analytics.getChannelTag(channel.id)
+          ? IYT_Analytics.getChannelTag(channel.id, channel.name)
           : Promise.resolve('unassigned')
       ]);
+      if (_attachedId !== targetVideoId) return _studyChannelExempt;
       _studyChannelExempt = Boolean(isPro && tag === 'study');
     } catch (_) {
+      if (_attachedId !== targetVideoId) return _studyChannelExempt;
       _studyChannelExempt = false;
     }
     if (_studyChannelExempt && _limitOverlayActive) {
@@ -133,12 +150,22 @@ const IYT_Timer = (() => {
     return _studyChannelExempt;
   }
 
+  function _syncStudyExemptionIfChannelChanged() {
+    if (!_settings?.exemptStudyChannels) return;
+    const nextKey = _getChannelKey();
+    if (nextKey !== _lastExemptChannelKey && !_studyLookupInFlight) {
+      _studyLookupInFlight = _refreshStudyExemption().catch(() => false).finally(() => {
+        _studyLookupInFlight = null;
+      });
+    }
+  }
+
   async function _readCurrentSettings(forceRefresh = false) {
-    const generation = _settingsGeneration;
+    const readGen = ++_readGeneration;
     const settings = typeof IYT_ContentHub !== 'undefined'
       ? await IYT_ContentHub.getSettings(forceRefresh)
       : await StorageManager.getSettings();
-    return generation === _settingsGeneration || !_settings ? settings : _settings;
+    return readGen === _readGeneration || !_settings ? settings : _settings;
   }
 
   function _canonicalId() {
@@ -286,6 +313,11 @@ const IYT_Timer = (() => {
   }
   function routeChanged() {
     if (_startingVideo && _canonicalId() !== _startingVideoId) _startDeparted = true;
+    const nextId = _getVideoId();
+    if (nextId !== _attachedId) {
+      _studyChannelExempt = false;
+      _lastExemptChannelKey = '';
+    }
     const v = _settings?.videoSession;
     _enforceSession();
     if (v?.phase === 'watching' && _ownsSession() && _canonicalId() !== v.videoId) {
@@ -863,6 +895,7 @@ const IYT_Timer = (() => {
     }
 
     _accrue();
+    _syncStudyExemptionIfChannelChanged();
     const today = StorageManager.getTodayString(_settings?.dailyLimit?.resetHour);
     if (today !== _day) {
       _flushToStorage(_batchAccumulator);
@@ -870,7 +903,10 @@ const IYT_Timer = (() => {
       _baseWatchSeconds = 0;
       _sessionSeconds = 0;
       _reminderIntervalCount = 0;
+      _warnedBudget = null;
       _day = today;
+      if (_settings?.stats) _settings.stats.limitDismissedToday = false;
+      _removeLimitOverlay();
     }
 
     // Check daily limit every second in real time
@@ -909,9 +945,29 @@ const IYT_Timer = (() => {
     }
   }
 
+  function _checkDayRollover() {
+    if (!_settings) return false;
+    const today = StorageManager.getTodayString(_settings?.dailyLimit?.resetHour);
+    if (today === _day) return false;
+    _day = today;
+    _baseWatchSeconds = 0;
+    _sessionSeconds = 0;
+    _reminderIntervalCount = 0;
+    _warnedBudget = null;
+    if (_settings.stats) {
+      _settings.stats.todayWatchSeconds = 0;
+      _settings.stats.limitDismissedToday = false;
+    }
+    _removeLimitOverlay();
+    _syncCurrentSettings(true).catch(handleTimerError);
+    return true;
+  }
+
   // ─── Video event handlers ──────────────────────────────────────────────────
   function _onPlay() {
     if (_contextInvalidated) return;
+    _checkDayRollover();
+    _syncStudyExemptionIfChannelChanged();
     if (_sessionBlocks(_video)) { _video?.pause(); _renderSessionOverlay(); return; }
     if (_allowedVideoId && _allowedVideoId !== _getVideoId()) {
       _allowedVideoId = null;
@@ -1005,12 +1061,20 @@ const IYT_Timer = (() => {
       await new Promise(resolve => setTimeout(resolve, 300));
     }
     if (!video?.isConnected || generation !== _attachGeneration) return;
-    if (_video === video && _attachedId === id && _listenersAttached) return;
+    if (_video === video && _attachedId === id && _listenersAttached) {
+      _syncStudyExemptionIfChannelChanged();
+      return;
+    }
     let settings = await _readCurrentSettings();
     if (generation !== _attachGeneration || id !== _getVideoId() || !_validRoute()) return;
     const sameVideo = _attachedId === id;
     detach(false);
-    if (!sameVideo) { _allowedVideoId = null; _videoSeconds = 0; }
+    if (!sameVideo) {
+      _allowedVideoId = null;
+      _videoSeconds = 0;
+      _studyChannelExempt = false;
+      _lastExemptChannelKey = '';
+    }
     await I18N.setLanguage(settings.userLanguage || 'auto');
     if (generation !== _attachGeneration || id !== _getVideoId() || !_validRoute()) return;
     _settings = settings;
@@ -1022,7 +1086,10 @@ const IYT_Timer = (() => {
     _listenersAttached = true;
     await _syncSession(settings);
     if (settings.exemptStudyChannels) await _refreshStudyExemption();
-    else _studyChannelExempt = false;
+    else {
+      _studyChannelExempt = false;
+      _lastExemptChannelKey = '';
+    }
     if (_isLimitExceeded()) { video.pause(); _showLimitOverlay(); }
     else if (!video.paused && video.readyState >= 3) _onPlay();
   }
@@ -1031,7 +1098,10 @@ const IYT_Timer = (() => {
   function _metadataChanged() {
     if (_settings) {
       _syncSession(_settings).catch(handleTimerError);
-      if (_settings.exemptStudyChannels) _refreshStudyExemption().catch(() => {});
+      if (_settings.exemptStudyChannels) {
+        _lastExemptChannelKey = '';
+        _refreshStudyExemption().catch(() => {});
+      }
     }
   }
   const _videoEvents = { play: _onPlay, playing: _onPlay, timeupdate: _onTimeUpdate, pause: _onPause, ended: _onEnded, waiting: _onPause, seeking: _onSeeking, seeked: _onSeeked, ratechange: _onSeeking, loadedmetadata: _metadataChanged, durationchange: _metadataChanged };
@@ -1082,31 +1152,40 @@ const IYT_Timer = (() => {
     }
     console.warn('[IYT] Timer update failed', error);
   }
-  async function handleContentSettingsUpdate({ hasSettingsChange, hasUsageChange, usage }) {
+  async function handleContentSettingsUpdate({ settings: resolvedSettings, hasSettingsChange, hasUsageChange, usage }) {
     try {
       if (_contextInvalidated) return;
       if (!hasSettingsChange && !hasUsageChange) return;
-      if (usage) {
+      if (usage?.stats) {
         for (const id of usage.batches || []) _pendingBatches.delete(id);
         _baseWatchSeconds = usage.stats.todayWatchSeconds;
       }
       const oldLanguage = _settings?.userLanguage;
-      const settings = hasSettingsChange || !_settings
-        ? await _readCurrentSettings(Boolean(hasSettingsChange))
-        : { ..._settings, stats: usage.stats };
-      await _syncSession(settings);
-      _baseWatchSeconds = settings.stats.todayWatchSeconds;
-      if (settings.exemptStudyChannels) await _refreshStudyExemption();
-      else _studyChannelExempt = false;
-      if (oldLanguage !== settings.userLanguage) await I18N.setLanguage(settings.userLanguage || 'auto');
+      const hasValidResolved = Boolean(resolvedSettings && typeof resolvedSettings === 'object' && !Array.isArray(resolvedSettings) && 'extensionEnabled' in resolvedSettings);
+      let settings;
+      if (hasValidResolved) {
+        ++_readGeneration;
+        const mergedStats = usage?.stats || resolvedSettings.stats || _settings?.stats;
+        settings = mergedStats ? { ...resolvedSettings, stats: mergedStats } : resolvedSettings;
+      } else if (hasSettingsChange || !_settings) {
+        settings = await _readCurrentSettings(Boolean(hasSettingsChange));
+      } else {
+        settings = { ..._settings, stats: usage.stats };
+      }
+      if (settings.stats) _baseWatchSeconds = settings.stats.todayWatchSeconds;
+      const syncPromise = _syncSession(settings);
       if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
       else _removeLimitOverlay();
       if (!IYT_Policy.active(settings) || (document.getElementById('iyt-toast')?.getAttribute('data-limit-warning') === 'true' && !IYT_Policy.limitWarning(settings))) document.getElementById('iyt-toast')?.remove();
+      await syncPromise;
+      if (settings.exemptStudyChannels) await _refreshStudyExemption();
+      else _studyChannelExempt = false;
+      if (oldLanguage !== settings.userLanguage) await I18N.setLanguage(settings.userLanguage || 'auto');
     } catch (error) { handleTimerError(error); }
   }
   if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
-    IYT_ContentHub.onUpdate(({ hasSettingsChange, hasUsageChange, usage }) => {
-      handleContentSettingsUpdate({ hasSettingsChange, hasUsageChange, usage });
+    IYT_ContentHub.onUpdate(({ settings, hasSettingsChange, hasUsageChange, usage }) => {
+      handleContentSettingsUpdate({ settings, hasSettingsChange, hasUsageChange, usage });
     });
     if (browser?.storage?.onChanged?.addListener) {
       browser.storage.onChanged.addListener((changes) => {
@@ -1121,6 +1200,7 @@ const IYT_Timer = (() => {
         _refreshStudyExemption().catch(() => {});
       }
       handleContentSettingsUpdate({
+        settings: changes.settings?.newValue || null,
         hasSettingsChange: Boolean(changes.settings),
         hasUsageChange: Boolean(changes.usage?.newValue),
         usage: changes.usage?.newValue || null
@@ -1134,6 +1214,26 @@ const IYT_Timer = (() => {
     } else if (!_validRoute()) {
       detach(false);
     }
+  });
+
+  document.addEventListener('yt-page-data-updated', () => {
+    _syncStudyExemptionIfChannelChanged();
+  });
+
+  document.addEventListener('yt-navigate-finish', () => {
+    _syncStudyExemptionIfChannelChanged();
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      _checkDayRollover();
+      _syncStudyExemptionIfChannelChanged();
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    _checkDayRollover();
+    _syncStudyExemptionIfChannelChanged();
   });
 
   document.addEventListener('enterpictureinpicture', () => {

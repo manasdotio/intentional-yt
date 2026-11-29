@@ -54,6 +54,13 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     assert.equal(await popup.evaluate(async()=>{await document.fonts.ready;return document.fonts.check('14px Inter');}),true);
     console.log('PASS: real MV3 worker, popup initialization, local fonts');
     assert.equal(await popup.locator('.popup-overview').count(),0,'no summary card above settings');
+    assert.equal(await popup.evaluate(()=>document.body.classList.contains('mode-simple')),true,'new installs default to Simple Mode');
+    assert.equal(await popup.locator('#btn-toggle-all-accordions').isVisible(),false,'Simple Mode hides Advanced-only accordion chrome');
+    await popup.locator('#tab-btn-focus').click();
+    assert.equal(await popup.locator('#card-focus-lock').isVisible(),true,'Focus Lock card is directly accessible in Simple Mode');
+    await popup.locator('#tab-btn-block').click();
+    await popup.locator('#btn-mode-advanced').click();
+    assert.equal(await popup.evaluate(()=>document.body.classList.contains('mode-simple')),false,'Advanced Mode switch removes mode-simple');
     assert.deepEqual(await popup.locator('.accordion-section .sh-label').allTextContents(),
       ['Home & browsing','Watching a video','Navigation & appearance']);
     assert.deepEqual(await popup.evaluate(()=>Object.fromEntries(ACCORDION_SECTIONS.map(name=>[name,
@@ -83,13 +90,14 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
       assert.equal(await popup.locator(selector).isVisible(),true,selector+' is visible without opening a section');
       assert.equal(await popup.locator(selector).count(),1,'one control per setting');
     }
-    const settingHelp = popup.locator('[data-help="help-toggle-neutralThumbnails"]');
+    await popup.locator('#tab-btn-blocklists').click();
+    const settingHelp = popup.locator('[data-help="help-quick-block"]');
     const helpTooltip = popup.locator('#setting-help-tooltip');
     const settingsBeforeHelp = await popup.evaluate(()=>StorageManager.getSettings());
-    assert.equal(await popup.locator('#help-toggle-neutralThumbnails').isVisible(),false,'description is hidden until requested');
+    assert.equal(await popup.locator('#help-quick-block').isVisible(),false,'description is hidden until requested');
     await settingHelp.hover();
     await helpTooltip.waitFor({state:'visible'});
-    assert.match(await helpTooltip.innerText(),/auto-generated frame/);
+    assert.match(await helpTooltip.locator('.tooltip-text-content').innerText(),/Show a Block button beside channels on video cards/);
     await helpTooltip.hover();
     await popup.waitForTimeout(200);
     assert.equal(await helpTooltip.isVisible(),true,'tooltip stays open while reading its text');
@@ -103,11 +111,12 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     await settingHelp.press('Enter');
     assert.equal(await helpTooltip.isVisible(),false,'second activation closes help');
     await settingHelp.click();
-    await popup.locator('#input-toggle-search').click();
-    assert.equal(await helpTooltip.isVisible(),false,'outside click dismisses help');
+    await popup.locator('#tab-btn-block').click();
+    assert.equal(await helpTooltip.isVisible(),false,'tab switch / outside interaction dismisses help');
     assert.deepEqual(await popup.evaluate(()=>StorageManager.getSettings()),settingsBeforeHelp,'help never changes preferences');
-    await popup.locator('#input-toggle-search').fill('auto-generated frame');
-    assert.equal(await popup.locator('#toggle-neutralThumbnails').isVisible(),true,'search includes hidden descriptions');
+    await popup.locator('#input-toggle-search').fill('video frame');
+    assert.equal(await popup.locator('#toggle-neutralThumbnails').isVisible(),true,'search includes inline descriptions');
+    assert.equal(await popup.locator('#help-toggle-neutralThumbnails').isVisible(),true,'inline setting description renders when row matches');
     console.log('PASS: compact setting help supports hover, keyboard, dismissal and search without changing preferences');
     await popup.locator('#input-toggle-search').fill('shorts');
     assert.equal(await popup.locator('#toggle-blockShorts').isVisible(),true);
@@ -477,11 +486,12 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
       assert.equal(await page.locator('#related').isVisible(),false,'recommendations remain hidden without hiding the shared side panel');
       assert.equal(await page.locator('#learning-premium').isVisible(),false,'promotional links remain hidden independently of section order');
     };
-    for (const preset of ['player','balanced']) {
-      await popup.locator('#select-preset').selectOption(preset);
-      await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-no-sidebar') && !document.documentElement.classList.contains('iyt-no-live-chat'));
-      await assertLearningTools();
-    }
+    await popup.evaluate(() => applyPreset('player'));
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-no-sidebar') && !document.documentElement.classList.contains('iyt-no-live-chat'));
+    await assertLearningTools();
+    await popup.locator('#select-preset').selectOption('balanced');
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-no-sidebar') && !document.documentElement.classList.contains('iyt-no-live-chat'));
+    await assertLearningTools();
     await popup.locator('#select-preset').selectOption('zen');
     await page.waitForFunction(()=>document.documentElement.classList.contains('iyt-no-playlist'));
     assert.equal(await page.locator('#playlist').isVisible(),false,'Zen remains an explicit stronger choice');
@@ -616,18 +626,28 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     const owner=await context.newPage(), duplicate=await context.newPage();
     const prepareVideo=async target=>{
       await target.goto('https://www.youtube.com/watch?v=abcdefghijk');
-      await target.evaluate(()=>{
+      await target.evaluate(async()=>{
         let watch=document.querySelector('ytd-watch-flexy');
         if(!watch){watch=document.createElement('ytd-watch-flexy');document.body.append(watch);}
         watch.setAttribute('video-id','abcdefghijk');
         const meta=document.createElement('meta');meta.setAttribute('itemprop','isLiveBroadcast');meta.content='False';document.head.append(meta);
         const video=document.querySelector('video');
-        Object.defineProperties(video,{duration:{configurable:true,value:120},currentTime:{configurable:true,writable:true,value:10},ended:{configurable:true,writable:true,value:false},paused:{configurable:true,writable:true,value:true}});
-        video.pause=function(){this.paused=true;this.dispatchEvent(new Event('pause'));};
-        window.fixturePlay=()=>{video.paused=false;video.dispatchEvent(new Event('play'));video.dispatchEvent(new Event('playing'));return video.paused;};
+        const sampleRate=8000, seconds=10, dataSize=sampleRate*seconds;
+        const buf=new ArrayBuffer(44+dataSize), dv=new DataView(buf);
+        const w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i));};
+        w(0,'RIFF');dv.setUint32(4,36+dataSize,true);w(8,'WAVE');
+        w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+        dv.setUint32(24,sampleRate,true);dv.setUint32(28,sampleRate,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);
+        w(36,'data');dv.setUint32(40,dataSize,true);
+        new Uint8Array(buf,44).fill(128);
+        video.muted=true;
+        video.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+        await new Promise(resolve=>video.addEventListener('loadedmetadata',resolve,{once:true}));
+        video.currentTime=1;
+        window.fixturePlay=async()=>{try{await video.play();}catch{}await new Promise(r=>setTimeout(r,40));return video.paused;};
         document.dispatchEvent(new Event('yt-player-updated'));
       });
-      await target.waitForTimeout(200);
+      await target.waitForTimeout(250);
     };
     await prepareVideo(owner);await prepareVideo(duplicate);
     const ownerId=await worker.evaluate(async()=> (await browser.tabs.query({url:'https://www.youtube.com/watch?v=abcdefghijk'}))[0].id);
@@ -646,9 +666,12 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     });
     await ownerPage.waitForTimeout(100);
     assert.equal(await ownerPage.evaluate(()=>window.fixturePlay()),true,'video session never grants extra daily minutes');
-    await ownerPage.evaluate(()=>{
-      const video=document.querySelector('video');video.currentTime=120;video.ended=true;video.dispatchEvent(new Event('ended'));
-      window.fixturePlay();
+    await ownerPage.evaluate(async()=>{
+      const video=document.querySelector('video');
+      video.currentTime=video.duration;
+      if(!video.ended) await new Promise(r=>video.addEventListener('seeked',r,{once:true}));
+      video.dispatchEvent(new Event('ended'));
+      await window.fixturePlay();
     });
     await ownerPage.waitForSelector('#iyt-video-session-overlay');
     await worker.evaluate(async()=>{const s=await StorageManager.getSettings();if(s.videoSession?.phase!=='break')throw new Error('Completion did not start break');});
@@ -707,20 +730,20 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
           const screenshot = await mobilePopupSession.send('Page.captureScreenshot', { format:'png' });
           fs.writeFileSync(path.join(root,'.system_generated',`${tab}-features-320-${themeMode}.png`),Buffer.from(screenshot.data,'base64'));
         }
-        if (tab === 'block') {
-          const homeHelp = popup.locator('[data-help="home-feed-description"]');
+        if (tab === 'focus') {
+          const focusHelp = popup.locator('[data-help="help-focus-session"]');
           const mobileHelpTooltip = popup.locator('#setting-help-tooltip');
-          await tapMobile(homeHelp);
+          await tapMobile(focusHelp);
           await mobileHelpTooltip.waitFor({state:'visible'});
           const bounds = await mobileHelpTooltip.boundingBox();
           assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320 && bounds.y >= 0 && bounds.y + bounds.height <= 640,
             `${userLanguage}/${themeMode}: help fits the mobile viewport`);
-          assert.equal(await mobileHelpTooltip.textContent(),await popup.locator('#home-feed-description').textContent(),'help uses the current language');
+          assert.equal(await mobileHelpTooltip.locator('.tooltip-text-content').textContent(),await popup.locator('#help-focus-session').textContent(),'help uses the current language');
           if (themeMode === 'light') {
             const screenshot = await mobilePopupSession.send('Page.captureScreenshot', { format:'png' });
             fs.writeFileSync(path.join(root,'.system_generated',`setting-help-320-${userLanguage}.png`),Buffer.from(screenshot.data,'base64'));
           }
-          await tapMobile(homeHelp);
+          await tapMobile(focusHelp);
           assert.equal(await mobileHelpTooltip.isVisible(),false,'tap toggles help closed');
         }
       }

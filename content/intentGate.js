@@ -257,7 +257,7 @@
 
     _recheckTimer = setTimeout(() => {
       showCheckInOverlay(settings || _latestSettings);
-    }, intervalMs);
+    }, Math.min(2147483647, Math.max(1000, intervalMs)));
   }
 
   async function checkAndShowGate(settings) {
@@ -330,7 +330,7 @@
             showCheckInOverlay(settings);
             return;
           } else if (due && activeMin > 0) {
-            const remainingMs = Math.max(1000, due - Date.now());
+            const remainingMs = Math.min(2147483647, Math.max(1000, due - Date.now()));
             if (_recheckTimer) clearTimeout(_recheckTimer);
             _recheckTimer = setTimeout(() => showCheckInOverlay(settings), remainingMs);
           }
@@ -917,7 +917,7 @@
         if (remainingMs <= 0) {
           showCheckInOverlay(_latestSettings);
         } else {
-          _recheckTimer = setTimeout(() => showCheckInOverlay(_latestSettings), Math.max(1000, remainingMs));
+          _recheckTimer = setTimeout(() => showCheckInOverlay(_latestSettings), Math.min(2147483647, Math.max(1000, remainingMs)));
         }
       }
     }

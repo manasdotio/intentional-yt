@@ -25,7 +25,7 @@ html body #iyt-video-session-overlay button[hidden] { display: none !important; 
 html[dark] body #iyt-video-session-overlay { background: #222228 !important; color: #f3f3f7 !important; }
 
 /* Narrow cold-start shield: released after authoritative settings are applied. */
-html:not([data-iyt-ready]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html:not([data-iyt-ready]) ytd-browse[page-subtype="home"]:not(:has(ytd-c4-tabbed-header-renderer, yt-page-header-renderer, #channel-header, #channel-header-container, ytd-channel-video-player-renderer, #channel-header-fixture, #channel-tabs-fixture)) ytd-rich-grid-renderer,
 html:not([data-iyt-ready]) ytd-watch-flexy #related,
 html:not([data-iyt-ready]) ytd-reel-shelf-renderer,
 html:not([data-iyt-ready]) ytm-reel-shelf-renderer,
@@ -52,12 +52,12 @@ html:not([data-iyt-ready])[data-iyt-is-channel-home] ytd-browse ytd-reel-shelf-r
 html:not([data-iyt-ready])[data-iyt-is-channel-home] ytm-browse ytm-section-list-renderer,
 html:not([data-iyt-ready])[data-iyt-is-channel-home] ytm-browse ytm-item-section-renderer,
 html:not([data-iyt-ready])[data-iyt-is-channel-home] ytm-browse ytm-rich-grid-renderer,
-html:not([data-iyt-ready]) ytm-browse[tab-identifier="FEwhat_to_watch"] {
+html:not([data-iyt-ready]) ytm-browse[tab-identifier="FEwhat_to_watch"]:not(:has(ytm-channel-featured-renderer, ytm-c4-tabbed-header-renderer, yt-page-header-renderer, #channel-header, #channel-header-fixture)) {
   visibility: hidden !important;
 }
 /* Mobile core surfaces use the same effective classes as desktop. */
 html[data-iyt-is-home="true"].iyt-no-home-feed ytm-browse,
-html.iyt-no-home-feed ytm-browse[tab-identifier="FEwhat_to_watch"],
+html.iyt-no-home-feed ytm-browse[tab-identifier="FEwhat_to_watch"]:not(:has(ytm-channel-featured-renderer, ytm-c4-tabbed-header-renderer, yt-page-header-renderer, #channel-header, #channel-header-fixture)),
 html.iyt-no-comments ytm-comment-section-renderer,
 html.iyt-no-comments ytm-comments-entry-point-header-renderer,
 html.iyt-no-recommended ytm-watch-next-secondary-results-renderer,
@@ -75,14 +75,15 @@ html.iyt-no-subscriptions ytm-browse[tab-identifier="FEsubscriptions"] {
 ═══════════════════════════════════════════════════════════ */
 /* Explicit home surfaces stay blocked while SPA navigation changes the URL
    before replacing the old feed. Generic channel/grid markup stays URL-scoped. */
-html.iyt-no-home-feed ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
-html.iyt-no-home-feed ytd-browse[page-subtype="home"] #primary ytd-rich-grid-renderer,
-html.iyt-no-home-feed ytd-browse[page-subtype="home"] #contents,
-html.iyt-no-home-feed ytd-browse[page-subtype="home"] #primary,
-html.iyt-no-home-feed ytd-two-column-browse-results-renderer[page-subtype="home"],
-html.iyt-no-home-feed [page-subtype="home"] #contents,
-html.iyt-no-home-feed [page-subtype="home"] #primary,
-html.iyt-no-home-feed [page-subtype="home"] ytd-rich-grid-renderer,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-browse[page-subtype="home"] #primary ytd-rich-grid-renderer,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-browse[page-subtype="home"] #contents,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-browse[page-subtype="home"] #primary,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-two-column-browse-results-renderer[page-subtype="home"],
+html.iyt-no-home-feed:not([data-iyt-is-channel]) [page-subtype="home"] #contents,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) [page-subtype="home"] #primary,
+html.iyt-no-home-feed:not([data-iyt-is-channel]) [page-subtype="home"] ytd-rich-grid-renderer,
+html.iyt-no-home-feed[data-iyt-is-channel] ytd-browse[page-subtype="home"]:not(:has(ytd-c4-tabbed-header-renderer, yt-page-header-renderer, #channel-header, #channel-header-container, ytd-channel-video-player-renderer, #channel-header-fixture, #channel-tabs-fixture)) :is(ytd-rich-grid-renderer, #contents, #primary, ytd-two-column-browse-results-renderer[page-subtype="home"]),
 html[data-iyt-is-home="true"].iyt-no-home-feed ytd-page-manager > ytd-browse:not([page-subtype]) ytd-rich-grid-renderer,
 html[data-iyt-is-home="true"].iyt-no-home-feed ytd-page-manager > ytd-browse:not([page-subtype]) #contents,
 html[data-iyt-is-home="true"].iyt-no-home-feed ytd-rich-grid-renderer,
@@ -496,10 +497,14 @@ html.iyt-no-irrelevant-search ytd-search grid-shelf-view-model {
 ═══════════════════════════════════════════════════════════ */
 html.iyt-no-explore ytd-guide-entry-renderer a[href="/feed/explore"],
 html.iyt-no-explore ytd-guide-entry-renderer a[href="/feed/trending"],
+html.iyt-no-explore ytd-guide-entry-renderer a[href="/premium"],
 html.iyt-no-explore ytd-guide-entry-renderer:has(a[href*="/feed/trending"]),
 html.iyt-no-explore ytd-guide-entry-renderer:has(a[href*="/feed/explore"]),
+html.iyt-no-explore ytd-guide-entry-renderer:has(a[href="/premium"], a[href^="/premium?"], a[href^="https://www.youtube.com/premium"]),
 html.iyt-no-explore ytd-mini-guide-entry-renderer:has(a[href*="/feed/trending"]),
-html.iyt-no-explore ytd-mini-guide-entry-renderer:has(a[href*="/feed/explore"]) {
+html.iyt-no-explore ytd-mini-guide-entry-renderer:has(a[href*="/feed/explore"]),
+html.iyt-no-explore ytd-mini-guide-entry-renderer:has(a[href="/premium"], a[href^="/premium?"], a[href^="https://www.youtube.com/premium"]),
+html.iyt-no-explore yt-guide-entry-view-model:has(a[href*="/feed/trending"], a[href*="/feed/explore"], a[href="/premium"], a[href^="/premium?"]) {
   display: none !important;
 }
 
@@ -1724,10 +1729,11 @@ html.iyt-no-video-info ytd-cinematics {
    and left-aligned metadata below. Operates in standard view
    without interfering with native theater mode toggles.
 ═══════════════════════════════════════════════════════════ */
-/* 1. Collapse empty recommendations sidebar in standard view */
-html.iyt-full-window-player ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary,
-html.iyt-full-window-player ytd-watch-grid:not([theater]):not([fullscreen]) #secondary,
-html.iyt-full-window-player ytd-page-manager > :not(ytd-browse):not(ytd-search):not([theater]):not([fullscreen]) #secondary {
+/* 1. Collapse empty recommendations sidebar in standard view (preserve visible playlist or live chat) */
+html.iyt-full-window-player.iyt-no-playlist.iyt-no-live-chat :is(ytd-watch-flexy, ytd-watch-grid, ytd-page-manager > :not(ytd-browse):not(ytd-search)):not([theater]):not([fullscreen]) #secondary,
+html.iyt-full-window-player.iyt-no-playlist:not(.iyt-no-live-chat) :is(ytd-watch-flexy, ytd-watch-grid, ytd-page-manager > :not(ytd-browse):not(ytd-search)):not([theater]):not([fullscreen]) #secondary:not(:has(#chat:not([hidden]), ytd-live-chat-frame:not([hidden]))),
+html.iyt-full-window-player:not(.iyt-no-playlist).iyt-no-live-chat :is(ytd-watch-flexy, ytd-watch-grid, ytd-page-manager > :not(ytd-browse):not(ytd-search)):not([theater]):not([fullscreen]) #secondary:not(:has(#playlist:not([hidden]), ytd-playlist-panel-renderer:not([hidden]))),
+html.iyt-full-window-player:not(.iyt-no-playlist):not(.iyt-no-live-chat) :is(ytd-watch-flexy, ytd-watch-grid, ytd-page-manager > :not(ytd-browse):not(ytd-search)):not([theater]):not([fullscreen]) #secondary:not(:has(#playlist:not([hidden]), ytd-playlist-panel-renderer:not([hidden]), #chat:not([hidden]), ytd-live-chat-frame:not([hidden]))) {
   display: none !important;
   width: 0 !important;
   min-width: 0 !important;

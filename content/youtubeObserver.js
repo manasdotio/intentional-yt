@@ -45,10 +45,18 @@
     const p = location.pathname;
     if (p !== '/' && p !== '') return false;
     try {
-      const settings = window.__iytBlocker?.getSettings
-        ? window.__iytBlocker.getSettings()
-        : (typeof StorageManager !== 'undefined' ? await StorageManager.getSettings() : null);
-      if (!settings || !settings.blockHomeFeed) return false;
+      let rawSettings = window.__iytBlocker?.getSettings?.();
+      if (!rawSettings) {
+        if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.getSettings) {
+          rawSettings = await IYT_ContentHub.getSettings();
+        } else if (typeof StorageManager !== 'undefined') {
+          rawSettings = await StorageManager.getSettings();
+        }
+      }
+      const settings = rawSettings && typeof IYT_Policy !== 'undefined' && IYT_Policy.effective
+        ? IYT_Policy.effective(rawSettings)
+        : rawSettings;
+      if (!settings || !settings.blockHomeFeed || settings.limitHomeFeed) return false;
       if (typeof IYT_Policy !== 'undefined' && !IYT_Policy.active(settings)) return false;
       const target = HOME_REDIRECTS[settings.homeRedirect];
       if (target && (location.pathname + location.search) !== target) {

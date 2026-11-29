@@ -64,7 +64,7 @@
     "description": "Toggle label to hide Shorts carousels and tabs"
   },
   "desc_block_shorts": {
-    "message": "Hides Shorts from supported feeds, search results and channel pages",
+    "message": "Hides Shorts across YouTube",
     "description": "Helper explanation for hiding Shorts across YouTube"
   },
   "toggle_block_explore_trending": {
@@ -234,7 +234,7 @@
     "description": "Toggle label for daily total playback time limit"
   },
   "desc_daily_limit": {
-    "message": "Pause video playback when your daily watch threshold is reached",
+    "message": "Pauses YouTube when your daily time runs out",
     "description": "Subheading description for Daily Limit toggle"
   },
   "time_hint_stop_after": {
@@ -360,7 +360,7 @@
     "description": "Status text shown when video has been paused via toast"
   },
   "desc_soft_reminder": {
-    "message": "Remind me to take a break while a video is playing.",
+    "message": "Gentle break reminder while watching",
     "description": "Description under Soft reminder toggle in Focus tab"
   },
   "btn_preview_reminder": {
@@ -476,7 +476,7 @@
     "description": "Section header for Channel Blocklist"
   },
   "desc_channel_blocklist": {
-    "message": "Hide video cards from specific creators across feeds, search, and related videos.",
+    "message": "Hides videos from these channels everywhere you browse.",
     "description": "Description for Channel Blocklist feature"
   },
   "placeholder_channel_input": {
@@ -496,7 +496,7 @@
     "description": "Section header for Keyword Blocklist"
   },
   "desc_keyword_blocklist": {
-    "message": "Hide videos with matching words or phrases in their titles or description snippets shown on video cards. Full descriptions aren't checked.",
+    "message": "Hides videos matching these words in titles or cards.",
     "description": "Description for Keyword Blocklist feature"
   },
   "placeholder_keyword_input": {
@@ -520,7 +520,7 @@
     "description": "Button to add a keyword to blocklist"
   },
   "blocklist_privacy_note": {
-    "message": "Filters hide matching video cards. Direct video links still open. Your lists stay in this browser.",
+    "message": "Direct video links still open. Saved only in this browser.",
     "description": "Privacy note at the bottom of the filters panel"
   },
   "channel_input_invalid": {
@@ -615,7 +615,7 @@
     "description": "Card header subtitle for Scheduled Blocking section"
   },
   "desc_focus_lock": {
-    "message": "Require a delay before disabling protections",
+    "message": "Adds a wait timer before turning blocks off",
     "description": "Subheading description for Focus Lock toggle"
   },
   "toggle_focus_lock": {
@@ -1153,7 +1153,7 @@
     "description": "Label for toggle to play Shorts in standard watch player"
   },
   "desc_redirect_shorts": {
-    "message": "Plays Shorts links in the regular video player instead of the swipe feed",
+    "message": "Plays Shorts in the regular player",
     "description": "Description for redirect shorts toggle"
   },
   "action_snooze": {
@@ -1256,7 +1256,7 @@
     "message": "Focus session"
   },
   "focus_session_description": {
-    "message": "Start a timed session using your chosen blocking settings. Schedules and daily limits still apply."
+    "message": "Locks in your blocking settings until the timer runs out."
   },
   "focus_session_end": {
     "message": "End session"
@@ -1481,7 +1481,7 @@
     "description": "Toggle label to hide end screen video grids, creator cards and overlays"
   },
   "desc_block_endscreens": {
-    "message": "Hides video grids and creator cards at the end",
+    "message": "Hides video popups at the end",
     "description": "Description for consolidated end screens toggle"
   },
   "preset_placeholder": {
@@ -1724,7 +1724,7 @@
     "message": "Watch only this video · Pro"
   },
   "video_session_description": {
-    "message": "Locks playback to this 1 video in this tab, then pauses YouTube for a mandatory 5-minute break (max 24h)."
+    "message": "Lets you watch only this 1 video, then takes a 5-minute break."
   },
   "video_session_finish_now": {
     "message": "Finish now and take a 5-minute break"
@@ -1831,7 +1831,7 @@
     "message": "of tagged watch time"
   },
   "stats_learning_help": {
-    "message": "Today's Study / (Study + Leisure) watch time, based on your channel tags. Untagged time is excluded from the percentage and shown separately. This is not a measure of concentration or distraction."
+    "message": "Shows how much of your tagged watch time today went to Study channels instead of Leisure channels."
   },
   "stats_learning_empty": {
     "message": "No tagged watch time today"
@@ -1854,13 +1854,13 @@
     "message": "Channels & learning share"
   },
   "stats_learning_channels_help": {
-    "message": "Your top watched channels from the last 7 days. Choose Study or Leisure tags to describe your viewing; neither tag judges its value. The learning share above uses today's tagged watch time. Untagged minutes are always shown separately."
+    "message": "Your top channels from the last 7 days. Tag any channel as Study or Leisure to separate learning time from entertainment."
   },
   "stats_busiest_hours": {
     "message": "Busiest viewing hours"
   },
   "stats_busiest_help": {
-    "message": "Switch between your free 7-day watch history and Pro hourly playback totals. Busiest viewing hours sums watch time across the last 7 days; it does not measure vulnerability or doomscrolling. Use a real busiest window to prefill a custom schedule."
+    "message": "Shows your watch time for each day of the week, or which hours of the day you watch most. Click 'Set schedule' to block your busiest hours."
   },
   "stats_busiest_subtitle": {
     "message": "Playback by hour of day"
@@ -1952,7 +1952,7 @@
     "description": "Label for the Mindful Intent Gate toggle"
   },
   "desc_intent_gate": {
-    "message": "Interrupt autopilot with a mindful pause and goal check before YouTube opens.",
+    "message": "Quick mindful pause before YouTube opens",
     "description": "Description for the Mindful Intent Gate toggle"
   },
   "desc_intent_gate_sub": {

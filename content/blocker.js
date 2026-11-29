@@ -37,6 +37,7 @@ const CLASS_MAP = {
 };
 
 const html = document.documentElement;
+let _rawSettings = null;
 let _settings = null;
 let _snoozeTimer = null;
 let _snoozeInterval = null;
@@ -165,11 +166,12 @@ function clearSnoozeTimers() {
 
 function onSnoozeExpired() {
   clearSnoozeTimers();
+  if (_rawSettings) {
+    _rawSettings = { ..._rawSettings, snoozeUntil: null };
+  }
   if (_settings) {
     _settings.snoozeUntil = null;
-    applyAllClasses(_settings);
-    checkShortsRedirect(_settings);
-    applyAutoplay(_settings);
+    applyResolvedSettings(_rawSettings || _settings);
   }
   StorageManager.updateSetting('snoozeUntil', null).catch(() => {});
   applyAllSettings().catch(error => {
@@ -187,7 +189,7 @@ function scheduleSnoozeWakeup(settings) {
     return;
   }
 
-  const ms = Math.max(50, settings.snoozeUntil - now);
+  const ms = Math.min(2147483647, Math.max(50, settings.snoozeUntil - now));
   _snoozeTimer = setTimeout(() => {
     onSnoozeExpired();
   }, ms);
@@ -1361,12 +1363,16 @@ function scheduleFullFilterScan(delayMs = 80) {
 }
 
 let _isApplyingClasses = false;
+let _pendingClassSettings = null;
 let _lastAppliedPreferences = '';
 
 function applyAllClasses(settings) {
   settings = IYT_Policy.effective(settings);
   _settings = settings;
-  if (_isApplyingClasses) return;
+  if (_isApplyingClasses) {
+    _pendingClassSettings = settings;
+    return;
+  }
   _isApplyingClasses = true;
   try {
     const active = isEffectiveActive(settings);
@@ -1444,6 +1450,11 @@ function applyAllClasses(settings) {
     }
   } finally {
     _isApplyingClasses = false;
+    if (_pendingClassSettings) {
+      const queued = _pendingClassSettings;
+      _pendingClassSettings = null;
+      applyAllClasses(queued);
+    }
   }
 }
 
@@ -1586,11 +1597,15 @@ function restoreOriginalThumbnails(root = document) {
 // Ensure YouTube's internal SPA router doesn't strip our classes from <html>
 const _classObserver = new MutationObserver(() => {
   if (_isApplyingClasses || !_settings || !isEffectiveActive(_settings)) return;
+  if (IYT_Policy.schedules(_settings).some(s => s.mode === 'full') && !html.classList.contains('iyt-scheduled-full-block')) {
+    applyAllClasses(_rawSettings || _settings);
+    return;
+  }
   for (const [key, cls] of Object.entries(CLASS_MAP)) {
     if (key === 'blockHomeFeed' && _settings.limitHomeFeed) continue;
     if (key === 'fullWindowPlayer' && !_settings.blockRecommended) continue;
     if (_settings[key] && !html.classList.contains(cls)) {
-      applyAllClasses(_settings);
+      applyAllClasses(_rawSettings || _settings);
       break;
     }
   }
@@ -1648,6 +1663,8 @@ function scheduleAutoplay() {
 let _settingsGeneration = 0;
 
 function applyResolvedSettings(saved) {
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved) || !('extensionEnabled' in saved)) return;
+  _rawSettings = saved;
   _settings = IYT_Policy.effective(saved);
   scheduleSnoozeWakeup(_settings);
   checkShortsRedirect(_settings);
@@ -1661,9 +1678,12 @@ function applyResolvedSettings(saved) {
 
 async function applyAllSettings(prefetchedSettings) {
   const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime || (typeof browser !== 'undefined' ? browser?.runtime : null);
-  if (!prefetchedSettings && (!runtime || !runtime.sendMessage)) return;
+  const validPrefetch = (prefetchedSettings && typeof prefetchedSettings === 'object' && !Array.isArray(prefetchedSettings) && 'extensionEnabled' in prefetchedSettings)
+    ? prefetchedSettings
+    : null;
+  if (!validPrefetch && (!runtime || !runtime.sendMessage)) return;
   const generation = ++_settingsGeneration;
-  let saved = prefetchedSettings;
+  let saved = validPrefetch;
   if (!saved) {
     try {
       saved = typeof IYT_ContentHub !== 'undefined'
@@ -1678,8 +1698,8 @@ async function applyAllSettings(prefetchedSettings) {
     }
   }
   if (generation !== _settingsGeneration || !saved) return;
-  if (typeof IYT_ContentHub !== 'undefined' && prefetchedSettings) {
-    IYT_ContentHub.setCachedSettings(prefetchedSettings);
+  if (typeof IYT_ContentHub !== 'undefined' && validPrefetch) {
+    IYT_ContentHub.setCachedSettings(validPrefetch);
   }
   if (isStudyAllowlistScheduleActive(saved)) {
     await refreshStudyChannels(false);
@@ -1747,7 +1767,8 @@ function needsCardObservation() {
   if (_settings.neutralThumbnails) return true;
   if (_settings.enableQuickBlock !== false) return true;
   if (_settings.filterMode === 'allowlist') {
-    return (_settings.channelAllowlist?.length > 0 || _settings.keywordAllowlist?.length > 0);
+    const studySchedActive = typeof isStudyAllowlistScheduleActive === 'function' && isStudyAllowlistScheduleActive(_settings);
+    return (studySchedActive || _settings.channelAllowlist?.length > 0 || _settings.keywordAllowlist?.length > 0);
   }
   return (_settings.channelBlocklist?.length > 0 || _settings.keywordBlocklist?.length > 0);
 }
@@ -1904,13 +1925,29 @@ window.addEventListener('popstate', () => {
 window.addEventListener('resize', () => {
   scheduleHomeFeedLimit();
 });
+function recoverOnWake() {
+  checkSnoozeExpiry();
+  if (_rawSettings && typeof IYT_Policy !== 'undefined') {
+    const nextEffective = IYT_Policy.effective(_rawSettings);
+    const prevSched = JSON.stringify(IYT_Policy.schedules(_settings || {}));
+    const nextSched = JSON.stringify(IYT_Policy.schedules(nextEffective));
+    const sessionChanged = Boolean(
+      _settings?.focusSessionUntil > 0
+      && IYT_Policy.focusSessionActive(_settings) !== IYT_Policy.focusSessionActive(nextEffective)
+    );
+    if (prevSched !== nextSched || sessionChanged) {
+      applyResolvedSettings(_rawSettings);
+    }
+  }
+}
+
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {
-    checkSnoozeExpiry();
+    recoverOnWake();
   }
 });
 window.addEventListener('focus', () => {
-  checkSnoozeExpiry();
+  recoverOnWake();
 });
 
 window.__iytBlocker = {

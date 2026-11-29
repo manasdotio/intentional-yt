@@ -1699,9 +1699,9 @@ test('channel Home navigation updates blocking attributes synchronously without 
   assert.ok(css.includes('html[data-iyt-is-channel-home].iyt-no-channel-home ytd-browse ytd-shelf-renderer'));
   assert.ok(css.includes('html[data-iyt-is-channel-home].iyt-no-channel-home ytd-browse ytd-rich-section-renderer'));
 
-  // Verify home feed remains blocked during channel navigation without :not([data-iyt-is-channel]) unblocking it
-  assert.ok(css.includes('html.iyt-no-home-feed ytd-browse[page-subtype="home"] ytd-rich-grid-renderer'));
-  assert.ok(!css.includes('html:not([data-iyt-is-channel]).iyt-no-home-feed ytd-browse[page-subtype="home"]'));
+  // Verify home feed stays hidden during initial SPA channel navigation (zero flash) while releasing once channel header DOM mounts
+  assert.ok(css.includes('html.iyt-no-home-feed:not([data-iyt-is-channel]) ytd-browse[page-subtype="home"] ytd-rich-grid-renderer'));
+  assert.ok(css.includes('html.iyt-no-home-feed[data-iyt-is-channel] ytd-browse[page-subtype="home"]:not(:has('));
 
   // 2. Verify JS updates data-iyt-is-channel-home synchronously on target path
   const attrs = new Map();
@@ -1767,7 +1767,7 @@ test('fullWindowPlayer toggle expands and centers player into empty sidebar spac
   const css = source('styles/blocker.css');
   assert.ok(css.includes('html.iyt-full-window-player ytd-watch-flexy:not([theater]):not([fullscreen]) #primary'), 'CSS expands primary column in standard view when toggle active');
   assert.ok(!css.includes('html.iyt-no-recommended ytd-watch-flexy:not([theater]):not([fullscreen]) #primary'), 'CSS strictly ties expansion to toggle so disabling toggle restores standard width');
-  assert.ok(css.includes('html.iyt-full-window-player ytd-watch-flexy:not([theater]):not([fullscreen]) #secondary'), 'CSS collapses secondary recommendations column');
+  assert.ok(css.includes('html.iyt-full-window-player') && css.includes('#secondary'), 'CSS collapses secondary recommendations column while preserving visible playlists/chat');
   assert.ok(css.includes('calc((100vh - var(--ytd-toolbar-height, 56px) - 36px) * 16 / 9)'), 'CSS calculates primary max-width based on 16:9 viewport fit');
   assert.ok(css.includes('aspect-ratio: 16 / 9 !important'), 'CSS preserves 16:9 player container ratio');
   assert.ok(css.includes('border-radius: 12px !important'), 'CSS keeps signature 12px YouTube rounded corners');
@@ -3898,7 +3898,11 @@ test('UX simplification clarifies modes, unlocks Focus Lock in Simple mode, and 
     assert.ok(html.includes('id="schedules-paused-hint"'), `${name} includes paused schedules helper hint`);
     assert.ok(html.includes('Guided Setup'), `${name} avoids technical wizard wording`);
     assert.ok(html.includes('0m Study · 0m Leisure · 0m untagged'), `${name} uses consistent untagged wording`);
+    assert.ok(html.includes('class="time-expand daily-limit-expand" id="daily-limit-expand"'), `${name} applies stacked daily-limit-expand layout`);
+    assert.ok(html.includes('class="time-sel" id="select-leisureLimitMinutes"'), `${name} styles leisure cap selector with time-sel`);
   }
+  const popupCss = source('styles/popup.css');
+  assert.ok(popupCss.includes('.daily-limit-expand.open') && popupCss.includes('flex-direction: column'), 'Daily limit expand drawer stacks vertically instead of squishing horizontally');
 
   const en = JSON.parse(source('_locales/en/messages.json'));
   assert.equal(en.toggle_redirect_shorts.message, 'Open Shorts as Normal Videos');
@@ -3970,6 +3974,257 @@ test('UX simplification clarifies modes, unlocks Focus Lock in Simple mode, and 
     }
   });
   assert.equal(el('schedules-paused-hint').style.display, 'none', 'Hides paused hint when Scheduled Blocking is on');
+});
+
+test('edge cases: scheduledBlocker ignores Event args, checkHomeRedirect handles cold start, timerToast handles delayed channel & day rollover, blocker & intentSession stay resilient', async () => {
+  const env = store();
+  const fullSched = {
+    id: 'all-day-full', label: 'Lockdown', days: [0, 1, 2, 3, 4, 5, 6],
+    startTime: '00:00', endTime: '00:00', mode: 'full', enabled: true
+  };
+  const schedSettings = Object.assign(env.manager.getDefaultSettings(), {
+    scheduledBlocking: { enabled: true, schedules: [fullSched] }
+  });
+
+  // 1. ContentHub rejects non-settings objects (like Event)
+  const hubCtx = vm.createContext({
+    StorageManager: { getSettings: async () => clone(schedSettings) },
+    browser: { storage: { onChanged: { addListener() {} } }, runtime: { onMessage: { addListener() {} } } }
+  });
+  vm.runInContext(source('utils/contentHub.js'), hubCtx);
+  assert.equal(await hubCtx.IYT_ContentHub.getSettings(), await hubCtx.IYT_ContentHub.getSettings());
+  hubCtx.IYT_ContentHub.setCachedSettings({ type: 'focus', isTrusted: true });
+  assert.equal((await hubCtx.IYT_ContentHub.getSettings()).extensionEnabled, true, 'ContentHub rejects Event objects passed to setCachedSettings');
+
+  // 2. scheduledBlocker ignores Event passed by focus / popstate / yt-navigate-finish listeners
+  const docEvents = {};
+  const winEvents = {};
+  const appliedToBlocker = [];
+  const htmlClasses = new Set();
+  const sbOverlay = {
+    id: 'iyt-scheduled-block-screen', dataset: {}, style: {},
+    setAttribute() {}, querySelector: () => ({ textContent: '', hidden: false, addEventListener() {} }),
+    remove() {}
+  };
+  const sbBody = { appendChild() {}, children: [] };
+  const sbCtx = vm.createContext({
+    document: {
+      readyState: 'complete',
+      documentElement: {
+        classList: {
+          add: c => htmlClasses.add(c),
+          remove: c => htmlClasses.delete(c),
+          contains: c => htmlClasses.has(c)
+        },
+        appendChild() {}
+      },
+      body: sbBody,
+      getElementById: id => id === 'iyt-scheduled-block-screen' ? sbOverlay : null,
+      createElement: () => sbOverlay,
+      querySelectorAll: () => [],
+      addEventListener: (ev, fn) => { (docEvents[ev] ||= []).push(fn); },
+      fullscreenElement: null,
+      pictureInPictureElement: null
+    },
+    window: {
+      __iytBlocker: { applyAllSettings: async s => { appliedToBlocker.push(s); } },
+      addEventListener: (ev, fn) => { (winEvents[ev] ||= []).push(fn); },
+      removeEventListener() {},
+      location: { replace() {} }
+    },
+    MutationObserver: class { observe() {} disconnect() {} },
+    I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    IYT_Dialog: { open() {}, close() {} },
+    IYT_Policy: env.policy,
+    IYT_ContentHub: { getSettings: async () => clone(schedSettings), onUpdate() {} },
+    StorageManager: { getSettings: async () => clone(schedSettings) },
+    browser: { runtime: { id: 'ext', sendMessage: async () => {} }, storage: { onChanged: { addListener() {} } } },
+    setTimeout: () => 1, clearTimeout() {}, console
+  });
+  sbCtx.window.window = sbCtx.window;
+  vm.runInContext(source('content/scheduledBlocker.js'), sbCtx);
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(htmlClasses.has('iyt-scheduled-full-block'), 'Full block active on initial load');
+
+  // Fire focus, popstate, and yt-navigate-finish WITH DOM Event objects (this previously wiped out all blocking!)
+  for (const fn of winEvents.focus || []) await fn({ type: 'focus' });
+  for (const fn of winEvents.popstate || []) await fn({ type: 'popstate' });
+  for (const fn of docEvents['yt-navigate-finish'] || []) await fn({ type: 'yt-navigate-finish' });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(htmlClasses.has('iyt-scheduled-full-block'), 'focus/popstate/nav Event args do NOT drop active full block');
+  assert.ok(appliedToBlocker.every(s => s && s.extensionEnabled === true), 'Never passes DOM Event to blocker applyAllSettings');
+
+  // 3. youtubeObserver checkHomeRedirect handles cold start when __iytBlocker.getSettings() is null & respects limitHomeFeed
+  const redirects = [];
+  let blockerCachedSettings = null;
+  const yoCtx = vm.createContext({
+    location: { pathname: '/', search: '', replace: url => redirects.push(url) },
+    document: {
+      readyState: 'loading',
+      addEventListener() {},
+      querySelector: () => null
+    },
+    window: {
+      __iytBlocker: { getSettings: () => blockerCachedSettings, applyAllSettings: async () => {} },
+      addEventListener() {}
+    },
+    IYT_Policy: env.policy,
+    IYT_ContentHub: { getSettings: async () => ({ ...env.manager.getDefaultSettings(), blockHomeFeed: true, limitHomeFeed: false, homeRedirect: 'subscriptions' }) },
+    setTimeout: () => 1, clearTimeout() {}, console
+  });
+  yoCtx.window.window = yoCtx.window;
+  const yoSrc = source('content/youtubeObserver.js');
+  const checkHomeFn = yoSrc.slice(yoSrc.indexOf('const HOME_REDIRECTS'), yoSrc.indexOf('function waitFor('));
+  vm.runInContext(checkHomeFn, yoCtx);
+  assert.equal(await yoCtx.checkHomeRedirect(), true, 'Redirects cold-start Home even when __iytBlocker.getSettings() is null');
+  assert.deepEqual(redirects, ['/feed/subscriptions']);
+
+  blockerCachedSettings = { ...env.manager.getDefaultSettings(), blockHomeFeed: true, limitHomeFeed: true, homeRedirect: 'subscriptions' };
+  assert.equal(await yoCtx.checkHomeRedirect(), false, 'Does not redirect Home away when limitHomeFeed is enabled');
+
+  // 4. Analytics getChannelTag matches mobile display name & timerToast updates exemption on late yt-page-data-updated + day rollover
+  const analyticsState = {
+    analytics: {
+      channels: {
+        '@mitocw': { name: 'MIT OpenCourseWare', tag: 'study', seconds: 500 }
+      },
+      dailyHistory: {},
+      streaks: { focusStreak: 0, lastFocusDay: '', longestStreak: 0 }
+    }
+  };
+  const aCtx = vm.createContext({
+    console, Promise,
+    browser: { storage: { local: { get: async k => ({ [k]: analyticsState[k] }), set: async () => {} } }, runtime: { id: 'ext' } },
+    StorageManager: {}
+  });
+  vm.runInContext(source('utils/analytics.js'), aCtx);
+  assert.equal(await aCtx.IYT_Analytics.getChannelTag('MIT OpenCourseWare', 'MIT OpenCourseWare'), 'study', 'Falls back to channel display name for mobile m.youtube.com');
+
+  let domChannel = { id: '@random', name: 'Random Clips' };
+  let dayStr = '2026-11-29';
+  let timerSettings = Object.assign(env.manager.getDefaultSettings(), {
+    dailyLimit: { enabled: true, limitMinutes: 1, warningEnabled: false, resetHour: 4 },
+    exemptStudyChannels: true,
+    stats: { todayWatchSeconds: 120, lastStatsReset: '2026-11-29', limitDismissedToday: false }
+  });
+  let now = 0, intervalSeq = 0;
+  const tIntervals = new Map(), tNodes = new Map(), tDocEvents = {};
+  function mkEl() {
+    return {
+      children: [], style: {}, classList: { add() {}, remove() {} }, listeners: {},
+      setAttribute() {}, getAttribute() { return null; }, querySelector() { return null; }, closest() { return null; },
+      append(...c) { c.forEach(x => this.appendChild(x)); },
+      appendChild(c) { this.children.push(c); c.parentElement = this; if (c.id) tNodes.set(c.id, c); },
+      addEventListener(n, fn) { (this.listeners[n] ||= new Set()).add(fn); },
+      removeEventListener(n, fn) { this.listeners[n]?.delete(fn); },
+      remove() { if (this.id) tNodes.delete(this.id); }
+    };
+  }
+  const tPlayer = mkEl();
+  const tVideo = Object.assign(mkEl(), {
+    isConnected: true, paused: false, seeking: false, readyState: 4,
+    currentTime: 0, duration: 600, playbackRate: 1, ended: false
+  });
+  tVideo.closest = () => tPlayer;
+  tVideo.pause = () => { tVideo.paused = true; };
+  tVideo.play = async () => { tVideo.paused = false; };
+  const tLoc = { pathname: '/watch', search: '?v=delayed1234', href: 'https://www.youtube.com/watch?v=delayed1234' };
+  const tCtx = vm.createContext({
+    document: {
+      visibilityState: 'visible',
+      body: mkEl(),
+      addEventListener: (n, fn) => { (tDocEvents[n] ||= []).push(fn); },
+      getElementById: id => tNodes.get(id),
+      createElement: tag => Object.assign(mkEl(), { tagName: tag }),
+      querySelectorAll: () => [tVideo],
+      querySelector: sel => sel.includes('video-owner-renderer')
+        ? { textContent: domChannel.name, href: `https://www.youtube.com/${domChannel.id}`, closest: () => ({ href: `https://www.youtube.com/${domChannel.id}` }) }
+        : sel === '#movie_player' ? tPlayer : sel.includes('video') && !sel.includes('.ad') ? tVideo : null
+    },
+    window: { location: tLoc, addEventListener() {}, removeEventListener() {} },
+    location: tLoc, console, crypto: crypto.webcrypto, URLSearchParams, URL,
+    IYT_Policy: env.policy,
+    IYT_Licensing: { isPro: async () => true },
+    IYT_Analytics: aCtx.IYT_Analytics,
+    I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
+    StorageManager: {
+      getTodayString: () => dayStr,
+      getSettings: async () => clone({ ...timerSettings, stats: { ...timerSettings.stats, lastStatsReset: dayStr } })
+    },
+    performance: { now: () => now },
+    getComputedStyle: () => ({ position: 'relative' }),
+    requestAnimationFrame: fn => fn(),
+    setInterval: fn => { const id = ++intervalSeq; tIntervals.set(id, fn); return id; },
+    clearInterval: id => tIntervals.delete(id),
+    setTimeout: fn => ++intervalSeq,
+    clearTimeout() {},
+    browser: { storage: { onChanged: { addListener() {} } }, runtime: { id: 'ext', sendMessage() {}, onMessage: { addListener() {} } } }
+  });
+  vm.runInContext(source('content/timerToast.js'), tCtx);
+  await tCtx.window.__iytTimer.attach();
+  assert.equal(tVideo.paused, true, 'Initially pauses with exhausted budget while owner DOM is still stale non-Study channel');
+  assert.ok(tNodes.has('iyt-limit-overlay'));
+
+  // Polymer finishes rendering real Study owner DOM & fires yt-page-data-updated
+  domChannel = { id: '@mitocw', name: 'MIT OpenCourseWare' };
+  for (const fn of tDocEvents['yt-page-data-updated'] || []) fn();
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(tNodes.has('iyt-limit-overlay'), false, 'Removes limit overlay once late yt-page-data-updated resolves Study channel');
+
+  // Switch back to Leisure so overlay shows again, then cross resetHour while paused & wake tab
+  domChannel = { id: '@random', name: 'Random Clips' };
+  for (const fn of tDocEvents['yt-page-data-updated'] || []) fn();
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(tNodes.has('iyt-limit-overlay'), 'Restores limit overlay on non-Study channel');
+
+  dayStr = '2026-11-30';
+  timerSettings.stats.todayWatchSeconds = 0;
+  for (const fn of tDocEvents.visibilitychange || []) fn();
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(tNodes.has('iyt-limit-overlay'), false, 'Clears yesterday limit overlay on visibility wake after resetHour rollover');
+
+  // 5. Blocker needsCardObservation stays enabled for active study_allowlist even when enableQuickBlock is false
+  const bSrc = source('content/blocker.js');
+  const needsObsCode = bSrc.slice(bSrc.indexOf('function needsCardObservation()'), bSrc.indexOf('function configureDomObserver()'));
+  const obsCtx = vm.createContext({
+    _settings: { extensionEnabled: true, enableQuickBlock: false, neutralThumbnails: false, filterMode: 'allowlist', channelAllowlist: [], keywordAllowlist: [] },
+    isEffectiveActive: () => true,
+    isStudyAllowlistScheduleActive: () => true
+  });
+  vm.runInContext(needsObsCode, obsCtx);
+  assert.equal(obsCtx.needsCardObservation(), true, 'Keeps DOM card observer active for study_allowlist even without quick-block or manual allowlists');
+
+  // 6. Disabling intentGate or changing scope to tab clears stale storage.local intentSession
+  const removedKeys = [];
+  const stateWithSiteIntent = {
+    settings: { ...env.manager.getDefaultSettings(), intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 0, scope: 'site' } },
+    intentSession: { cleared: true, goal: 'Old goal' }
+  };
+  const intentStore = {
+    async get(keys) {
+      if (typeof keys === 'string') return { [keys]: clone(stateWithSiteIntent[keys]) };
+      if (Array.isArray(keys)) return Object.fromEntries(keys.map(k => [k, clone(stateWithSiteIntent[k])]));
+      return clone(stateWithSiteIntent);
+    },
+    async set(patch) { Object.assign(stateWithSiteIntent, clone(patch)); },
+    async remove(keys) {
+      for (const k of (Array.isArray(keys) ? keys : [keys])) {
+        removedKeys.push(k);
+        delete stateWithSiteIntent[k];
+      }
+    }
+  };
+  const intentEnvCtx = vm.createContext({
+    console, crypto, Promise,
+    browser: { storage: { local: intentStore } }
+  });
+  vm.runInContext(source('utils/policy.js') + source('utils/schema.js') + source('utils/storage.js'), intentEnvCtx);
+  await intentEnvCtx.StorageManager.execute({ op: 'nested', parentKey: 'intentGate', childKey: 'enabled', value: false });
+  assert.ok(removedKeys.includes('intentSession'), 'Clearing intentGate removes stale cross-tab intentSession so re-enabling does not fail open');
 });
 
 

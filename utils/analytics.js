@@ -411,11 +411,23 @@ const IYT_Analytics = (() => {
     return result;
   }
 
-  /** Get the stored tag ('study' | 'leisure' | 'unassigned') for a channel ID. */
-  async function getChannelTag(channelId) {
+  /** Get the stored tag ('study' | 'leisure' | 'unassigned') for a channel ID or name fallback. */
+  async function getChannelTag(channelId, channelName = null) {
     const id = sanitiseChannelId(channelId);
     const data = await _read();
-    return data.channels?.[id]?.tag || 'unassigned';
+    const directTag = data.channels?.[id]?.tag;
+    if (directTag && directTag !== 'unassigned') return directTag;
+    const idLower = id.toLowerCase();
+    const cleanName = typeof channelName === 'string' ? channelName.trim().toLowerCase() : '';
+    for (const [storedId, ch] of Object.entries(data.channels || {})) {
+      if (!ch?.tag || ch.tag === 'unassigned') continue;
+      if (storedId.toLowerCase() === idLower) return ch.tag;
+      if (cleanName && cleanName !== 'unknown'
+        && ((typeof ch.name === 'string' && ch.name.trim().toLowerCase() === cleanName) || storedId.toLowerCase() === cleanName)) {
+        return ch.tag;
+      }
+    }
+    return directTag || 'unassigned';
   }
 
   /** Return unique channel IDs and display names tagged as 'study'. */
