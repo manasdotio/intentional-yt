@@ -4,25 +4,64 @@ html body #iyt-video-session-overlay {
   inset: auto 16px 24px !important;
   z-index: 2147483647 !important;
   box-sizing: border-box !important;
-  max-width: 520px !important;
+  max-width: 480px !important;
   margin-inline: auto !important;
-  padding: 20px !important;
-  border: 1px solid #727780 !important;
-  border-radius: 12px !important;
-  background: #fff !important;
-  color: #17191d !important;
-  box-shadow: 0 4px 24px #0003 !important;
-  font: 15px/1.5 system-ui, sans-serif !important;
+  padding: 20px 22px !important;
+  border: 0.5px solid rgba(60, 60, 67, 0.16) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  color: #000000 !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.16), inset 0 0.5px 0 rgba(255, 255, 255, 0.9) !important;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif !important;
+  -webkit-font-smoothing: antialiased !important;
 }
-html body #iyt-video-session-overlay h2 { margin: 0 0 8px !important; font-size: 18px !important; }
-html body #iyt-video-session-overlay p { margin: 0 0 12px !important; overflow-wrap: anywhere !important; }
-html body #iyt-video-session-overlay button { padding: 10px 14px !important; border: 0 !important; border-radius: 8px !important; background: #0056b3 !important; color: #fff !important; font: inherit !important; cursor: pointer !important; }
+html body #iyt-video-session-overlay h2 {
+  margin: 0 0 6px !important;
+  font-size: 17px !important;
+  font-weight: 650 !important;
+  letter-spacing: -0.02em !important;
+}
+html body #iyt-video-session-overlay p {
+  margin: 0 0 14px !important;
+  overflow-wrap: anywhere !important;
+  color: rgba(60, 60, 67, 0.78) !important;
+}
+html body #iyt-video-session-overlay button {
+  padding: 9px 16px !important;
+  border: 0 !important;
+  border-radius: 9999px !important;
+  background: #007AFF !important;
+  color: #fff !important;
+  font: inherit !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: opacity 140ms ease, transform 140ms ease !important;
+}
+html body #iyt-video-session-overlay button:hover { opacity: 0.92 !important; }
+html body #iyt-video-session-overlay button:active { transform: scale(0.98) !important; }
 html body #iyt-video-session-overlay button:focus-visible { outline: 3px solid #007aff !important; outline-offset: 3px !important; }
 html body #iyt-video-session-overlay button[hidden] { display: none !important; }
 @media (prefers-color-scheme: dark) {
-  html body #iyt-video-session-overlay { background: #222228 !important; color: #f3f3f7 !important; }
+  html body #iyt-video-session-overlay {
+    background: rgba(28, 28, 30, 0.90) !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+  html body #iyt-video-session-overlay p { color: rgba(235, 235, 245, 0.74) !important; }
+  html body #iyt-video-session-overlay button { background: #0A84FF !important; }
 }
-html[dark] body #iyt-video-session-overlay { background: #222228 !important; color: #f3f3f7 !important; }
+html[dark] body #iyt-video-session-overlay {
+  background: rgba(28, 28, 30, 0.90) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.45), inset 0 0.5px 0 rgba(255, 255, 255, 0.12) !important;
+}
+html[dark] body #iyt-video-session-overlay p { color: rgba(235, 235, 245, 0.74) !important; }
+html[dark] body #iyt-video-session-overlay button { background: #0A84FF !important; }
 
 /* Narrow cold-start shield: released after authoritative settings are applied. */
 html:not([data-iyt-ready]) ytd-browse[page-subtype="home"]:not(:has(ytd-c4-tabbed-header-renderer, yt-page-header-renderer, #channel-header, #channel-header-container, ytd-channel-video-player-renderer, #channel-header-fixture, #channel-tabs-fixture)) ytd-rich-grid-renderer,

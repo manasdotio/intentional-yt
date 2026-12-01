@@ -212,7 +212,7 @@ async function toggleScheduleProfile(profileKey) {
     const existing = schedules[existingIdx];
     existing.enabled = !existing.enabled;
     if (existing.enabled) schedBlocking.enabled = true;
-    showToast(existing.enabled ? `${prof.label} enabled! ✦` : `${prof.label} paused`);
+    showToast(existing.enabled ? `${prof.label} enabled` : `${prof.label} paused`);
   } else {
     schedules.push({
       id: prof.id,
@@ -224,7 +224,7 @@ async function toggleScheduleProfile(profileKey) {
       enabled: true
     });
     schedBlocking.enabled = true;
-    showToast(`${prof.label} profile activated! ✦`);
+    showToast(`${prof.label} profile activated`);
   }
 
   schedBlocking.schedules = schedules;

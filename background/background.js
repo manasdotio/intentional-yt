@@ -185,6 +185,9 @@ setupContextMenus();
 
 browser.runtime.onStartup.addListener(() => {
   browser.storage?.local?.remove?.('intentSession')?.catch?.(() => {});
+  if (typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.validate === 'function') {
+    IYT_Licensing.validate().catch(() => {});
+  }
   reconcile(true).catch(console.error);
 });
 // Starts the seven-day wait on install, or on first run of this version for

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { APP_CONFIG } from '../config/constants'
+import { APP_CONFIG, getDodoCheckoutUrl } from '../config/constants'
 
 const FREE_FEATURES = [
   'Zero-flash Home feed, Shorts shelves & recommendations blocking',
@@ -32,7 +32,9 @@ const PRO_FEATURES = [
   }
 ]
 
-const CHECKOUT_FALLBACK_URL = APP_CONFIG.kofiUrl || APP_CONFIG.feedbackFormUrl
+const dodoCheckoutUrl = getDodoCheckoutUrl()
+const CHECKOUT_URL = dodoCheckoutUrl || APP_CONFIG.kofiUrl || APP_CONFIG.feedbackFormUrl
+const IS_DODO_TEST_MODE = Boolean(dodoCheckoutUrl) && APP_CONFIG.dodoEnvironment === 'test_mode'
 
 export default function ProPage() {
   return (
@@ -94,12 +96,12 @@ export default function ProPage() {
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
           <a
-            href={CHECKOUT_FALLBACK_URL}
+            href={CHECKOUT_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary"
           >
-            Get Lifetime License ($14.99) ↗
+            {IS_DODO_TEST_MODE ? 'Get Lifetime License ($14.99 · Test Mode) ↗' : 'Get Lifetime License ($14.99) ↗'}
           </a>
           <a
             href={APP_CONFIG.chromeWebStoreUrl}
@@ -110,6 +112,11 @@ export default function ProPage() {
             Start Free 7-Day Trial in Extension
           </a>
         </div>
+        {dodoCheckoutUrl && (
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: '12px 0 0' }}>
+            Checkout &amp; tax handling by Dodo Payments · Includes up to 5 browser/device activations with 30-day offline grace.
+          </p>
+        )}
       </header>
 
       <section
@@ -187,7 +194,7 @@ export default function ProPage() {
         <ol style={{ margin: 0, paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px', color: 'var(--text-secondary)', fontSize: '0.93rem', lineHeight: 1.5 }}>
           <li>Install Intentional YT on Chrome, Edge, or Firefox (your 7-day Pro trial activates automatically).</li>
           <li>Open the extension popup and click the top <strong>Pro / Trial / Upgrade</strong> pill.</li>
-          <li>Paste your license key (<code>IYT-XXXX-XXXX-XXXX</code> or UUID receipt key) and click <strong>Activate</strong>—verified locally on your device.</li>
+          <li>Paste the license key from your Dodo Payments receipt or confirmation page and click <strong>Activate</strong> (verified via Dodo Payments with 30-day offline grace).</li>
         </ol>
       </section>
     </article>

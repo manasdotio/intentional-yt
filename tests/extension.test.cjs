@@ -3429,7 +3429,7 @@ test('Simple mode supports settings search, preserves main Hide Shorts switch, a
   assert.ok(storedKeywords.includes('spoiler') && storedKeywords.includes('plot twist'), 'Keyword starter pack adds spoiler filters cleanly');
 });
 
-test('licensing rejects trivial fake keys, validates signed IYT and UUID tokens, and hides reviewer key from UI', async () => {
+test('licensing rejects trivial fake keys, validates Dodo API + grace + legacy IYT tokens, and hides reviewer key from UI', async () => {
   for (const file of ['ui/popup.html', 'ui/options.html']) {
     const html = source(file);
     assert.ok(!html.includes('DEV-LIFETIME-PRO'), `${file} does not leak reviewer test key`);
@@ -3444,17 +3444,89 @@ test('licensing rejects trivial fake keys, validates signed IYT and UUID tokens,
     await assert.rejects(() => lic.activate(fakeKey), /Invalid license key|too short/, `Rejects trivial key: ${fakeKey}`);
   }
 
-  // Signed IYT-* token succeeds
+  // Signed IYT-* token succeeds offline
   const checksum = lic._checksumTag('IYT-ABCD-EFGH');
   const signedRes = await lic.activate(`IYT-ABCD-EFGH-${checksum}`);
   assert.equal(signedRes.success, true);
   assert.equal((await lic.getLicense()).isPro, true);
-
-  // Standard UUID checkout token succeeds
   await lic.deactivate();
-  const uuidRes = await lic.activate('550e8400-e29b-41d4-a716-446655440000');
-  assert.equal(uuidRes.success, true);
-  assert.equal((await lic.getLicense()).isPro, true);
+
+  // Dodo Payments online activate -> 24h validate cache -> 30-day grace -> revocation -> deactivate
+  const requests = [];
+  let validateResult = { ok: true, status: 200, data: { valid: true } };
+  let activateResult = {
+    ok: true,
+    status: 201,
+    data: {
+      id: 'lki_test_123',
+      license_key_id: 'lk_test_123',
+      product: { product_id: 'pdt_test_123', name: 'Intentional YT Lifetime Pro' }
+    }
+  };
+  let deactivateResult = { ok: true, status: 200, data: {} };
+
+  const dodoEnv = store();
+  dodoEnv.context.fetch = async (url, init) => {
+    requests.push({ url, body: JSON.parse(init.body) });
+    const handler = url.endsWith('/licenses/activate')
+      ? activateResult
+      : url.endsWith('/licenses/validate')
+        ? validateResult
+        : deactivateResult;
+    if (handler instanceof Error) throw handler;
+    return { ok: handler.ok, status: handler.status, async json() { return handler.data; } };
+  };
+  vm.runInContext(source('utils/licensing.js'), dodoEnv.context);
+  const dodoLic = dodoEnv.context.IYT_Licensing;
+
+  await dodoLic.setEnvironment('test_mode');
+  const actRes = await dodoLic.activate('550e8400-e29b-41d4-a716-446655440000');
+  assert.equal(actRes.success, true);
+  assert.equal(actRes.provider, 'dodopayments');
+  assert.equal(actRes.instanceId, 'lki_test_123');
+  assert.equal(requests[0].url, 'https://test.dodopayments.com/licenses/activate');
+  assert.equal(requests[0].body.license_key, '550e8400-e29b-41d4-a716-446655440000');
+  assert.equal((await dodoLic.getLicense()).isPro, true);
+
+  // Within 24h, validate() uses cache without making a network request
+  const cachedVal = await dodoLic.validate();
+  assert.equal(cachedVal.valid, true);
+  assert.equal(cachedVal.cached, true);
+  assert.equal(requests.length, 1);
+
+  // Past 24h, network outage preserves 30-day offline grace
+  dodoEnv.state.proLicense.lastValidatedAt = Date.now() - (25 * 60 * 60 * 1000);
+  validateResult = new Error('Offline');
+  const graceVal = await dodoLic.validate();
+  assert.equal(graceVal.valid, true);
+  assert.equal(graceVal.offlineGrace, true);
+  assert.equal((await dodoLic.getLicense()).isPro, true);
+
+  // Past 30-day offline grace, getLicense() fails closed
+  dodoEnv.state.proLicense.lastValidatedAt = Date.now() - (31 * 24 * 60 * 60 * 1000);
+  const expiredGraceLic = await dodoLic.getLicense();
+  assert.equal(expiredGraceLic.isPro, false);
+  assert.equal(expiredGraceLic.graceExpired, true);
+
+  // Explicit valid: false revokes stored license immediately
+  dodoEnv.state.proLicense.lastValidatedAt = Date.now() - (25 * 60 * 60 * 1000);
+  validateResult = { ok: true, status: 200, data: { valid: false } };
+  const revokedVal = await dodoLic.validate({ force: true });
+  assert.equal(revokedVal.valid, false);
+  assert.equal(revokedVal.revoked, true);
+  assert.equal(dodoEnv.state.proLicense, undefined);
+
+  // Re-activate then handle 422 activation limit and clean deactivation
+  await dodoLic.setEnvironment('live_mode');
+  await dodoLic.activate('550e8400-e29b-41d4-a716-446655440000');
+  assert.equal(requests.at(-1).url, 'https://live.dodopayments.com/licenses/activate');
+  await dodoLic.deactivate();
+  assert.equal(requests.at(-1).url, 'https://live.dodopayments.com/licenses/deactivate');
+  assert.equal(requests.at(-1).body.license_key_instance_id, 'lki_test_123');
+  assert.equal(dodoEnv.state.proLicense, undefined);
+
+  activateResult = { ok: false, status: 422, data: { message: 'Activation limit reached' } };
+  await assert.rejects(() => dodoLic.activate('550e8400-e29b-41d4-a716-446655440000'), /Activation limit reached/);
 });
 
 test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and ships /pro site page', async () => {
@@ -3465,7 +3537,9 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
     assert.ok(html.includes('id="pro-trial-trust-text"'), `${file} includes dynamic trial trust pill`);
   }
   assert.ok(fs.existsSync(path.join(root, 'app/(site)/pro/page.jsx')), '/pro Next.js route exists');
+  assert.ok(fs.existsSync(path.join(root, 'app/(site)/pro/success/page.jsx')), '/pro/success Next.js route exists');
   assert.ok(fs.existsSync(path.join(root, 'src/components/ProPage.jsx')), 'ProPage component exists');
+  assert.ok(fs.existsSync(path.join(root, 'src/components/ProSuccessPage.jsx')), 'ProSuccessPage component exists');
 
   let currentLicense = { isPro: true, isTrial: true, trialExpired: false, daysLeft: 5, licenseKey: null };
   const nodes = new Map();
@@ -3485,7 +3559,13 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   }
   for (const id of [
     'btn-header-pro', 'hd-pro-text', 'btn-sidebar-pro', 'sidebar-pro-text',
-    'settings-pro-badge', 'settings-pro-sub', 'pro-active-banner', 'pro-active-title',
+    'settings-pro-badge', 'settings-pro-sub', 'modal-pro-license',
+    'pro-member-workspace', 'pro-upgrade-section', 'pro-modal-subtitle',
+    'pro-member-provider', 'pro-member-protections', 'pro-member-today',
+    'pro-member-streak', 'pro-status-intent', 'pro-status-study',
+    'pro-status-lock', 'pro-status-analytics', 'pro-member-key-meta',
+    'pro-member-device-meta', 'btn-dismiss-pro-modal',
+    'pro-active-banner', 'pro-active-title', 'pro-personal-proof',
     'pro-active-masked-key', 'pro-license-entry-wrap', 'btn-deactivate-license',
     'pro-modal-status-pill', 'pro-buy-btn-title', 'pro-buy-btn-sub',
     'pro-trial-trust-text', 'pro-anchor-heading', 'pro-anchor-sub',
@@ -3497,7 +3577,15 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   const ctx = vm.createContext({
     console, Promise, Number, String, Boolean, Math, Set,
     document: { body: bodyEl },
-    _s: { blockShorts: true, stats: { todayWatchSeconds: 180 } },
+    _s: {
+      blockShorts: true,
+      intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 20 },
+      exemptStudyChannels: true,
+      leisureLimitMinutes: 20,
+      dailyLimit: { enabled: true, limitMinutes: 45 },
+      focusLock: { enabled: true, unlockType: 'phrase' },
+      stats: { todayWatchSeconds: 180 }
+    },
     _SHIELD_BOOL_KEYS: ['blockShorts'],
     fmtTime: s => `${Math.round(s / 60)} min`,
     t: k => k,
@@ -3515,14 +3603,47 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   assert.equal(nodes.get('hd-pro-text').textContent, 'TRIAL · 5D');
   assert.equal(nodes.get('pro-trial-trust-text').textContent, '5d Left in Free Trial');
   assert.equal(bodyEl.classList.contains('is-pro-user'), true);
+  assert.equal(bodyEl.classList.contains('is-trial-user'), true);
+  assert.equal(nodes.get('pro-member-workspace').style.display, 'none');
+  assert.equal(nodes.get('pro-upgrade-section').style.display, 'flex');
+  assert.equal(nodes.get('pro-personal-proof').style.display, 'none');
   assert.equal(nodes.get('btn-chart-tab-hours').classList.contains('is-pro-locked'), false);
 
-  // 2. Trial expired state
+  // 2. Paid Lifetime Pro state (Apple member workspace, clean tabs without upgrade badges)
+  currentLicense = {
+    isPro: true,
+    isTrial: false,
+    trialExpired: false,
+    provider: 'dodopayments',
+    licenseKey: 'DODO-84A9-99F1-428C',
+    activatedAt: Date.now()
+  };
+  await ctx.renderProState();
+  assert.equal(nodes.get('hd-pro-text').textContent, 'PRO');
+  assert.equal(nodes.get('sidebar-pro-text').textContent, 'Pro');
+  assert.equal(nodes.get('settings-pro-badge').textContent, 'Lifetime');
+  assert.equal(bodyEl.classList.contains('is-pro-user'), true);
+  assert.equal(bodyEl.classList.contains('is-trial-user'), false);
+  assert.equal(nodes.get('modal-pro-license').classList.contains('is-member-view'), true);
+  assert.equal(nodes.get('pro-member-workspace').style.display, 'flex');
+  assert.equal(nodes.get('pro-upgrade-section').style.display, 'none');
+  assert.equal(nodes.get('pro-status-intent').textContent, '5s · 20m');
+  assert.equal(nodes.get('pro-status-study').textContent, '20m leisure');
+  assert.equal(nodes.get('pro-status-lock').textContent, 'Phrase Lock');
+  assert.equal(nodes.get('pro-member-key-meta').textContent, 'Key ••••-••••-428C');
+  assert.equal(nodes.get('btn-dismiss-pro-modal').textContent, 'Done');
+
+  // 3. Trial expired state
   currentLicense = { isPro: false, isTrial: false, trialExpired: true, daysLeft: 0, licenseKey: null };
   await ctx.renderProState();
   assert.equal(nodes.get('hd-pro-text').textContent, 'UPGRADE');
   assert.equal(nodes.get('pro-trial-trust-text').textContent, '7-Day Free Trial Ended');
   assert.equal(bodyEl.classList.contains('is-pro-user'), false);
+  assert.equal(bodyEl.classList.contains('is-trial-user'), false);
+  assert.equal(nodes.get('modal-pro-license').classList.contains('is-member-view'), false);
+  assert.equal(nodes.get('pro-member-workspace').style.display, 'none');
+  assert.equal(nodes.get('pro-upgrade-section').style.display, 'flex');
+  assert.equal(nodes.get('pro-personal-proof').style.display, 'flex');
   assert.equal(nodes.get('btn-chart-tab-hours').classList.contains('is-pro-locked'), true);
   assert.equal(nodes.get('btn-export-csv').classList.contains('is-pro-locked'), true);
 });
@@ -4226,6 +4347,144 @@ test('edge cases: scheduledBlocker ignores Event args, checkHomeRedirect handles
   await intentEnvCtx.StorageManager.execute({ op: 'nested', parentKey: 'intentGate', childKey: 'enabled', value: false });
   assert.ok(removedKeys.includes('intentSession'), 'Clearing intentGate removes stale cross-tab intentSession so re-enabling does not fail open');
 });
+
+test('appearancePreset validates schema, gates Pro updates, syncs DOM attributes cleanly, and falls back visually for free users', async () => {
+  // 1. Schema validation & defaults
+  const state = { settings: null, usage: null };
+  const store = {
+    async get(keys) {
+      if (typeof keys === 'string') return keys in state && state[keys] !== null ? { [keys]: clone(state[keys]) } : {};
+      return { settings: state.settings ? clone(state.settings) : undefined, usage: state.usage ? clone(state.usage) : undefined };
+    },
+    async set(patch) { Object.assign(state, clone(patch)); },
+    async remove() {}
+  };
+  const ctx = vm.createContext({
+    console, crypto, Promise,
+    browser: { storage: { local: store } }
+  });
+  vm.runInContext(source('utils/policy.js') + source('utils/schema.js') + source('utils/storage.js'), ctx);
+  ctx.StorageManager._background = true;
+
+  assert.equal(ctx.StorageManager.getDefaultSettings().appearancePreset, 'default');
+  assert.equal(ctx.IYT_validate({}, true).appearancePreset, 'default');
+  assert.equal(ctx.IYT_validate({ appearancePreset: 'paper' }, true).appearancePreset, 'paper');
+  assert.throws(() => ctx.IYT_validate({ appearancePreset: 'gold' }, true), /appearancePreset/);
+
+  // 2. Central StorageManager Pro gate + persistence
+  await assert.rejects(
+    () => ctx.StorageManager.execute({ op: 'update', updates: { appearancePreset: 'graphite' } }, { isPro: async () => false }),
+    err => err.code === 'PRO_REQUIRED'
+  );
+  let current = await ctx.StorageManager.getSettings();
+  assert.equal(current.appearancePreset, 'default');
+
+  await assert.rejects(
+    () => ctx.StorageManager.execute({ op: 'update', updates: { appearancePreset: 'neon' } }, { isPro: async () => true }),
+    /Invalid appearance preset/
+  );
+
+  current = await ctx.StorageManager.execute({ op: 'update', updates: { appearancePreset: 'zen' } }, { isPro: async () => true });
+  assert.equal(current.appearancePreset, 'zen');
+
+  current = await ctx.StorageManager.execute({ op: 'update', updates: { appearancePreset: 'default' } }, { isPro: async () => false });
+  assert.equal(current.appearancePreset, 'default');
+
+  // 3. UI DOM attribute toggling, Pro visual fallback, and chip state
+  const popupHtml = source('ui/popup.html');
+  const optionsHtml = source('ui/options.html');
+  for (const preset of ['default', 'paper', 'graphite', 'zen']) {
+    assert.ok(popupHtml.includes(`data-preset="${preset}"`), `popup.html has ${preset} finish chip`);
+    assert.ok(optionsHtml.includes(`data-preset="${preset}"`), `options.html has ${preset} finish chip`);
+  }
+
+  const popupSrc = source('ui/popup.js');
+  const themeFnSlice = popupSrc.slice(
+    popupSrc.indexOf('const VALID_APPEARANCE_PRESETS'),
+    popupSrc.indexOf('function localizeDOM()')
+  );
+  const settingsTabSlice = popupSrc.slice(
+    popupSrc.indexOf('function renderSettingsTab(s)'),
+    popupSrc.indexOf('function renderAll(s)')
+  );
+
+  function makeClassList(initial = []) {
+    const set = new Set(initial);
+    return {
+      toggle: (name, force) => {
+        if (force === undefined) {
+          if (set.has(name)) { set.delete(name); return false; }
+          set.add(name); return true;
+        }
+        if (force) set.add(name); else set.delete(name);
+        return Boolean(force);
+      },
+      contains: (name) => set.has(name)
+    };
+  }
+  function makeChip(preset) {
+    const attrs = { 'data-preset': preset, 'aria-checked': 'false', 'aria-disabled': 'false' };
+    return {
+      classList: makeClassList(),
+      getAttribute: (k) => (k in attrs ? attrs[k] : null),
+      setAttribute: (k, v) => { attrs[k] = String(v); },
+      _attrs: attrs
+    };
+  }
+  const rootAttrs = {};
+  const chips = ['default', 'paper', 'graphite', 'zen'].map(makeChip);
+  const descEl = { textContent: '' };
+  const langEl = { value: 'auto' };
+  const themeEl = { value: 'auto' };
+  const groupEl = { querySelectorAll: () => chips };
+  const elements = {
+    'appearance-presets-group': groupEl,
+    'appearance-preset-desc': descEl,
+    'select-userLanguage': langEl,
+    'select-themeMode': themeEl
+  };
+
+  const uiCtx = vm.createContext({
+    _s: { userLanguage: 'en', themeMode: 'dark', appearancePreset: 'paper' },
+    $: (id) => elements[id] || null,
+    document: {
+      documentElement: {
+        setAttribute: (k, v) => { rootAttrs[k] = String(v); },
+        removeAttribute: (k) => { delete rootAttrs[k]; },
+        getAttribute: (k) => rootAttrs[k] ?? null
+      }
+    }
+  });
+  vm.runInContext(themeFnSlice + '\n' + settingsTabSlice, uiCtx);
+
+  // Free state falls back visually to default while preserving _s.appearancePreset
+  uiCtx.syncProAppearance(false);
+  assert.equal(rootAttrs['data-theme'], 'dark');
+  assert.equal(rootAttrs['data-appearance'], undefined, 'Free users do not receive non-default data-appearance attribute');
+  assert.equal(chips[0].classList.contains('is-selected'), true);
+  assert.equal(chips[1].classList.contains('is-locked'), true);
+  assert.equal(chips[0].classList.contains('is-locked'), false);
+  assert.equal(uiCtx._s.appearancePreset, 'paper', 'Saved preset is preserved cleanly during Free fallback');
+
+  // Pro state restores saved preset immediately
+  uiCtx.syncProAppearance(true);
+  assert.equal(rootAttrs['data-theme'], 'dark');
+  assert.equal(rootAttrs['data-appearance'], 'paper');
+  assert.equal(chips[1].classList.contains('is-selected'), true);
+  assert.equal(chips[1]._attrs['aria-checked'], 'true');
+  assert.equal(chips.every(c => !c.classList.contains('is-locked')), true);
+  assert.match(descEl.textContent, /stationery|archival/i);
+
+  // Auto mode removes data-theme while preserving Pro appearance
+  uiCtx._s.themeMode = 'auto';
+  uiCtx._s.appearancePreset = 'zen';
+  uiCtx.renderSettingsTab(uiCtx._s);
+  uiCtx.applyTheme('auto', 'zen');
+  assert.equal(rootAttrs['data-theme'], undefined);
+  assert.equal(rootAttrs['data-appearance'], 'zen');
+  assert.equal(chips[3].classList.contains('is-selected'), true);
+});
+
 
 
 

@@ -29,6 +29,7 @@ class StorageManager {
       videoSession: null,
       userLanguage: 'auto',
       themeMode: 'auto',
+      appearancePreset: 'default',
 
       blockHomeFeed: true,
       blockChannelHome: false,
@@ -241,6 +242,7 @@ class StorageManager {
         if (!command.updates || typeof command.updates !== 'object' || Array.isArray(command.updates)) throw new Error('Invalid update');
         for (const [key, value] of Object.entries(command.updates)) {
           if (['stats','videoSession','__proto__','prototype','constructor'].includes(key)) throw new Error('Invalid update key');
+          if (key === 'appearancePreset' && !['default','paper','graphite','zen'].includes(value)) throw new Error('Invalid appearance preset');
           next[key] = value;
         }
         break;
@@ -445,6 +447,11 @@ class StorageManager {
         const now = Date.now();
         settings.focusLock.pendingUnlock = { command: command.command, requestedAt: now, unlocksAt: now + lock.cooldownMinutes * 60000 };
         return commit();
+      }
+      if (command.op === 'update' && command.updates?.appearancePreset && command.updates.appearancePreset !== 'default') {
+        if (typeof context.isPro === 'function' && !await context.isPro()) {
+          const error = new Error('This feature requires Pro.'); error.code = 'PRO_REQUIRED'; throw error;
+        }
       }
       try { apply(command); }
       catch (error) { await commit(); throw error; }

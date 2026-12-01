@@ -24,7 +24,26 @@ function getMsg(key, subs, fallback) {
 const t = getMsg;
 let dismissSettingHelp = () => {};
 
-function applyTheme(themeMode) {
+const VALID_APPEARANCE_PRESETS = ['default', 'paper', 'graphite', 'zen'];
+const APPEARANCE_PRESET_DESCRIPTIONS = {
+  default: 'Crisp neutral surface palette across Light & Dark',
+  paper: 'Warm archival stationery that eases eye strain',
+  graphite: 'Cool anodized slate with refined steel accents',
+  zen: 'Pure achromatic surface with zero color distraction'
+};
+let _currentIsPro = false;
+
+function normalizeAppearancePreset(preset) {
+  return VALID_APPEARANCE_PRESETS.includes(preset) ? preset : 'default';
+}
+
+function resolveEffectiveAppearance(preset, isPro = _currentIsPro) {
+  const clean = normalizeAppearancePreset(preset);
+  return (isPro || clean === 'default') ? clean : 'default';
+}
+
+function applyTheme(themeMode, appearancePreset = (_s?.appearancePreset || 'default')) {
+  if (typeof document === 'undefined' || !document.documentElement) return;
   const mode = themeMode || 'auto';
   if (mode === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -33,6 +52,41 @@ function applyTheme(themeMode) {
   } else {
     document.documentElement.removeAttribute('data-theme');
   }
+
+  const effectivePreset = resolveEffectiveAppearance(appearancePreset);
+  if (effectivePreset === 'default') {
+    document.documentElement.removeAttribute('data-appearance');
+  } else {
+    document.documentElement.setAttribute('data-appearance', effectivePreset);
+  }
+}
+
+function renderAppearancePresets(preset = (_s?.appearancePreset || 'default'), isPro = _currentIsPro) {
+  const group = $('appearance-presets-group');
+  const activePreset = resolveEffectiveAppearance(preset, isPro);
+  if (group) {
+    group.querySelectorAll('.appearance-chip').forEach(chip => {
+      const chipPreset = chip.getAttribute('data-preset') || 'default';
+      const isSelected = chipPreset === activePreset;
+      const isLocked = !isPro && chipPreset !== 'default';
+      chip.classList.toggle('is-selected', isSelected);
+      chip.setAttribute('aria-checked', String(isSelected));
+      chip.classList.toggle('is-locked', isLocked);
+      chip.setAttribute('aria-disabled', String(isLocked));
+    });
+  }
+  const descEl = $('appearance-preset-desc');
+  if (descEl) {
+    descEl.textContent = APPEARANCE_PRESET_DESCRIPTIONS[activePreset] || APPEARANCE_PRESET_DESCRIPTIONS.default;
+  }
+}
+
+function syncProAppearance(isPro) {
+  _currentIsPro = Boolean(isPro);
+  const preset = (typeof _s !== 'undefined' && _s?.appearancePreset) ? _s.appearancePreset : 'default';
+  const mode = (typeof _s !== 'undefined' && _s?.themeMode) ? _s.themeMode : 'auto';
+  renderAppearancePresets(preset, _currentIsPro);
+  applyTheme(mode, preset);
 }
 
 function localizeDOM() {
@@ -1690,6 +1744,8 @@ function renderSettingsTab(s) {
   if (themeSel) {
     themeSel.value = s.themeMode || 'auto';
   }
+
+  renderAppearancePresets(s.appearancePreset || 'default', _currentIsPro);
 }
 
 function renderAll(s) {
@@ -1727,7 +1783,7 @@ function renderAll(s) {
     }
   }
 
-  applyTheme(s.themeMode || 'auto');
+  applyTheme(s.themeMode || 'auto', s.appearancePreset || 'default');
   renderProtectionStatus();
   renderPendingUnlockBanner();
   renderWatchBarStats(s);
@@ -1738,15 +1794,26 @@ function renderAll(s) {
 }
 
 async function renderProState() {
+  const skipValidate = Boolean(arguments[0]?.skipValidate);
   if (typeof IYT_Licensing === 'undefined') return;
   try {
     const lic = await IYT_Licensing.getLicense();
     const isPro = Boolean(lic.isPro);
     const isTrial = Boolean(lic.isTrial);
+    const isMember = isPro && !isTrial;
     const daysLeft = Number.isFinite(lic.daysLeft) ? lic.daysLeft : 7;
+
+    if (typeof syncProAppearance === 'function') syncProAppearance(isPro);
+
+    if (!skipValidate && lic.provider === 'dodopayments' && typeof IYT_Licensing.validate === 'function') {
+      IYT_Licensing.validate().then((res) => {
+        if (res && res.revoked) renderProState({ skipValidate: true }).catch(() => {});
+      }).catch(() => {});
+    }
 
     if (typeof document !== 'undefined' && document.body?.classList) {
       document.body.classList.toggle('is-pro-user', isPro);
+      document.body.classList.toggle('is-trial-user', isTrial);
     }
 
     // Visual lock state on Pro analytics buttons/cards for non-Pro users
@@ -1784,12 +1851,15 @@ async function renderProState() {
         if (sidebarText) sidebarText.textContent = `Trial (${daysLeft}d)`;
       } else if (isPro) {
         sidebarBtn.title = 'Intentional YT Lifetime Pro Active';
-        if (sidebarText) sidebarText.textContent = 'Pro Active';
+        if (sidebarText) sidebarText.textContent = 'Pro';
       } else {
         sidebarBtn.title = lic.trialExpired ? 'Trial Ended · Unlock Lifetime Pro' : 'Unlock Lifetime Pro Features';
         if (sidebarText) sidebarText.textContent = 'Get Pro';
       }
     }
+
+    const cleanKey = lic.licenseKey || '';
+    const last4 = cleanKey.length >= 4 ? cleanKey.slice(-4) : cleanKey;
 
     // 3. Settings Membership Row
     const settingsBadge = $('settings-pro-badge');
@@ -1800,7 +1870,7 @@ async function renderProState() {
       if (isTrial) {
         settingsBadge.textContent = `7-Day Trial (${daysLeft}d left)`;
       } else if (isPro) {
-        settingsBadge.textContent = 'Pro Active';
+        settingsBadge.textContent = 'Lifetime';
       } else {
         settingsBadge.textContent = lic.trialExpired ? 'Free (Trial Ended)' : 'Free';
       }
@@ -1809,13 +1879,25 @@ async function renderProState() {
       if (isTrial) {
         settingsSub.textContent = 'All Pro features active on this device · Zero card required · Falls back to Free Forever after trial';
       } else if (isPro) {
-        settingsSub.textContent = t('membership_pro_description');
+        settingsSub.textContent = last4
+          ? `Lifetime license active on this device · Key ••••-${last4} · 100% local`
+          : (t('membership_pro_description') || 'Lifetime license active on this device · 100% local');
       } else {
         settingsSub.textContent = t('membership_free_description');
       }
     }
 
-    // 4. Pro Modal State & Honest Trial Summary
+    // 4. Pro Modal State: Member Workspace (Paid Lifetime) vs Upgrade Sheet (Trial / Free)
+    const modal = $('modal-pro-license');
+    const memberWorkspace = $('pro-member-workspace');
+    const upgradeSection = $('pro-upgrade-section');
+    const modalSubtitle = $('pro-modal-subtitle');
+    const dismissBtn = $('btn-dismiss-pro-modal');
+    if (modal?.classList) modal.classList.toggle('is-member-view', isMember);
+    if (memberWorkspace) memberWorkspace.style.display = isMember ? 'flex' : 'none';
+    if (upgradeSection) upgradeSection.style.display = isMember ? 'none' : 'flex';
+    if (dismissBtn) dismissBtn.textContent = isMember ? 'Done' : 'Close';
+
     const activeBanner = $('pro-active-banner');
     const bannerTitle = $('pro-active-title');
     const maskedKeyEl = $('pro-active-masked-key');
@@ -1825,15 +1907,22 @@ async function renderProState() {
     const buyBtnTitle = $('pro-buy-btn-title');
     const buyBtnSub = $('pro-buy-btn-sub');
     const trustTrialText = $('pro-trial-trust-text');
+    const anchorCard = $('pro-personal-proof');
     const anchorHeading = $('pro-anchor-heading');
     const anchorSub = $('pro-anchor-sub');
 
     const activeProtections = _s ? _SHIELD_BOOL_KEYS.filter(k => _s[k]).length : 0;
     const todaySecs = _s?.stats?.todayWatchSeconds || 0;
+    if (anchorCard) {
+      anchorCard.style.display = isTrial ? 'none' : 'flex';
+    }
     if (anchorHeading && anchorSub) {
       if (isTrial) {
         anchorHeading.textContent = `${daysLeft} day${daysLeft === 1 ? '' : 's'} left in your local Pro trial`;
         anchorSub.textContent = `${activeProtections} active protections · ${fmtTime(todaySecs)} tracked today on this device.`;
+      } else if (lic.graceExpired && !isPro) {
+        anchorHeading.textContent = 'Offline license verification expired';
+        anchorSub.textContent = 'Connect to the internet or re-activate your Dodo Payments license key to restore Pro access.';
       } else if (lic.trialExpired && !isPro) {
         anchorHeading.textContent = 'Your 7-day Pro trial has ended';
         anchorSub.textContent = `${activeProtections} core rules remain active forever. Upgrade once to unlock Intent Gate, Study exemptions & Analytics.`;
@@ -1851,8 +1940,118 @@ async function renderProState() {
     }
 
     if (modalStatusPill) {
-      modalStatusPill.textContent = isTrial ? `${daysLeft}-DAY TRIAL ACTIVE` : (isPro ? 'LIFETIME ACTIVE' : 'LIFETIME ACCESS');
+      modalStatusPill.textContent = isTrial ? `${daysLeft}-DAY TRIAL ACTIVE` : (isPro ? 'LIFETIME' : 'LIFETIME ACCESS');
       modalStatusPill.classList.toggle('is-trial', isTrial);
+      modalStatusPill.classList.toggle('is-member', isMember);
+    }
+
+    if (modalSubtitle) {
+      if (isTrial) modalSubtitle.textContent = '7-day trial · All guardrails & study insights unlocked';
+      else if (isMember) modalSubtitle.textContent = 'All Pro guardrails unlocked · 100% local on this device';
+      else modalSubtitle.textContent = 'One-time upgrade · Focus guardrails & study insights';
+    }
+
+    if (isMember) {
+      const providerEl = $('pro-member-provider');
+      const protectionsEl = $('pro-member-protections');
+      const todayEl = $('pro-member-today');
+      const streakEl = $('pro-member-streak');
+      const keyMetaEl = $('pro-member-key-meta');
+      const deviceMetaEl = $('pro-member-device-meta');
+
+      if (providerEl) {
+        providerEl.textContent = lic.provider === 'dodopayments'
+          ? 'Verified · 30d grace'
+          : (lic.provider === 'dev' ? 'Developer License' : 'Offline License');
+      }
+      if (protectionsEl) protectionsEl.textContent = `${activeProtections} active`;
+      if (todayEl) todayEl.textContent = fmtTime(todaySecs);
+      if (streakEl) {
+        const cachedStreak = $('stats-streak-current')?.textContent;
+        streakEl.textContent = cachedStreak || '0d';
+      }
+
+      const statusIntent = $('pro-status-intent');
+      if (statusIntent) {
+        const intentOn = Boolean(_s?.intentGate?.enabled);
+        const dur = _s?.intentGate?.durationSeconds || 5;
+        const recheck = _s?.intentGate?.recheckMinutes || 0;
+        statusIntent.textContent = intentOn ? (recheck > 0 ? `${dur}s · ${recheck}m` : `${dur}s pause`) : 'Off';
+        statusIntent.classList?.toggle('is-on', intentOn);
+      }
+
+      const statusStudy = $('pro-status-study');
+      if (statusStudy) {
+        const studyOn = Boolean(_s?.exemptStudyChannels);
+        const leisureMin = _s?.leisureLimitMinutes || 0;
+        statusStudy.textContent = studyOn
+          ? (leisureMin > 0 && _s?.dailyLimit?.enabled ? `${leisureMin}m leisure` : 'Study ∞')
+          : 'Off';
+        statusStudy.classList?.toggle('is-on', studyOn);
+      }
+
+      const statusLock = $('pro-status-lock');
+      if (statusLock) {
+        const videoPhase = typeof IYT_Policy !== 'undefined' && typeof IYT_Policy.videoSessionPhase === 'function'
+          ? IYT_Policy.videoSessionPhase(_s)
+          : null;
+        const unlockType = _s?.focusLock?.unlockType || 'pin';
+        const lockOn = Boolean(_s?.focusLock?.enabled);
+        statusLock.classList?.remove('is-on', 'is-accent');
+        if (videoPhase) {
+          statusLock.textContent = videoPhase === 'break' ? '5m break' : '1-Video On';
+          statusLock.classList?.add('is-accent');
+        } else if (lockOn && unlockType === 'strict') {
+          statusLock.textContent = 'Strict Lock';
+          statusLock.classList?.add('is-on');
+        } else if (lockOn && (unlockType === 'phrase' || unlockType === 'both')) {
+          statusLock.textContent = unlockType === 'both' ? 'Double Vault' : 'Phrase Lock';
+          statusLock.classList?.add('is-on');
+        } else {
+          statusLock.textContent = 'Ready';
+        }
+      }
+
+      const statusAnalytics = $('pro-status-analytics');
+      if (statusAnalytics) {
+        const scoreText = $('stats-fs-score')?.textContent;
+        statusAnalytics.textContent = (scoreText && scoreText !== '--%') ? `${scoreText} Study` : 'Open Stats';
+        statusAnalytics.classList?.toggle('is-on', Boolean(scoreText && scoreText !== '--%'));
+      }
+
+      if (keyMetaEl) {
+        keyMetaEl.textContent = last4 ? `Key ••••-••••-${last4}` : 'Local License';
+      }
+      if (deviceMetaEl) {
+        const parts = [];
+        if (lic.provider === 'dodopayments') parts.push('Chrome/Edge/Firefox slot');
+        if (Number.isFinite(lic.activatedAt) && typeof Intl !== 'undefined') {
+          try {
+            parts.push('Since ' + new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(lic.activatedAt)));
+          } catch (_) {}
+        }
+        deviceMetaEl.textContent = parts.length ? parts.join(' · ') : '100% local on this device';
+      }
+
+      if (typeof browser !== 'undefined' && browser?.storage?.local?.get) {
+        browser.storage.local.get('analytics').then((stored) => {
+          const st = stored?.analytics?.streaks?.focusStreak;
+          if (streakEl && Number.isFinite(st)) streakEl.textContent = `${st}d`;
+        }).catch(() => {});
+      }
+      if (typeof IYT_Analytics !== 'undefined' && typeof StorageManager !== 'undefined' && statusAnalytics) {
+        const resetHour = _s?.dailyLimit?.resetHour ?? 4;
+        const todayStr = StorageManager.getTodayString(resetHour);
+        IYT_Analytics.getFocusScore(1, todayStr, resetHour).then((fsData) => {
+          if (!fsData) return;
+          const tagged = (fsData.studySeconds || 0) + (fsData.leisureSeconds || 0);
+          if (tagged > 0) {
+            const share = Math.round((fsData.studySeconds / tagged) * 100);
+            statusAnalytics.textContent = `${share}% Study`;
+            statusAnalytics.classList?.add('is-on');
+          }
+        }).catch(() => {});
+      }
     }
 
     if (isTrial) {
@@ -1861,7 +2060,7 @@ async function renderProState() {
         activeBanner.classList.add('is-trial');
       }
       if (bannerTitle) bannerTitle.textContent = `7-Day Free Trial Active (${daysLeft} days remaining)`;
-      if (maskedKeyEl) maskedKeyEl.textContent = 'All Pro features unlocked on this device · Zero card required';
+      if (maskedKeyEl) maskedKeyEl.textContent = `${activeProtections} protections active · ${fmtTime(todaySecs)} tracked today`;
       if (entryWrap) entryWrap.style.display = 'flex';
       if (buyBtnTitle) buyBtnTitle.textContent = 'Lock In Lifetime Pro';
       if (buyBtnSub) buyBtnSub.textContent = 'One-time payment · Own forever · Instant activation';
@@ -1873,8 +2072,6 @@ async function renderProState() {
       }
       if (bannerTitle) bannerTitle.textContent = 'Lifetime Pro Active';
       if (maskedKeyEl) {
-        const cleanKey = lic.licenseKey || '';
-        const last4 = cleanKey.length >= 4 ? cleanKey.slice(-4) : cleanKey;
         maskedKeyEl.textContent = `Key: ••••-••••-${last4}`;
       }
       if (entryWrap) entryWrap.style.display = 'none';
@@ -1899,8 +2096,13 @@ function openProModal() {
   if (successEl) successEl.style.display = 'none';
   const input = $('input-license-key');
   if (input) input.value = '';
+  const bodyEl = modal.querySelector('.pro-modal-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
   modal.style.display = 'flex';
-  setTimeout(() => input?.focus(), 50);
+  setTimeout(() => {
+    if (bodyEl) bodyEl.scrollTop = 0;
+    $('btn-close-pro-modal')?.focus({ preventScroll: true });
+  }, 30);
 }
 
 function closeProModal() {
@@ -1928,17 +2130,20 @@ async function handleActivateLicense() {
     return;
   }
 
-  if (btn) btn.disabled = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Activating…';
+  }
   try {
     const result = await IYT_Licensing.activate(key);
     if (successEl) {
       successEl.textContent = result.devMode
-        ? 'Test Pro license activated! 🎉'
-        : 'Lifetime Pro activated successfully! 🎉';
+        ? 'Test Pro license activated.'
+        : 'Lifetime Pro activated on this device.';
       successEl.style.display = 'block';
     }
-    showToast('Lifetime Pro Activated! 🎉');
-    await renderProState();
+    showToast('Lifetime Pro activated');
+    await renderProState({ skipValidate: true });
     setTimeout(() => {
       closeProModal();
     }, 1200);
@@ -1948,7 +2153,10 @@ async function handleActivateLicense() {
       errorEl.style.display = 'block';
     }
   } finally {
-    if (btn) btn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'Activate';
+    }
   }
 }
 
@@ -2788,7 +2996,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       event.target.checked = false;
-      showToast('Study Channel Exemption requires Pro ✦');
+      showToast('Study Channel Exemption requires Pro');
       openProModal();
       return;
     }
@@ -2825,7 +3033,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       event.target.value = String(_s?.leisureLimitMinutes || 0);
-      showToast('Leisure Watch Cap requires Pro ✦');
+      showToast('Leisure Watch Cap requires Pro');
       openProModal();
       return;
     }
@@ -3037,7 +3245,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       e.target.checked = false;
-      showToast('Mindful Intent Gate requires Pro ✦');
+      showToast('Mindful Intent Gate requires Pro');
       openProModal();
       return;
     }
@@ -3072,7 +3280,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       e.target.value = String(_s?.intentGate?.durationSeconds || 5);
-      showToast('Mindful Intent Gate requires Pro ✦');
+      showToast('Mindful Intent Gate requires Pro');
       openProModal();
       return;
     }
@@ -3090,7 +3298,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       e.target.value = String(_s?.intentGate?.recheckMinutes || 0);
-      showToast('Mindful Intent Gate requires Pro ✦');
+      showToast('Mindful Intent Gate requires Pro');
       openProModal();
       return;
     }
@@ -3127,7 +3335,7 @@ function bindAll() {
     const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
     if (!isPro) {
       e.target.value = _s?.intentGate?.scope === 'site' ? 'site' : 'tab';
-      showToast('Mindful Intent Gate requires Pro ✦');
+      showToast('Mindful Intent Gate requires Pro');
       openProModal();
       return;
     }
@@ -3364,7 +3572,7 @@ function bindAll() {
       const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
       if (!isPro) {
         e.target.value = 'pin';
-        showToast('Friction Phrase Unlocks require Pro ✦');
+        showToast('Friction Phrase Unlocks require Pro');
         openProModal();
         return;
       }
@@ -3611,7 +3819,7 @@ function bindAll() {
     if (mode === 'study_allowlist') {
       const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
       if (!isPro) {
-        showToast('Study Allowlist Schedule requires Pro ✦');
+        showToast('Study Allowlist Schedule requires Pro');
         openProModal();
         return;
       }
@@ -3789,7 +3997,53 @@ function bindAll() {
       const selectedTheme = e.target.value;
       await StorageManager.updateSetting('themeMode', selectedTheme);
       if (_s) _s.themeMode = selectedTheme;
-      applyTheme(selectedTheme);
+      applyTheme(selectedTheme, _s?.appearancePreset || 'default');
+    });
+  }
+
+  // Pro Surface Finish preset selector in Settings tab
+  const presetGroup = $('appearance-presets-group');
+  if (presetGroup) {
+    const chips = Array.from(presetGroup.querySelectorAll('.appearance-chip'));
+    const selectPreset = async (rawPreset) => {
+      const chosen = normalizeAppearancePreset(rawPreset);
+      if (chosen !== 'default' && typeof IYT_Licensing !== 'undefined' && !(await IYT_Licensing.isPro())) {
+        showToast('Surface finishes require Intentional YT Pro');
+        openProModal();
+        return;
+      }
+      try {
+        await StorageManager.updateSetting('appearancePreset', chosen);
+      } catch (err) {
+        if (err?.code === 'PRO_REQUIRED') {
+          showToast('Surface finishes require Intentional YT Pro');
+          openProModal();
+          renderProState().catch(() => {});
+          return;
+        }
+        throw err;
+      }
+      if (chosen !== 'default') _currentIsPro = true;
+      if (_s) _s.appearancePreset = chosen;
+      applyTheme(_s?.themeMode || 'auto', chosen);
+      renderAppearancePresets(chosen, _currentIsPro);
+    };
+
+    chips.forEach((chip, idx) => {
+      chip.addEventListener('click', () => {
+        selectPreset(chip.getAttribute('data-preset')).catch(() => {});
+      });
+      chip.addEventListener('keydown', e => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+        e.preventDefault();
+        const isRtl = document.documentElement.getAttribute('dir') === 'rtl';
+        const forward = e.key === 'ArrowDown' || (isRtl ? e.key === 'ArrowLeft' : e.key === 'ArrowRight');
+        const nextIdx = (idx + (forward ? 1 : -1) + chips.length) % chips.length;
+        const nextChip = chips[nextIdx];
+        if (!nextChip) return;
+        nextChip.focus();
+        selectPreset(nextChip.getAttribute('data-preset')).catch(() => {});
+      });
     });
   }
 
@@ -3914,7 +4168,7 @@ function bindAll() {
         }
         const merged = await StorageManager.importSettings(parsed);
         _s = merged;
-        applyTheme(merged.themeMode || 'auto');
+        applyTheme(merged.themeMode || 'auto', merged.appearancePreset || 'default');
         if (merged.userLanguage && typeof I18N !== 'undefined') {
           await I18N.setLanguage(merged.userLanguage);
           localizeDOM();
@@ -4204,6 +4458,36 @@ function bindAll() {
 
   // Global delegated click listener for any PRO badge or explicit pro trigger
   document.addEventListener('click', (e) => {
+    const jumpRow = e.target.closest('.pro-guardrail-row[data-pro-jump]');
+    if (jumpRow) {
+      const targetKey = jumpRow.dataset.proJump;
+      closeProModal();
+      if (targetKey === 'analytics') {
+        switchTab('stats');
+        return;
+      }
+      switchTab('focus').then(() => {
+        const cardMap = {
+          intent: 'card-focus-intent',
+          'study-limit': 'card-focus-time',
+          commitment: 'card-focus-lock'
+        };
+        const targetIdMap = {
+          intent: 'card-focus-intent',
+          'study-limit': 'row-limit-exempt-study',
+          commitment: 'btn-video-session-start'
+        };
+        const card = $(cardMap[targetKey]);
+        if (card?.classList.contains('collapsed')) {
+          card.classList.remove('collapsed');
+          card.querySelector('.focus-card-header')?.setAttribute('aria-expanded', 'true');
+          saveFocusCardState?.();
+        }
+        const scrollTarget = $(targetIdMap[targetKey]) || card;
+        scrollTarget?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }).catch(() => {});
+      return;
+    }
     const trigger = e.target.closest('.badge-pro-micro, [data-open-pro], .btn-pro-trigger');
     if (trigger) {
       e.preventDefault();
@@ -4336,8 +4620,11 @@ function bindAll() {
     }
     if (changes.settings?.newValue) {
       const newSettings = await StorageManager.getSettings();
-      if (changes.settings.oldValue?.themeMode !== newSettings.themeMode) {
-        applyTheme(newSettings.themeMode || 'auto');
+      if (
+        changes.settings.oldValue?.themeMode !== newSettings.themeMode ||
+        changes.settings.oldValue?.appearancePreset !== newSettings.appearancePreset
+      ) {
+        applyTheme(newSettings.themeMode || 'auto', newSettings.appearancePreset || 'default');
       }
       if (changes.settings.oldValue?.userLanguage !== newSettings.userLanguage) {
         if (typeof I18N !== 'undefined') {
@@ -4351,8 +4638,9 @@ function bindAll() {
 }
 
 async function init() {
-  const [s, storedTab, storedAccordions, storedWelcome, storedFocusCards, storedUiMode] = await Promise.all([
+  const [s, lic, storedTab, storedAccordions, storedWelcome, storedFocusCards, storedUiMode] = await Promise.all([
     StorageManager.getSettings(),
+    typeof IYT_Licensing !== 'undefined' ? IYT_Licensing.getLicense().catch(() => null) : Promise.resolve(null),
     browser.storage.local.get('activeTab'),
     browser.storage.local.get('accordionCollapsed'),
     browser.storage.local.get('welcomeDismissed'),
@@ -4360,7 +4648,11 @@ async function init() {
     browser.storage.local.get('uiMode')
   ]);
 
-  applyTheme(s.themeMode || 'auto');
+  if (lic && typeof lic.isPro === 'boolean') {
+    _currentIsPro = lic.isPro;
+  }
+
+  applyTheme(s.themeMode || 'auto', s.appearancePreset || 'default');
 
   if (typeof I18N !== 'undefined') {
     await I18N.setLanguage(s.userLanguage || 'auto');

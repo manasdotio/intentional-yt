@@ -88,6 +88,7 @@ globalThis.IYT_validate = function (input, portable = false) {
   };
   const result = visit(input, defaults);
   if (!['auto','light','dark'].includes(result.themeMode)) fail('themeMode');
+  if (!['default','paper','graphite','zen'].includes(result.appearancePreset)) fail('appearancePreset');
   if (!['none','subscriptions','watchLater','history'].includes(result.homeRedirect)) fail('homeRedirect');
   if (!['blocklist','allowlist'].includes(result.filterMode)) fail('filterMode');
   if (!['dim','hide'].includes(result.allowlistAction)) fail('allowlistAction');

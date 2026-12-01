@@ -1,10 +1,16 @@
 # Privacy Policy
 
-Updated October 14, 2026.
+Updated December 1, 2026.
 
 ## Extension data stays on your device
 
 Intentional YT stores settings, channel and keyword filters, schedules, Focus Lock settings and daily watch-time totals in your browser's local extension storage. It does not send these settings or totals to us and includes no usage analytics or tracking beacons. No account is required.
+
+## Optional Pro licensing & payments
+
+Free users and users on the automatic 7-day local trial never trigger any external network requests from the extension.
+
+Purchases of Intentional YT Lifetime Pro are processed by Dodo Payments (Merchant of Record), which handles payment processing, tax calculation, and license email delivery under its own privacy policy. Only if you choose to enter a Pro license key in the extension does Intentional YT send your license key, instance ID, and a generic browser label (`Chrome`, `Edge`, or `Firefox`) to `https://live.dodopayments.com/licenses/*` to activate, periodically re-validate (at most once every 24 hours, with a 30-day offline grace period), or deactivate that device slot. No YouTube browsing activity, watch-time totals, or extension settings are ever included.
 
 ## What the extension reads
 

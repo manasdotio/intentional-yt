@@ -7,11 +7,15 @@ export default function Privacy() {
     <div className="section-head" style={{ textAlign: 'left', margin: '28px 0' }}>
       <h1 className="section-title">Privacy Policy</h1>
       <p className="section-desc">Your extension settings and watch-time totals stay on your device. Feedback is sent only when you choose to submit it.</p>
-      <p>Updated October 24, 2026.</p>
+      <p>Updated December 1, 2026.</p>
     </div>
     <div className="table-card privacy-copy">
       <section><h2>Extension data stays on your device</h2>
         <p>Intentional YT stores settings, channel and keyword filters, schedules, Focus Lock settings and daily watch-time totals in your browser’s local extension storage. It does not send these settings or totals to us and includes no usage analytics or tracking beacons. No account is required.</p>
+      </section>
+      <section><h2>Optional Pro licensing &amp; payments</h2>
+        <p>Free users and users on the automatic 7-day local trial never trigger external network requests from the extension. Purchases of Lifetime Pro are processed by Dodo Payments (Merchant of Record), which handles payment, local tax, and license delivery under its own privacy policy.</p>
+        <p>Only when you voluntarily enter a Pro license key in the extension does Intentional YT transmit your license key, instance ID, and a generic browser label (<code>Chrome</code>, <code>Edge</code>, or <code>Firefox</code>) to <code>https://live.dodopayments.com/licenses/*</code> to activate, periodically validate (up to once every 24 hours, with 30-day offline grace), or deactivate that device slot. Your YouTube watch-time totals, filters, and schedules never leave your device.</p>
       </section>
       <section><h2>What the extension reads</h2>
         <p>On www.youtube.com and m.youtube.com, the extension reads page elements such as video titles, description snippets on video cards and channel names to apply your filters, and player events to count playback. It does not fetch full video descriptions, maintain a list of watched videos or send your searches or account information to us. It does not run on music.youtube.com.</p>

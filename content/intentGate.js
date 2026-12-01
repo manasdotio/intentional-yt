@@ -792,9 +792,9 @@
       if (isEditing && newInput) {
         newInput.value = goal;
         newInput.focus();
-        editBtn.textContent = '✕ Cancel edit';
+        editBtn.textContent = 'Cancel';
       } else if (editBtn) {
-        editBtn.textContent = '✎ Change Intention';
+        editBtn.textContent = 'Edit Intention';
       }
     });
 
