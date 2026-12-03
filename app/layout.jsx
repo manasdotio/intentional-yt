@@ -2,6 +2,7 @@ import '../src/index.css'
 import { HOME_TITLE, HOME_DESCRIPTION } from '../src/config/seo'
 import { ThemeProvider } from '../src/context/ThemeContext'
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
+import { Analytics } from '@vercel/analytics/next'
 
 const siteSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -98,6 +99,7 @@ export default function RootLayout({ children }) {
             {children}
           </div>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   )

@@ -30,6 +30,7 @@
   "author": "manasdotio",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.41.0",
     "marked": "^18.0.14",
