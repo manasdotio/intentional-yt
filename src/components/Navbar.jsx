@@ -65,6 +65,7 @@ export default function Navbar() {
           <Link href="/#demo" className="nav-link">Demo</Link>
           <Link href="/#features" className="nav-link">Features</Link>
           <Link href="/tools" className="nav-link">Free Tools</Link>
+          <Link href="/pro" className="nav-link">Pro</Link>
           <Link href="/blog" className="nav-link">Blog</Link>
           <Link href="/#faq" className="nav-link">FAQ</Link>
         </div>
@@ -164,6 +165,14 @@ export default function Navbar() {
               >
                 <span className="mobile-nav-icon">🛠️</span>
                 <span className="mobile-nav-text">Free Blocklists &amp; Tools</span>
+              </Link>
+              <Link 
+                href="/pro" 
+                className="mobile-nav-link"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                <span className="mobile-nav-icon">✨</span>
+                <span className="mobile-nav-text">Lifetime Pro ($14.99)</span>
               </Link>
               <Link 
                 href="/blog" 

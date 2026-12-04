@@ -84,9 +84,9 @@ If you are studying organic chemistry, add terms like `organic chemistry`, `reac
 
 If you find yourself toggling filters off when fatigue sets in, or if you are preparing a study laptop for a student, you can lock the settings using **Focus Lock**:
 
-1. Open the Intentional YT popup and switch to the **Protect** tab.
-2. Turn on **Focus Lock**.
-3. Choose a 4-digit PIN and set an unlock cooldown (such as 10, 20, or 30 minutes).
+1. Open the Intentional YT popup and switch to the **Focus** tab.
+2. Expand **Focus Lock Shield** and turn on **Focus Lock**.
+3. Choose a 4-digit PIN and set an unlock cooldown (`5`, `10`, `30`, or `60` minutes).
 4. Save the lock.
 
 With Focus Lock turned on:

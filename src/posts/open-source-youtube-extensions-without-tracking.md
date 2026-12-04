@@ -77,9 +77,9 @@ FreeTube is not a browser extension; it is an open-source desktop application fo
 - Primary role: Decluttering feeds, anti-doomscroll caps, channel filters, and focus timers
 - Repository: [manasdotio/intentional-yt](https://github.com/manasdotio/intentional-yt)
 - Telemetry: None (0%)
-- License: MIT
+- License: Source-available (MIT for earlier versions)
 
-I built Intentional YT with a strict architectural rule: zero npm dependencies and zero external network calls. All your preferences, channel blocklists, and daily watch timers stay inside your browser using `chrome.storage.local`. 
+I built Intentional YT with a strict architectural rule: zero npm dependencies and zero tracking telemetry. Free users and users on the 7-day local trial make zero external network calls—all preferences, channel blocklists, and daily watch timers stay inside your browser using `chrome.storage.local` (only optional paid Pro key checks contact Dodo Payments on activation). 
 
 The extension does not include Google Analytics, Sentry error trackers, or remote configuration servers. It injects high-specificity CSS at `document_start` to hide Shorts, home feeds, and sidebars without flickering. It also lets you limit the home feed to 15 videos, replace clickbait thumbnails with neutral video frames, and lock your setup behind a PIN with a cooldown delay.
 
@@ -91,7 +91,7 @@ The extension does not include Google Analytics, Sentry error trackers, or remot
 | SponsorBlock | Sponsor skipping | Yes (LGPLv3) | None (Timestamp queries) | Public open DB |
 | Return YouTube Dislike | Restoring dislike stats | Yes (GPLv3) | Anonymized ID lookup | Community API |
 | FreeTube | Desktop app player | Yes (AGPLv3) | None | Local SQLite |
-| Intentional YT | Feed blocker and watch limits | Yes (MIT) | None | Local browser |
+| Intentional YT | Feed blocker and watch limits | Source-available (MIT legacy) | None | Local browser |
 
 ## How to audit an extension yourself
 

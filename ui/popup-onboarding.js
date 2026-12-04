@@ -133,6 +133,7 @@ const FOCUS_CARD_NAMES = ['intent', 'time', 'lock', 'schedule'];
 function updateFocusCardBadges(s) {
   const settings = s || _s;
   if (!settings) return;
+  const isProActive = typeof _currentIsPro === 'boolean' ? _currentIsPro : true;
 
   // 0. Intent Gate Card
   const intentBadge = $('badge-focus-intent');
@@ -141,10 +142,14 @@ function updateFocusCardBadges(s) {
     const intentOn = !!settings.intentGate?.enabled;
     const dur = settings.intentGate?.durationSeconds || 5;
     const recheck = settings.intentGate?.recheckMinutes || 0;
-    if (intentOn) {
+    if (intentOn && isProActive) {
       intentBadge.textContent = recheck > 0 ? `${dur}s / ${recheck}m` : `${dur}s Pause`;
       intentBadge.className = 'focus-card-badge badge-active';
       intentCard?.classList.add('is-active');
+    } else if (intentOn && !isProActive) {
+      intentBadge.textContent = 'Paused (Pro)';
+      intentBadge.className = 'focus-card-badge';
+      intentCard?.classList.remove('is-active');
     } else {
       intentBadge.textContent = t('status_off') || 'Off';
       intentBadge.className = 'focus-card-badge';
@@ -160,9 +165,9 @@ function updateFocusCardBadges(s) {
     const dailyOn = !!settings.dailyLimit?.enabled;
     const softMin = settings.softReminder?.intervalMinutes || 30;
     const dailyMin = typeof IYT_Policy !== 'undefined' && IYT_Policy.effectiveLimitMinutes
-      ? IYT_Policy.effectiveLimitMinutes(settings)
+      ? IYT_Policy.effectiveLimitMinutes(settings, isProActive)
       : (settings.dailyLimit?.limitMinutes || 60);
-    const isLeisureCap = !!(settings.exemptStudyChannels && settings.leisureLimitMinutes > 0 && dailyMin !== (settings.dailyLimit?.limitMinutes || 60));
+    const isLeisureCap = !!(isProActive && settings.exemptStudyChannels && settings.leisureLimitMinutes > 0 && dailyMin !== (settings.dailyLimit?.limitMinutes || 60));
 
     if (softOn && dailyOn) {
       timeBadge.textContent = '2 Active';

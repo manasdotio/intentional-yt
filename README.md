@@ -83,10 +83,8 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 - **Hide Recommended Sidebar (`blockSidebar` & `blockRecommended`)**: Completely removes the "Up next" infinite recommendation column and centers the video player.
 - **Suppress Algorithmic Mixes (`blockMixPlaylists`)**: Hides endless automated "Mix" and "Radio" station playlists.
 - **Hide Playlist Drawers (`blockPlaylist`)**: Collapses playlist side panels during active viewing.
-- **Hide End Screen Videowalls (`blockEndScreenVideowall`)**: Prevents grids of suggested video tiles from taking over the screen at video completion.
-- **Hide End Screen Cards (`blockEndScreenCards`)**: Blocks floating thumbnail cards and channel subscribe overlays during the final seconds of a video.
+- **Hide End Screens (`blockEndScreens`)**: Blocks floating end-screen video walls, cards, and creator overlays at the end of a video.
 - **Disable Autoplay (`disableAutoplay`)**: Removes the autoplay video attribute and unchecks YouTube's native autonav toggle button.
-- **Hide Annotations (`disableAnnotations`)**: Blocks creator cards, promotional popups, and banner overlays during playback.
 
 ### 🏷️ Granular Video Meta & Social Distractions
 - **Hide Video Info Block (`blockVideoInfo`)**: Hides the video title and primary metadata container below the player.
@@ -103,7 +101,7 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 
 ### ⏱️ Time Awareness & Mindful Watch Limits
 - **Passive Active Watch Meter**: Accurately tracks active `<video>` playback seconds (ignoring paused time), writing in 5-second batches to protect storage.
-- **Automatic Midnight Reset**: Alarms API ensures daily watch time counters seamlessly reset at 00:00 local time every night.
+- **Automatic Daily Reset**: Alarms API resets daily watch-time counters at 4:00 AM local time by default (configurable in Daily Limit settings, including midnight).
 - **Soft Break Reminder Toasts**: Gentle, floating notification toasts at customizable intervals (e.g. every 15, 30, or 45 minutes of continuous watching).
 - **Daily Playback Budgets**: Optional daily watch quota (e.g. 45 or 60 minutes). At the threshold, playback pauses with a limit overlay. Available bypass options depend on your settings.
 
@@ -114,8 +112,8 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 - **100% Local Text Matching**: Strictly title and channel string matching with zero external API calls, zero telemetry, and zero DOM inferences.
 
 ### 🧭 Modern Popup Interface & Automation
-- **Tabbed Experience**: Clean division across **Focus** (presets & toggles), **Filters** (Channel & Keyword Blocklists + 1-Click Quick Block), **Schedule** (automation), and **Settings** (review links, stats reset, backups).
-- **3 One-Click Presets**: **Zen**, **Balanced**, and **Video Only**, with individual controls you can adjust.
+- **Tabbed Experience**: Clean division across **Block**, **Filters** (Channel & Keyword lists + 1-Click Quick Block), **Focus** (Limits, Intent Gate, Schedules, Focus Lock), **Stats** (7-day trend & insights), **Settings**, and **About**.
+- **3 One-Click Presets**: **Balanced**, **Anti-Shorts**, and **Deep Work (Zen)**, with individual controls you can adjust.
 - **Quick Search Filter**: Instant real-time filtering across all 20+ toggles with keyboard navigation and aliases.
 - **Focus Lock**: Lock toggles for set durations during study or work sessions to avoid impulsive override.
 - **Automated Scheduling**: Automatically activate focus modes during custom daily or weekday time windows.
@@ -135,12 +133,10 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 | **Hide Shorts** | `blockShorts` | `iyt-no-shorts` | `true` |
 | **Clean Search Algorithmic Shelves** | `blockIrrelevantSearchResults` | `iyt-no-irrelevant-search` | `true` |
 | **Hide Explore & Trending** | `blockExploreAndTrending` | `iyt-no-explore` | `true` |
-| **Hide End Screen Videowall** | `blockEndScreenVideowall` | `iyt-no-endscreen-wall` | `true` |
-| **Hide End Screen Cards** | `blockEndScreenCards` | `iyt-no-endscreen-cards` | `true` |
+| **Hide End Screens** | `blockEndScreens` | `iyt-no-endscreens` | `true` |
 | **Hide Mix / Radio Playlists** | `blockMixPlaylists` | `iyt-no-mix-playlists` | `true` |
 | **Hide Merch & Shopping Shelves** | `blockMerch` | `iyt-no-merch` | `true` |
 | **Disable Autoplay** | `disableAutoplay` | *(player script action)* | `true` |
-| **Disable Annotations** | `disableAnnotations` | `iyt-no-annotations` | `true` |
 | **Hide Comments** | `blockComments` | `iyt-no-comments` | `false` |
 | **Hide Live Chat** | `blockLiveChat` | `iyt-no-live-chat` | `true` |
 | **Hide Playlist Panel** | `blockPlaylist` | `iyt-no-playlist` | `false` |
@@ -240,7 +236,7 @@ To package the extension into a distributable `.zip` file:
 │  (document_start hook)  │             │                         │
 │                         │             │ background.js           │
 │ blocker.js              │             │ - Alarms API            │
-│ - Injects <html> CSS    │             │ - Midnight stats reset  │
+│ - Injects <html> CSS    │             │ - Daily stats reset     │
 │                         │             └─────────────────────────┘
 │ youtubeObserver.js      │
 │ - Hooks SPA navigation  │
@@ -274,7 +270,7 @@ We believe in maximum privacy. Intentional YT requires only the bare minimum per
 | Permission | Purpose |
 |---|---|
 | `storage` | Persists your toggle preferences and local watch stats locally. |
-| `alarms` | Triggers the local midnight reset for your daily watch time. |
+| `alarms` | Triggers the daily reset for your watch-time budget (4:00 AM default, configurable). |
 | `*://www.youtube.com/*`, `*://m.youtube.com/*` | Injects CSS rules and time tracking scripts onto YouTube. |
 
 The extension sends no usage analytics. Settings and playback totals stay local; voluntary website feedback is sent to Google Forms. See [Privacy](PRIVACY.md).

@@ -54,9 +54,7 @@ Because this substitution happens entirely on your machine:
 
 When you turn on neutral thumbnails, the visual tone of YouTube changes immediately.
 
-Instead of a creator posing with an exaggerated expression, you see an honest screenshot from the video itself. If you are browsing programming tutorials, you will see code editors, terminal windows, and presentation slides. If you are looking at cooking or woodworking videos, you will see the actual ingredients or workbench.
-
-Along with the image swap, Intentional YT normalizes video titles. Titles written in aggressive ALL CAPS are converted to clean, readable sentence case. The combination strips away the synthetic urgency and lets you judge videos by their actual subject matter.
+Instead of a creator posing with an exaggerated expression, you see an honest screenshot from the video itself. If you are browsing programming tutorials, you will see code editors, terminal windows, and presentation slides. If you are looking at cooking or woodworking videos, you will see the actual ingredients or workbench without flashing graphic bait.
 
 ## How to enable neutral thumbnails in Intentional YT
 
@@ -64,14 +62,14 @@ You can turn this on with a single toggle in the extension:
 
 1. [Install Intentional YT](/) for your desktop browser (Chrome, Edge, Brave, or Firefox).
 2. Click the Intentional YT icon in your browser toolbar to open the settings popup.
-3. Open the **Filters** section.
-4. Turn on **Neutral thumbnails (anti-clickbait)**.
-5. Refresh any open YouTube tabs to apply the change.
+3. Expand **Navigation & appearance** on the **Block** tab (click **Advanced ⚙** first if it's collapsed in Simple mode, or search for `Neutral thumbnails`).
+4. Turn on **Neutral thumbnails**.
 
 ```
 Popup Navigation:
-└── Filters
-    └── Neutral thumbnails (anti-clickbait): ON
+└── Block tab
+    └── Navigation & appearance
+        └── Neutral thumbnails: ON
 ```
 
 ## Honest trade-offs of using automated video frames

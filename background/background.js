@@ -3,7 +3,7 @@
 if (typeof importScripts === 'function') importScripts('/utils/storage.js', '/utils/policy.js', '/utils/schema.js', '/utils/analytics.js', '/utils/licensing.js');
 var browser = globalThis.browser || globalThis.chrome;
 StorageManager._background = true;
-const RESET = 'iyt-daily-reset', DEADLINE = 'iyt-deadline';
+const RESET = 'iyt-daily-reset', DEADLINE = 'iyt-deadline', LICENSE_CHECK = 'iyt-license-check';
 let alarmQueue = Promise.resolve();
 const localeCatalogs = new Map();
 async function loadLocaleCatalog(lang) {
@@ -105,7 +105,24 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }).catch(error => sendResponse({ ok: false, error: error.message, code: error.code }));
   return true;
 });
-browser.alarms.onAlarm.addListener(() => { reconcile().catch(console.error); });
+async function ensureLicenseAlarm() {
+  try {
+    if (!browser.alarms?.get || !browser.alarms?.create) return;
+    const existing = await browser.alarms.get(LICENSE_CHECK);
+    if (!existing) await browser.alarms.create(LICENSE_CHECK, { periodInMinutes: 720 });
+  } catch (_) {}
+}
+ensureLicenseAlarm();
+
+browser.alarms.onAlarm.addListener(alarm => {
+  if (alarm?.name === LICENSE_CHECK) {
+    if (typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.validate === 'function') {
+      IYT_Licensing.validate().catch(() => {});
+    }
+    return;
+  }
+  reconcile().catch(console.error);
+});
 
 function setupContextMenus() {
   if (!browser?.contextMenus?.create) return;
@@ -207,7 +224,7 @@ browser.runtime.onInstalled.addListener(async details => {
   } catch (err) {
     console.error(err);
   }
-  browser.runtime.setUninstallURL('https://intentionalyt.me/uninstall').catch(() => {});
+  browser.runtime.setUninstallURL('https://www.intentionalyt.me/uninstall').catch(() => {});
   if (details?.reason === 'install' && browser?.tabs?.create) {
     browser.tabs.create({ url: browser.runtime.getURL('ui/welcome.html') }).catch(console.error);
   }

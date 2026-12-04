@@ -42,14 +42,66 @@
     return fallback !== undefined ? fallback : '';
   }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function clearNode(node) {
+    if (!node) return;
+    if (typeof node.replaceChildren === 'function') {
+      node.replaceChildren();
+      return;
+    }
+    while (node.firstChild) node.removeChild(node.firstChild);
+    node.textContent = '';
+  }
+
+  function createEl(tag, opts = {}, children = []) {
+    const node = document.createElement(tag);
+    if (opts.id) node.id = opts.id;
+    if (opts.className) node.className = opts.className;
+    if (opts.type) node.type = opts.type;
+    if (opts.text !== undefined) node.textContent = String(opts.text);
+    if (opts.placeholder !== undefined) node.placeholder = opts.placeholder;
+    if (opts.value !== undefined) node.value = String(opts.value);
+    if (opts.disabled) node.disabled = true;
+    if (opts.style) {
+      for (const [k, v] of Object.entries(opts.style)) node.style[k] = v;
+    }
+    if (opts.dataset && node.dataset) {
+      for (const [k, v] of Object.entries(opts.dataset)) node.dataset[k] = String(v);
+    }
+    if (opts.attrs) {
+      for (const [k, v] of Object.entries(opts.attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+    }
+    for (const child of children) {
+      if (child) node.appendChild(child);
+    }
+    return node;
+  }
+
+  function createSearchSvg() {
+    if (typeof document.createElementNS !== 'function') return null;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'iyt-ios-search-icon');
+    svg.setAttribute('viewBox', '0 0 20 20');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2.2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const circle = document.createElementNS(ns, 'circle');
+    circle.setAttribute('cx', '8.5');
+    circle.setAttribute('cy', '8.5');
+    circle.setAttribute('r', '5.5');
+    const line = document.createElementNS(ns, 'line');
+    line.setAttribute('x1', '12.5');
+    line.setAttribute('y1', '12.5');
+    line.setAttribute('x2', '17');
+    line.setAttribute('y2', '17');
+    svg.appendChild(circle);
+    svg.appendChild(line);
+    return svg;
   }
 
   let _mediaObserverActive = false;
@@ -450,74 +502,116 @@
     const visiblePresets = timerLocked
       ? presetMinutes.filter(m => m <= defaultMinutes)
       : presetMinutes;
-    const durationPillsHtml = [
-      ...visiblePresets.map(m => `<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === String(m) ? ' active' : ''}" data-minutes="${m}">${m}m</button>`),
-      `<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === 'custom' ? ' active' : ''}" data-minutes="custom">Custom</button>`,
-      ...(timerLocked ? [] : [`<button type="button" class="iyt-intent-duration-chip${selectedDurationMode === '0' ? ' active' : ''}" data-minutes="0">${durationOffText}</button>`])
-    ].join('');
 
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', titleText);
     overlay.setAttribute('dir', typeof I18N !== 'undefined' ? I18N.getDirection() : 'ltr');
 
-    overlay.innerHTML = `
-      <div class="iyt-intent-card" id="iyt-intent-card">
-        <div class="iyt-ios-breathe">
-          <div class="iyt-ios-breathe-ring"></div>
-          <div class="iyt-ios-ring-2"></div>
-          <div class="iyt-ios-countdown" id="iyt-intent-countdown">${_remainingSeconds > 0 ? _remainingSeconds : '✓'}</div>
-        </div>
+    clearNode(overlay);
 
-        <div class="iyt-ios-subtitle" id="iyt-intent-breathe-label">${_remainingSeconds > 0 ? breathText : readyText}</div>
-        <h1 class="iyt-ios-title">${titleText}</h1>
+    const countdownEl = createEl('div', {
+      id: 'iyt-intent-countdown',
+      className: 'iyt-ios-countdown',
+      text: _remainingSeconds > 0 ? _remainingSeconds : '✓'
+    });
+    const breatheLabel = createEl('div', {
+      id: 'iyt-intent-breathe-label',
+      className: 'iyt-ios-subtitle',
+      text: _remainingSeconds > 0 ? breathText : readyText
+    });
+    const customInput = createEl('input', {
+      id: 'iyt-intent-custom-input',
+      type: 'text',
+      className: 'iyt-ios-search-input',
+      placeholder: placeholderText,
+      attrs: { maxlength: '120', autocomplete: 'off', spellcheck: 'false' }
+    });
+    const chips = [
+      createEl('button', { type: 'button', className: 'iyt-intent-chip', dataset: { intent: 'search' }, text: chipSearch }),
+      createEl('button', { type: 'button', className: 'iyt-intent-chip', dataset: { intent: 'study' }, text: chipStudy }),
+      createEl('button', { type: 'button', className: 'iyt-intent-chip', dataset: { intent: 'quick' }, text: chipQuick })
+    ];
+    const durationChips = [
+      ...visiblePresets.map(m => createEl('button', {
+        type: 'button',
+        className: `iyt-intent-duration-chip${selectedDurationMode === String(m) ? ' active' : ''}`,
+        dataset: { minutes: String(m) },
+        text: `${m}m`
+      })),
+      createEl('button', {
+        type: 'button',
+        className: `iyt-intent-duration-chip${selectedDurationMode === 'custom' ? ' active' : ''}`,
+        dataset: { minutes: 'custom' },
+        text: 'Custom'
+      }),
+      ...(timerLocked ? [] : [createEl('button', {
+        type: 'button',
+        className: `iyt-intent-duration-chip${selectedDurationMode === '0' ? ' active' : ''}`,
+        dataset: { minutes: '0' },
+        text: durationOffText
+      })])
+    ];
+    const durationCustomInput = createEl('input', {
+      id: 'iyt-intent-duration-custom',
+      type: 'number',
+      className: 'iyt-intent-duration-input',
+      value: initialIsCustom ? defaultMinutes : 20,
+      attrs: { min: '1', max: String(timerLocked ? defaultMinutes : 1440), 'aria-label': 'Session length in minutes' }
+    });
+    const durationCustomWrap = createEl('div', {
+      id: 'iyt-intent-duration-custom-wrap',
+      className: 'iyt-intent-duration-custom-wrap',
+      style: { display: initialIsCustom ? 'flex' : 'none' }
+    }, [
+      durationCustomInput,
+      createEl('span', { className: 'iyt-intent-duration-unit', text: 'min' })
+    ]);
+    const btnLabel = createEl('span', {
+      id: 'iyt-intent-btn-label',
+      text: _remainingSeconds > 0 ? `Pause (${_remainingSeconds}s)` : proceedText
+    });
+    const proceedBtn = createEl('button', {
+      id: 'iyt-btn-intent-proceed',
+      type: 'button',
+      className: 'iyt-intent-btn-proceed',
+      disabled: _remainingSeconds > 0
+    }, [btnLabel]);
+    const closeBtn = createEl('button', {
+      id: 'iyt-btn-intent-close',
+      type: 'button',
+      className: 'iyt-intent-btn-close',
+      text: closeBtnText
+    });
 
-        <div class="iyt-ios-search-wrap">
-          <svg class="iyt-ios-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.5"/>
-            <line x1="12.5" y1="12.5" x2="17" y2="17"/>
-          </svg>
-          <input type="text" id="iyt-intent-custom-input" class="iyt-ios-search-input" placeholder="${placeholderText}" maxlength="120" autocomplete="off" spellcheck="false" />
-        </div>
-
-        <div class="iyt-ios-pills" role="group" aria-label="Goal choices">
-          <button type="button" class="iyt-intent-chip" data-intent="search">${chipSearch}</button>
-          <button type="button" class="iyt-intent-chip" data-intent="study">${chipStudy}</button>
-          <button type="button" class="iyt-intent-chip" data-intent="quick">${chipQuick}</button>
-        </div>
-
-        <div class="iyt-intent-duration-section">
-          <div class="iyt-intent-duration-label">${durationQuestionText}</div>
-          <div class="iyt-intent-duration-pills" role="group" aria-label="${escapeHtml(durationQuestionText)}">
-            ${durationPillsHtml}
-          </div>
-          <div class="iyt-intent-duration-custom-wrap" id="iyt-intent-duration-custom-wrap" style="display:${initialIsCustom ? 'flex' : 'none'}">
-            <input type="number" id="iyt-intent-duration-custom" class="iyt-intent-duration-input" min="1" max="${timerLocked ? defaultMinutes : 1440}" value="${initialIsCustom ? defaultMinutes : 20}" aria-label="Session length in minutes" />
-            <span class="iyt-intent-duration-unit">min</span>
-          </div>
-        </div>
-
-        <div class="iyt-ios-actions">
-          <button type="button" class="iyt-intent-btn-proceed" id="iyt-btn-intent-proceed" ${_remainingSeconds > 0 ? 'disabled' : ''}>
-            <span id="iyt-intent-btn-label">${_remainingSeconds > 0 ? `Pause (${_remainingSeconds}s)` : proceedText}</span>
-          </button>
-          <button type="button" class="iyt-intent-btn-close" id="iyt-btn-intent-close">${closeBtnText}</button>
-        </div>
-      </div>
-    `;
+    const card = createEl('div', { id: 'iyt-intent-card', className: 'iyt-intent-card' }, [
+      createEl('div', { className: 'iyt-ios-breathe' }, [
+        createEl('div', { className: 'iyt-ios-breathe-ring' }),
+        createEl('div', { className: 'iyt-ios-ring-2' }),
+        countdownEl
+      ]),
+      breatheLabel,
+      createEl('h1', { className: 'iyt-ios-title', text: titleText }),
+      createEl('div', { className: 'iyt-ios-search-wrap' }, [
+        createSearchSvg(),
+        customInput
+      ]),
+      createEl('div', { className: 'iyt-ios-pills', attrs: { role: 'group', 'aria-label': 'Goal choices' } }, chips),
+      createEl('div', { className: 'iyt-intent-duration-section' }, [
+        createEl('div', { className: 'iyt-intent-duration-label', text: durationQuestionText }),
+        createEl('div', { className: 'iyt-intent-duration-pills', attrs: { role: 'group', 'aria-label': durationQuestionText } }, durationChips),
+        durationCustomWrap
+      ]),
+      createEl('div', { className: 'iyt-ios-actions' }, [
+        proceedBtn,
+        closeBtn
+      ])
+    ]);
+    overlay.appendChild(card);
 
     // Hook elements & events
     let selectedIntent = '';
-    const chips = overlay.querySelectorAll('.iyt-intent-chip');
-    const durationChips = overlay.querySelectorAll('.iyt-intent-duration-chip');
-    const durationCustomWrap = overlay.querySelector('#iyt-intent-duration-custom-wrap');
-    const durationCustomInput = overlay.querySelector('#iyt-intent-duration-custom');
-    const customInput = overlay.querySelector('#iyt-intent-custom-input');
-    const proceedBtn = overlay.querySelector('#iyt-btn-intent-proceed');
-    const btnLabel = overlay.querySelector('#iyt-intent-btn-label');
-    const btnArrow = overlay.querySelector('#iyt-intent-btn-arrow');
-    const countdownEl = overlay.querySelector('#iyt-intent-countdown');
-    const breatheLabel = overlay.querySelector('#iyt-intent-breathe-label');
+    const btnArrow = null;
 
     function setSelectedDuration(mode, isManual) {
       selectedDurationMode = mode;
@@ -676,7 +770,6 @@
       proceed();
     });
 
-    const closeBtn = overlay.querySelector('#iyt-btn-intent-close');
     closeBtn?.addEventListener('click', (e) => {
       e.preventDefault();
       closeTab();
@@ -724,11 +817,6 @@
       extendOptions.includes(plannedMin) ? plannedMin : (extendOptions.includes(10) ? 10 : (configuredMin || 10)),
       settings
     );
-    const extendPillsHtml = [
-      ...extendOptions.map(m => `<button type="button" class="iyt-intent-duration-chip${selectedExtend === m ? ' active' : ''}" data-extend="${m}">+${m}m</button>`),
-      ...(timerLocked ? [] : [`<button type="button" class="iyt-intent-duration-chip${selectedExtend === 0 ? ' active' : ''}" data-extend="0">${durationOffText}</button>`])
-    ].join('');
-
     const subtitleText = plannedMin > 0
       ? `${plannedMin}m planned · ${elapsedMin}m on YouTube`
       : `${elapsedMin}m on YouTube`;
@@ -738,43 +826,71 @@
     overlay.setAttribute('aria-label', checkinTitle);
     overlay.setAttribute('dir', typeof I18N !== 'undefined' ? I18N.getDirection() : 'ltr');
 
-    overlay.innerHTML = `
-      <div class="iyt-intent-card" id="iyt-checkin-card">
-        <div class="iyt-ios-subtitle">${escapeHtml(subtitleText)}</div>
-        <h1 class="iyt-ios-title">${checkinTitle}</h1>
+    clearNode(overlay);
 
-        <div class="iyt-checkin-goal-card" id="iyt-checkin-goal-box">
-          <div class="iyt-checkin-goal-heading">Intention</div>
-          <div class="iyt-checkin-goal-text" id="iyt-checkin-current-goal">“${escapeHtml(goal)}”</div>
-        </div>
+    const extendChips = [
+      ...extendOptions.map(m => createEl('button', {
+        type: 'button',
+        className: `iyt-intent-duration-chip${selectedExtend === m ? ' active' : ''}`,
+        dataset: { extend: String(m) },
+        text: `+${m}m`
+      })),
+      ...(timerLocked ? [] : [createEl('button', {
+        type: 'button',
+        className: `iyt-intent-duration-chip${selectedExtend === 0 ? ' active' : ''}`,
+        dataset: { extend: '0' },
+        text: durationOffText
+      })])
+    ];
+    const newInput = createEl('input', {
+      id: 'iyt-checkin-new-input',
+      type: 'text',
+      className: 'iyt-ios-search-input',
+      placeholder: 'Update your intention…',
+      attrs: { maxlength: '120', autocomplete: 'off', spellcheck: 'false' }
+    });
+    const editWrap = createEl('div', {
+      id: 'iyt-checkin-edit-wrap',
+      className: 'iyt-checkin-edit-wrap',
+      style: { display: 'none', marginBottom: '14px' }
+    }, [newInput]);
+    const continueBtn = createEl('button', {
+      id: 'iyt-btn-checkin-continue',
+      type: 'button',
+      className: 'iyt-intent-btn-proceed'
+    }, [createEl('span', { id: 'iyt-checkin-btn-label', text: continueBtnText })]);
+    const editBtn = createEl('button', {
+      id: 'iyt-btn-checkin-edit',
+      type: 'button',
+      className: 'iyt-checkin-btn-edit',
+      text: 'Edit Intention'
+    });
+    const closeBtn = createEl('button', {
+      id: 'iyt-btn-checkin-close',
+      type: 'button',
+      className: 'iyt-intent-btn-close',
+      text: closeBtnText
+    });
 
-        <div class="iyt-checkin-edit-wrap" id="iyt-checkin-edit-wrap" style="display:none;margin-bottom:14px;">
-          <input type="text" id="iyt-checkin-new-input" class="iyt-ios-search-input" placeholder="Update your intention…" maxlength="120" autocomplete="off" spellcheck="false" />
-        </div>
-
-        <div class="iyt-intent-duration-section">
-          <div class="iyt-intent-duration-label">${extendLabelText}</div>
-          <div class="iyt-intent-duration-pills" role="group" aria-label="${escapeHtml(extendLabelText)}">
-            ${extendPillsHtml}
-          </div>
-        </div>
-
-        <div class="iyt-ios-actions">
-          <button type="button" class="iyt-intent-btn-proceed" id="iyt-btn-checkin-continue">
-            <span id="iyt-checkin-btn-label">${continueBtnText}</span>
-          </button>
-          <button type="button" class="iyt-checkin-btn-edit" id="iyt-btn-checkin-edit">Edit Intention</button>
-          <button type="button" class="iyt-intent-btn-close" id="iyt-btn-checkin-close">${closeBtnText}</button>
-        </div>
-      </div>
-    `;
-
-    const continueBtn = overlay.querySelector('#iyt-btn-checkin-continue');
-    const editBtn = overlay.querySelector('#iyt-btn-checkin-edit');
-    const editWrap = overlay.querySelector('#iyt-checkin-edit-wrap');
-    const newInput = overlay.querySelector('#iyt-checkin-new-input');
-    const closeBtn = overlay.querySelector('#iyt-btn-checkin-close');
-    const extendChips = overlay.querySelectorAll('.iyt-intent-duration-chip[data-extend]');
+    const checkinCard = createEl('div', { id: 'iyt-checkin-card', className: 'iyt-intent-card' }, [
+      createEl('div', { className: 'iyt-ios-subtitle', text: subtitleText }),
+      createEl('h1', { className: 'iyt-ios-title', text: checkinTitle }),
+      createEl('div', { id: 'iyt-checkin-goal-box', className: 'iyt-checkin-goal-card' }, [
+        createEl('div', { className: 'iyt-checkin-goal-heading', text: 'Intention' }),
+        createEl('div', { id: 'iyt-checkin-current-goal', className: 'iyt-checkin-goal-text', text: `“${goal}”` })
+      ]),
+      editWrap,
+      createEl('div', { className: 'iyt-intent-duration-section' }, [
+        createEl('div', { className: 'iyt-intent-duration-label', text: extendLabelText }),
+        createEl('div', { className: 'iyt-intent-duration-pills', attrs: { role: 'group', 'aria-label': extendLabelText } }, extendChips)
+      ]),
+      createEl('div', { className: 'iyt-ios-actions' }, [
+        continueBtn,
+        editBtn,
+        closeBtn
+      ])
+    ]);
+    overlay.appendChild(checkinCard);
 
     extendChips.forEach(chip => {
       chip.addEventListener('click', (e) => {
@@ -937,6 +1053,9 @@
         if (changes[INTENT_SESSION_KEY]?.newValue) {
           handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
         }
+        if ((changes.proLicense || changes.proTrial) && _latestSettings) {
+          checkAndShowGate(_latestSettings);
+        }
       });
     }
   } else {
@@ -945,6 +1064,9 @@
       browser.storage.onChanged.addListener((changes) => {
         if (changes[INTENT_SESSION_KEY]?.newValue) {
           handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
+        }
+        if ((changes.proLicense || changes.proTrial) && _latestSettings) {
+          checkAndShowGate(_latestSettings);
         }
         if (changes.settings?.newValue) {
           const newlyEnabled = changes.settings.newValue.intentGate?.enabled && !changes.settings.oldValue?.intentGate?.enabled;

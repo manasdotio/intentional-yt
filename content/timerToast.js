@@ -113,6 +113,20 @@ const IYT_Timer = (() => {
   let _studyChannelExempt = false;
   let _lastExemptChannelKey = '';
   let _studyLookupInFlight = null;
+  let _isPro = typeof IYT_Licensing === 'undefined';
+
+  async function _refreshProStatus() {
+    if (typeof IYT_Licensing === 'undefined' || typeof IYT_Licensing.isPro !== 'function') {
+      _isPro = true;
+      return true;
+    }
+    try {
+      _isPro = Boolean(await IYT_Licensing.isPro());
+    } catch (_) {
+      _isPro = false;
+    }
+    return _isPro;
+  }
 
   function _getChannelKey(channel = _getChannelInfo()) {
     return `${channel?.id || 'unknown'}|${channel?.name || 'Unknown'}`;
@@ -120,6 +134,7 @@ const IYT_Timer = (() => {
 
   async function _refreshStudyExemption() {
     if (!_settings?.exemptStudyChannels || typeof IYT_Analytics === 'undefined' || typeof IYT_Licensing === 'undefined') {
+      _isPro = typeof IYT_Licensing === 'undefined' ? true : await _refreshProStatus();
       _studyChannelExempt = false;
       _lastExemptChannelKey = '';
       return false;
@@ -130,7 +145,7 @@ const IYT_Timer = (() => {
     _lastExemptChannelKey = channelKey;
     try {
       const [isPro, tag] = await Promise.all([
-        IYT_Licensing.isPro(),
+        _refreshProStatus(),
         channel?.id && channel.id !== 'unknown' && typeof IYT_Analytics.getChannelTag === 'function'
           ? IYT_Analytics.getChannelTag(channel.id, channel.name)
           : Promise.resolve('unassigned')
@@ -332,12 +347,12 @@ const IYT_Timer = (() => {
     if (_studyChannelExempt && _settings?.exemptStudyChannels) return;
     if (_warningPending || document.hidden || !_enforcing() || _video.paused || !_settings || Date.now() < _warningRetryAt) return;
     const key = `${_settings.stats.lastStatsReset}:${_effectiveLimitMinutes()}`;
-    if (_warnedBudget === key || !IYT_Policy.limitWarning(_settings)) return;
+    if (_warnedBudget === key || !IYT_Policy.limitWarning(_settings, Date.now(), _isPro)) return;
     _warningPending = true;
     try {
       const result = await StorageManager.claimLimitWarning();
       if (result.minutes > 0) _warnedBudget = key;
-      if (result.claimed && !document.hidden && _enforcing() && !_video.paused && !_isLimitExceeded() && IYT_Policy.limitWarning(_settings)) {
+      if (result.claimed && !document.hidden && _enforcing() && !_video.paused && !_isLimitExceeded() && IYT_Policy.limitWarning(_settings, Date.now(), _isPro)) {
         _showToast(result.minutes, true);
       }
     } catch (error) {
@@ -405,10 +420,10 @@ const IYT_Timer = (() => {
 
   function _effectiveLimitMinutes() {
     if (typeof IYT_Policy !== 'undefined' && IYT_Policy.effectiveLimitMinutes) {
-      return IYT_Policy.effectiveLimitMinutes(_settings);
+      return IYT_Policy.effectiveLimitMinutes(_settings, _isPro);
     }
     const base = Number(_settings?.dailyLimit?.limitMinutes) || 60;
-    if (_settings?.exemptStudyChannels && Number.isInteger(_settings?.leisureLimitMinutes) && _settings.leisureLimitMinutes > 0) {
+    if (_isPro && _settings?.exemptStudyChannels && Number.isInteger(_settings?.leisureLimitMinutes) && _settings.leisureLimitMinutes > 0) {
       return _settings.leisureLimitMinutes;
     }
     return base;
@@ -656,7 +671,8 @@ const IYT_Timer = (() => {
 
     const limitMin = _effectiveLimitMinutes();
     const isLeisureCap = Boolean(
-      _settings?.exemptStudyChannels
+      _isPro
+      && _settings?.exemptStudyChannels
       && Number.isInteger(_settings?.leisureLimitMinutes)
       && _settings.leisureLimitMinutes > 0
       && limitMin !== (_settings?.dailyLimit?.limitMinutes || 60)
@@ -1085,6 +1101,7 @@ const IYT_Timer = (() => {
     for (const [event, handler] of Object.entries(_videoEvents)) video.addEventListener(event, handler);
     _listenersAttached = true;
     await _syncSession(settings);
+    await _refreshProStatus();
     if (settings.exemptStudyChannels) await _refreshStudyExemption();
     else {
       _studyChannelExempt = false;
@@ -1176,10 +1193,13 @@ const IYT_Timer = (() => {
       const syncPromise = _syncSession(settings);
       if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
       else _removeLimitOverlay();
-      if (!IYT_Policy.active(settings) || (document.getElementById('iyt-toast')?.getAttribute('data-limit-warning') === 'true' && !IYT_Policy.limitWarning(settings))) document.getElementById('iyt-toast')?.remove();
+      if (!IYT_Policy.active(settings) || (document.getElementById('iyt-toast')?.getAttribute('data-limit-warning') === 'true' && !IYT_Policy.limitWarning(settings, Date.now(), _isPro))) document.getElementById('iyt-toast')?.remove();
       await syncPromise;
+      await _refreshProStatus();
       if (settings.exemptStudyChannels) await _refreshStudyExemption();
       else _studyChannelExempt = false;
+      if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
+      else _removeLimitOverlay();
       if (oldLanguage !== settings.userLanguage) await I18N.setLanguage(settings.userLanguage || 'auto');
     } catch (error) { handleTimerError(error); }
   }
@@ -1189,15 +1209,27 @@ const IYT_Timer = (() => {
     });
     if (browser?.storage?.onChanged?.addListener) {
       browser.storage.onChanged.addListener((changes) => {
-        if ((changes.analytics || changes.proLicense || changes.proTrial) && _settings?.exemptStudyChannels) {
+        if (changes.analytics && _settings?.exemptStudyChannels) {
           _refreshStudyExemption().catch(() => {});
+        }
+        if (changes.proLicense || changes.proTrial) {
+          _refreshProStatus().then(() => _refreshStudyExemption()).then(() => {
+            if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
+            else _removeLimitOverlay();
+          }).catch(() => {});
         }
       });
     }
   } else {
     browser.storage.onChanged.addListener((changes) => {
-      if ((changes.analytics || changes.proLicense || changes.proTrial) && _settings?.exemptStudyChannels) {
+      if (changes.analytics && _settings?.exemptStudyChannels) {
         _refreshStudyExemption().catch(() => {});
+      }
+      if (changes.proLicense || changes.proTrial) {
+        _refreshProStatus().then(() => _refreshStudyExemption()).then(() => {
+          if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
+          else _removeLimitOverlay();
+        }).catch(() => {});
       }
       handleContentSettingsUpdate({
         settings: changes.settings?.newValue || null,

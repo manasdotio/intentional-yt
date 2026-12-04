@@ -16,7 +16,7 @@ Purchases of Intentional YT Lifetime Pro are processed by Dodo Payments (Merchan
 
 On www.youtube.com and m.youtube.com, the extension reads page elements such as video titles and channel names to apply your filters, and player events to count playback. It does not maintain a list of watched videos or send your searches or account information to us. It does not run on music.youtube.com.
 
-Playback counts across tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off or snoozed. The daily total resets at local midnight.
+Playback counts across tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off or snoozed. The daily total resets at 4:00 AM local time by default (configurable in Daily Limit settings, including midnight).
 
 The storage permission saves your preferences and totals. Alarms reconcile daily resets and timed settings. YouTube site access lets the extension hide selected elements and observe playback.
 

@@ -45,7 +45,7 @@ export default function ProSuccessPage() {
     .filter(Boolean)
 
   const banner = getStatusBanner(status)
-  const retryUrl = getDodoCheckoutUrl() || '/pro'
+  const retryUrl = (APP_CONFIG.dodoEnvironment === 'live_mode' && getDodoCheckoutUrl()) || '/pro'
   const isError = banner.tone === 'error'
 
   async function handleCopy(key) {

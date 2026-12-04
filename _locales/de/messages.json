@@ -2074,5 +2074,13 @@
   "pro_commitment_description": {
     "message": "Reibungsphrasen-Eingabe und unumkehrbare Fokus-Sitzungen gegen impulsives Binge-Watching",
     "description": "Description in Pro features modal"
+  },
+  "setting_surface_finish": {
+    "message": "Surface Finish",
+    "description": "Label for Surface Finish theme preset selector"
+  },
+  "daily_limit_reset_hour_label": {
+    "message": "Resets daily at",
+    "description": "Label for the daily watch counter reset hour selector"
   }
 }

@@ -46,10 +46,12 @@ let _studyChannelsSig = '';
 let _cachedBaseAllowlistRef = null;
 let _cachedMergedAllowlist = null;
 
+let _isPro = typeof IYT_Licensing === 'undefined';
+
 function isStudyAllowlistScheduleActive(settings = _settings) {
   return typeof IYT_Policy !== 'undefined'
     && typeof IYT_Policy.studyAllowlistActive === 'function'
-    && IYT_Policy.studyAllowlistActive(settings);
+    && IYT_Policy.studyAllowlistActive(settings, new Date(), _isPro);
 }
 
 function getEffectiveChannelAllowlist(settings = _settings) {
@@ -855,7 +857,7 @@ function showQuickBlockToast(displayName, identifier, card) {
     if (_settings?.focusLock?.enabled) return;
     if (_settings?.channelBlocklist) {
       _settings.channelBlocklist = _settings.channelBlocklist.filter(x => x !== identifier);
-      _settings = IYT_Policy.effective(await StorageManager.changeList('channelBlocklist', identifier, true));
+      _settings = IYT_Policy.effective(await StorageManager.changeList('channelBlocklist', identifier, true), new Date(), _isPro);
       unhideCard(card);
       scanAllCards(document);
     }
@@ -921,7 +923,7 @@ function showQuickAllowToast(displayName, identifier, card) {
       if (_settings?.focusLock?.enabled) return;
       if (_settings?.channelAllowlist) {
         _settings.channelAllowlist = _settings.channelAllowlist.filter(x => x !== identifier);
-        _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier, true));
+        _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier, true), new Date(), _isPro);
         scanAllCards(document);
       }
     } catch (error) {
@@ -953,7 +955,7 @@ async function handleQuickBlockChannel(card, displayName, channelInfo) {
 
   if (!_settings.channelBlocklist) _settings.channelBlocklist = [];
   if (!_settings.channelBlocklist.includes(identifier)) {
-    _settings = IYT_Policy.effective(await StorageManager.changeList('channelBlocklist', identifier));
+    _settings = IYT_Policy.effective(await StorageManager.changeList('channelBlocklist', identifier), new Date(), _isPro);
   }
 
   hideCard(card);
@@ -967,7 +969,7 @@ async function handleQuickAllowChannel(card, displayName, channelInfo) {
 
   if (!_settings.channelAllowlist) _settings.channelAllowlist = [];
   if (!_settings.channelAllowlist.includes(identifier)) {
-    _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier));
+    _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier), new Date(), _isPro);
   }
 
   undimCard(card);
@@ -1367,7 +1369,7 @@ let _pendingClassSettings = null;
 let _lastAppliedPreferences = '';
 
 function applyAllClasses(settings) {
-  settings = IYT_Policy.effective(settings);
+  settings = IYT_Policy.effective(settings, new Date(), _isPro);
   _settings = settings;
   if (_isApplyingClasses) {
     _pendingClassSettings = settings;
@@ -1618,7 +1620,7 @@ let _observedAutonavBtn = null;
 let _lastAutonavToggleTime = 0;
 
 function applyAutoplay(settings) {
-  settings = IYT_Policy.effective(settings);
+  settings = IYT_Policy.effective(settings, new Date(), _isPro);
   if (!isEffectiveActive(settings) || !settings.disableAutoplay) {
     if (_autonavObserver) {
       _autonavObserver.disconnect();
@@ -1665,7 +1667,7 @@ let _settingsGeneration = 0;
 function applyResolvedSettings(saved) {
   if (!saved || typeof saved !== 'object' || Array.isArray(saved) || !('extensionEnabled' in saved)) return;
   _rawSettings = saved;
-  _settings = IYT_Policy.effective(saved);
+  _settings = IYT_Policy.effective(saved, new Date(), _isPro);
   scheduleSnoozeWakeup(_settings);
   checkShortsRedirect(_settings);
   applyAllClasses(_settings);
@@ -1683,6 +1685,9 @@ async function applyAllSettings(prefetchedSettings) {
     : null;
   if (!validPrefetch && (!runtime || !runtime.sendMessage)) return;
   const generation = ++_settingsGeneration;
+  const proPromise = typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPro === 'function'
+    ? IYT_Licensing.isPro().catch(() => false)
+    : Promise.resolve(true);
   let saved = validPrefetch;
   if (!saved) {
     try {
@@ -1697,7 +1702,9 @@ async function applyAllSettings(prefetchedSettings) {
       return;
     }
   }
+  const resolvedPro = await proPromise;
   if (generation !== _settingsGeneration || !saved) return;
+  _isPro = Boolean(resolvedPro);
   if (typeof IYT_ContentHub !== 'undefined' && validPrefetch) {
     IYT_ContentHub.setCachedSettings(validPrefetch);
   }
@@ -1717,6 +1724,12 @@ if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
   });
 } else {
   browser.storage.onChanged.addListener((changes) => {
+    if ((changes.proLicense || changes.proTrial) && typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPro === 'function') {
+      IYT_Licensing.isPro().then(v => {
+        _isPro = Boolean(v);
+        if (_rawSettings) applyResolvedSettings(_rawSettings);
+      }).catch(() => {});
+    }
     if (changes.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
       refreshStudyChannels(true);
     }
@@ -1728,6 +1741,12 @@ if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
 
 if (typeof IYT_ContentHub !== 'undefined' && browser?.storage?.onChanged?.addListener) {
   browser.storage.onChanged.addListener((changes) => {
+    if ((changes.proLicense || changes.proTrial) && typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPro === 'function') {
+      IYT_Licensing.isPro().then(v => {
+        _isPro = Boolean(v);
+        if (_rawSettings) applyResolvedSettings(_rawSettings);
+      }).catch(() => {});
+    }
     if (changes.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
       refreshStudyChannels(true);
     }
@@ -1928,9 +1947,9 @@ window.addEventListener('resize', () => {
 function recoverOnWake() {
   checkSnoozeExpiry();
   if (_rawSettings && typeof IYT_Policy !== 'undefined') {
-    const nextEffective = IYT_Policy.effective(_rawSettings);
-    const prevSched = JSON.stringify(IYT_Policy.schedules(_settings || {}));
-    const nextSched = JSON.stringify(IYT_Policy.schedules(nextEffective));
+    const nextEffective = IYT_Policy.effective(_rawSettings, new Date(), _isPro);
+    const prevSched = JSON.stringify(IYT_Policy.schedules(_settings || {}, new Date(), _isPro));
+    const nextSched = JSON.stringify(IYT_Policy.schedules(nextEffective, new Date(), _isPro));
     const sessionChanged = Boolean(
       _settings?.focusSessionUntil > 0
       && IYT_Policy.focusSessionActive(_settings) !== IYT_Policy.focusSessionActive(nextEffective)

@@ -19,7 +19,7 @@ export default function Privacy() {
       </section>
       <section><h2>What the extension reads</h2>
         <p>On www.youtube.com and m.youtube.com, the extension reads page elements such as video titles, description snippets on video cards and channel names to apply your filters, and player events to count playback. It does not fetch full video descriptions, maintain a list of watched videos or send your searches or account information to us. It does not run on music.youtube.com.</p>
-        <p>Playback counts across tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off or snoozed. The daily total resets at local midnight.</p>
+        <p>Playback counts across tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off or snoozed. The daily total resets at 4:00 AM local time by default (configurable in Daily Limit settings, including midnight).</p>
         <p>The storage permission saves preferences and totals. Alarms reconcile daily resets and timed settings. YouTube site access lets the extension hide selected elements and observe playback.</p>
       </section>
       <section><h2>Website and optional feedback</h2>

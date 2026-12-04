@@ -33,8 +33,7 @@ const PRO_FEATURES = [
 ]
 
 const dodoCheckoutUrl = getDodoCheckoutUrl()
-const CHECKOUT_URL = dodoCheckoutUrl || APP_CONFIG.kofiUrl || APP_CONFIG.feedbackFormUrl
-const IS_DODO_TEST_MODE = Boolean(dodoCheckoutUrl) && APP_CONFIG.dodoEnvironment === 'test_mode'
+const IS_LIVE_CHECKOUT = Boolean(dodoCheckoutUrl) && APP_CONFIG.dodoEnvironment === 'live_mode'
 
 export default function ProPage() {
   return (
@@ -94,28 +93,53 @@ export default function ProPage() {
           No subscriptions, no account creation, and zero cloud tracking. Every new install automatically starts with a full 7-day Pro trial on your device before falling back to Free Forever.
         </p>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-          <a
-            href={CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-          >
-            {IS_DODO_TEST_MODE ? 'Get Lifetime License ($14.99 · Test Mode) ↗' : 'Get Lifetime License ($14.99) ↗'}
-          </a>
-          <a
-            href={APP_CONFIG.chromeWebStoreUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-          >
-            Start Free 7-Day Trial in Extension
-          </a>
-        </div>
-        {dodoCheckoutUrl && (
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: '12px 0 0' }}>
-            Checkout &amp; tax handling by Dodo Payments · Includes up to 5 browser/device activations with 30-day offline grace.
-          </p>
+        {IS_LIVE_CHECKOUT ? (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+              <a
+                href={dodoCheckoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                Get Lifetime License ($14.99) ↗
+              </a>
+              <a
+                href={APP_CONFIG.chromeWebStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+              >
+                Start Free 7-Day Trial in Extension
+              </a>
+            </div>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: '12px 0 0' }}>
+              Checkout &amp; tax handling by Dodo Payments · Includes up to 5 browser/device activations with 30-day offline grace.
+            </p>
+          </>
+        ) : (
+          <>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
+              <a
+                href={APP_CONFIG.chromeWebStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary"
+              >
+                Start Free 7-Day Trial in Extension ↗
+              </a>
+              <span
+                className="btn btn-secondary"
+                aria-disabled="true"
+                style={{ opacity: 0.72, cursor: 'default' }}
+              >
+                Lifetime Checkout ($14.99) · Opening Soon
+              </span>
+            </div>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', margin: '12px 0 0', lineHeight: 1.5 }}>
+              <strong>Pro checkout is not live yet.</strong> Every install already includes the full 7-day local Pro trial (no card required), and core distraction blockers remain free forever.
+            </p>
+          </>
         )}
       </header>
 

@@ -7045,6 +7045,13 @@ body.is-options-page .tab-pro-text {
   font-weight: 600;
 }
 
+.pro-dodo-note {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ink-tertiary);
+  text-align: center;
+}
+
 .modal-success.pro-success {
   font-size: 11.5px;
   padding: 7px 10px;
@@ -7821,7 +7828,12 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   flex-shrink: 0;
 }
 
-.focus-leisure-cap-row {
+.schedule-card.schedule-pro-paused {
+  opacity: 0.72;
+}
+
+.focus-leisure-cap-row,
+.focus-reset-hour-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -7838,7 +7850,8 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   border: 1px solid var(--rule-hairline);
 }
 
-.focus-leisure-cap-row .time-sel {
+.focus-leisure-cap-row .time-sel,
+.focus-reset-hour-row .time-sel {
   max-width: 100%;
   min-width: 0;
   flex: 0 1 auto;
@@ -7846,16 +7859,19 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
 
 @media (max-width: 380px) {
   .focus-leisure-cap-row,
+  .focus-reset-hour-row,
   .focus-sub-note {
     margin-inline-start: 0;
     padding-inline-start: 10px;
   }
-  .focus-leisure-cap-row .time-sel {
+  .focus-leisure-cap-row .time-sel,
+  .focus-reset-hour-row .time-sel {
     width: 100%;
   }
 }
 
-.focus-leisure-cap-label {
+.focus-leisure-cap-label,
+.focus-reset-hour-label {
   font-size: 11.5px;
   font-weight: 550;
   color: var(--ink-secondary);
@@ -8099,4 +8115,202 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   .appearance-presets-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* ── Stats Manual Study/Leisure Channel Tagger ── */
+.stats-channel-tagger {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 4px;
+  border-top: 1px solid var(--rule-hairline);
+}
+
+.stats-tagger-note {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--ink-secondary);
+}
+
+.stats-tagger-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stats-tagger-input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  font-size: 11.5px;
+  padding: 0 9px;
+}
+
+.stats-tagger-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.btn-tagger {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--rule-hairline);
+  background: var(--surface-inset);
+  color: var(--ink-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--duration-snap) var(--ease-out-gentle);
+}
+
+.btn-tagger-study:hover {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+.btn-tagger-leisure:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #DC2626;
+}
+
+body:not(.is-pro-user) #stats-channel-tagger .btn-tagger {
+  opacity: 0.72;
+}
+
+.stats-tagged-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.stats-tagged-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.25;
+  border: 1px solid var(--rule-hairline);
+  background: var(--surface-inset);
+}
+
+.stats-tagged-chip.is-study {
+  background: rgba(16, 185, 129, 0.11);
+  border-color: rgba(16, 185, 129, 0.35);
+}
+
+.stats-tagged-chip.is-leisure {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.stats-tagged-badge {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.stats-tagged-chip.is-study .stats-tagged-badge {
+  color: #059669;
+}
+
+.stats-tagged-chip.is-leisure .stats-tagged-badge {
+  color: #DC2626;
+}
+
+.stats-tagged-name {
+  min-width: 0;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.stats-tagged-remove {
+  border: none;
+  background: transparent;
+  color: var(--ink-tertiary);
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.stats-tagged-remove:hover {
+  color: var(--ink-primary);
+}
+
+@media (max-width: 360px) {
+  .stats-tagger-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stats-tagger-actions {
+    justify-content: flex-end;
+  }
+}
+
+.focus-phrase-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 10.5px;
+  color: var(--ink-tertiary);
+}
+
+.focus-phrase-count.is-short {
+  color: #D97706;
+  font-weight: 600;
+}
+
+.focus-phrase-count.is-valid {
+  color: #059669;
+  font-weight: 600;
+}
+
+.verify-replace-banner {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  color: var(--ink-primary);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.pro-grace-verify-wrap {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: -2px;
+}
+
+.pro-verify-btn {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.focus-reset-always {
+  margin-top: 8px;
+}
+
+.stats-reset-note {
+  font-size: 11px;
+  color: var(--ink-tertiary);
+  margin-top: 2px;
 }

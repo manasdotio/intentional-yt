@@ -1,4 +1,5 @@
 import React from 'react'
+import Link from 'next/link'
 import { InstallButton, InstallOptions } from './InstallActions'
 import HeroShowcase from './HeroShowcase'
 import { APP_CONFIG } from '../config/constants'
@@ -18,7 +19,7 @@ export default function Hero() {
         <p className="hero-subtitle">
           {APP_CONFIG.description}
         </p>
-        <p className="hero-product-label">Free for Chrome, Firefox &amp; Edge on desktop.</p>
+        <p className="hero-product-label">Free Forever core for Chrome, Firefox &amp; Edge · Optional <Link href="/pro">Lifetime Pro</Link> ($14.99 once, 7-day local trial included).</p>
         <div className="hero-actions">
           <InstallButton />
           <a href="#before-after" className="hero-demo-link">

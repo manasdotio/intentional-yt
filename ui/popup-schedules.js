@@ -65,10 +65,13 @@ function renderSchedulesList(s) {
     const modeBadgeClass = item.mode === 'full'
       ? 'badge-full'
       : item.mode === 'study_allowlist' ? 'badge-allowlist' : 'badge-strict';
+    const isProActive = typeof _currentIsPro === 'boolean' ? _currentIsPro : true;
+    const isProPaused = item.mode === 'study_allowlist' && !isProActive;
+    if (isProPaused) card.classList.add('schedule-pro-paused');
     const modeBadgeText = item.mode === 'full'
       ? (t('tab_block') || 'Full Block')
       : item.mode === 'study_allowlist'
-        ? 'Study Allowlist'
+        ? (isProPaused ? 'Study Allowlist (Pro · Paused)' : 'Study Allowlist')
         : (t('tab_focus') || 'Strict Focus');
 
     card.innerHTML = `
@@ -193,12 +196,6 @@ function renderScheduleProfiles(s) {
 }
 
 async function toggleScheduleProfile(profileKey) {
-  const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
-  if (!isPro) {
-    openProModal();
-    return;
-  }
-
   const prof = SCHEDULE_PROFILES[profileKey];
   if (!prof) return;
 
@@ -207,12 +204,13 @@ async function toggleScheduleProfile(profileKey) {
   const schedules = Array.isArray(schedBlocking.schedules) ? [...schedBlocking.schedules] : [];
 
   const existingIdx = schedules.findIndex(x => x.id === prof.id || x.label === prof.label);
+  let targetEnabled = true;
 
   if (existingIdx >= 0) {
-    const existing = schedules[existingIdx];
-    existing.enabled = !existing.enabled;
-    if (existing.enabled) schedBlocking.enabled = true;
-    showToast(existing.enabled ? `${prof.label} enabled` : `${prof.label} paused`);
+    const updatedRule = { ...schedules[existingIdx], enabled: !schedules[existingIdx].enabled };
+    schedules[existingIdx] = updatedRule;
+    targetEnabled = updatedRule.enabled;
+    if (updatedRule.enabled) schedBlocking.enabled = true;
   } else {
     schedules.push({
       id: prof.id,
@@ -224,12 +222,23 @@ async function toggleScheduleProfile(profileKey) {
       enabled: true
     });
     schedBlocking.enabled = true;
-    showToast(`${prof.label} profile activated`);
   }
 
   schedBlocking.schedules = schedules;
-  _s = await StorageManager.updateSettings({ scheduledBlocking: schedBlocking });
-  renderSchedulesList(_s);
+  try {
+    const nextSettings = await StorageManager.updateSettings({ scheduledBlocking: schedBlocking });
+    if (nextSettings) {
+      _s = nextSettings;
+      renderSchedulesList(_s);
+      if (typeof showToast === 'function') {
+        showToast(existingIdx >= 0
+          ? (targetEnabled ? `${prof.label} enabled` : `${prof.label} paused`)
+          : `${prof.label} profile activated`);
+      }
+    }
+  } catch (err) {
+    if (err?.code !== 'IYT_DEFERRED') throw err;
+  }
 }
 
 async function updateSingleScheduleEnabled(id, enabled) {

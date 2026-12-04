@@ -4,12 +4,23 @@ globalThis.IYT_Policy = {
   active(s, now = Date.now()) {
     return !!s && s.extensionEnabled !== false && !(s.snoozeUntil > now);
   },
-  effectiveLimitMinutes(s) {
+  effectiveLimitMinutes(s, isPro = true) {
     const base = Number(s?.dailyLimit?.limitMinutes) || 60;
-    if (s?.exemptStudyChannels && Number.isInteger(s?.leisureLimitMinutes) && s.leisureLimitMinutes > 0) {
+    if (isPro !== false && s?.exemptStudyChannels && Number.isInteger(s?.leisureLimitMinutes) && s.leisureLimitMinutes > 0) {
       return s.leisureLimitMinutes;
     }
     return base;
+  },
+  effectiveUnlockType(s, isPro = true) {
+    const unlockType = s?.focusLock?.unlockType || 'pin';
+    if (isPro === false && unlockType !== 'pin') return 'pin';
+    return unlockType;
+  },
+  _focusLockActive(s, isPro = true) {
+    const lock = s?.focusLock;
+    if (!lock?.enabled) return false;
+    const unlockType = this.effectiveUnlockType(s, isPro);
+    return Boolean(lock.pin || (isPro !== false && ['phrase', 'strict'].includes(unlockType)));
   },
   scheduleActive(s, now = new Date()) {
     if (!s.enabled) return false;
@@ -20,14 +31,16 @@ globalThis.IYT_Policy = {
     if (start < end) return s.days.includes(day) && mins >= start && mins < end;
     return (s.days.includes(day) && mins >= start) || (s.days.includes((day + 6) % 7) && mins < end);
   },
-  schedules(s, now = new Date()) {
+  schedules(s, now = new Date(), isPro = true) {
     return this.active(s, now.getTime()) && s.scheduledBlocking?.enabled
-      ? s.scheduledBlocking.schedules.filter(rule => this.scheduleActive(rule, now)) : [];
+      ? s.scheduledBlocking.schedules.filter(rule => !(isPro === false && rule.mode === 'study_allowlist') && this.scheduleActive(rule, now))
+      : [];
   },
-  studyAllowlistActive(s, now = new Date()) {
-    return this.schedules(s, now).some(rule => rule.mode === 'study_allowlist');
+  studyAllowlistActive(s, now = new Date(), isPro = true) {
+    if (isPro === false) return false;
+    return this.schedules(s, now, isPro).some(rule => rule.mode === 'study_allowlist');
   },
-  effective(s, now = new Date()) {
+  effective(s, now = new Date(), isPro = true) {
     const result = { ...s };
     if (this.videoSessionPhase(s, now.getTime()) === 'watching') {
       for (const key of ['blockHomeFeed','blockRecommended','blockEndScreens','blockShorts','disableAutoplay','disableHoverPreviews']) result[key] = true;
@@ -35,14 +48,14 @@ globalThis.IYT_Policy = {
     }
     // Timed sessions use the user's chosen controls. Only an explicitly strict
     // schedule may temporarily enable every protection.
-    if (this.schedules(s, now).some(rule => rule.mode === 'strict')) {
+    if (this.schedules(s, now, isPro).some(rule => rule.mode === 'strict')) {
       for (const key of Object.keys(result)) {
         if (/^(block|disable)/.test(key) && typeof result[key] === 'boolean') result[key] = true;
       }
       result.hideThumbnails = result.redirectShorts = true;
       result.limitHomeFeed = false;
     }
-    if (this.studyAllowlistActive(s, now)) {
+    if (this.studyAllowlistActive(s, now, isPro)) {
       result.filterMode = 'allowlist';
       result.allowlistAction = 'hide';
     }
@@ -58,27 +71,28 @@ globalThis.IYT_Policy = {
     const phase = this.videoSessionPhase(s, now);
     return !phase || (phase === 'watching' && owner && verified && videoId === s.videoSession.videoId);
   },
-  commitmentWeakens(old, next, op) {
+  commitmentWeakens(old, next, op, isPro = true) {
     if (!this.videoSessionPhase(old)) return false;
     if (['reset','import','resetStats','snooze','focusStart'].includes(op)) return true;
     // Reuse the same guardrails even when Focus Lock is not configured.
     const guard = { ...old.focusLock, enabled: true, pin: old.focusLock.pin || 'commitment' };
     // A synthetic lock is only a comparison mechanism. Preserve its identity in
     // both operands so harmless edits do not look like disabling/changing a PIN.
-    if (old.focusLock.enabled && (old.focusLock.pin || ['phrase', 'strict'].includes(old.focusLock.unlockType)) && (!next.focusLock.enabled || next.focusLock.pin !== old.focusLock.pin || next.focusLock.cooldownMinutes < old.focusLock.cooldownMinutes)) return true;
-    return this.weakens({ ...old, focusLock: guard }, { ...next, focusLock: guard }, op);
+    if (this._focusLockActive(old, isPro) && (!next.focusLock.enabled || next.focusLock.pin !== old.focusLock.pin || next.focusLock.cooldownMinutes < old.focusLock.cooldownMinutes)) return true;
+    return this.weakens({ ...old, focusLock: guard }, { ...next, focusLock: guard }, op, isPro);
   },
   focusSessionActive(s, now = Date.now()) {
     return this.active(s, now) && s.focusSessionUntil > now;
   },
-  limitWarning(s, now = Date.now()) {
+  limitWarning(s, now = Date.now(), isPro = true) {
     if (!this.active(s, now) || !s.dailyLimit.enabled || s.dailyLimit.warningEnabled === false || s.stats.limitDismissedToday) return 0;
-    const limitMinutes = this.effectiveLimitMinutes(s);
+    const limitMinutes = this.effectiveLimitMinutes(s, isPro);
     const left = limitMinutes * 60 - s.stats.todayWatchSeconds;
     const threshold = limitMinutes <= 5 ? 60 : 300;
     return left > 0 && left <= threshold ? Math.ceil(left / 60) : 0;
   },
-  scheduleEnds(s, mode, now = new Date()) {
+  scheduleEnds(s, mode, now = new Date(), isPro = true) {
+    if (isPro === false && mode === 'study_allowlist') return null;
     // Only inspect actual end boundaries, rather than every minute of the week.
     const boundaries = new Set();
     for (const rule of s.scheduledBlocking?.schedules || []) {
@@ -95,13 +109,13 @@ globalThis.IYT_Policy = {
     }
     for (const timestamp of [...boundaries].sort((a, b) => a - b)) {
       const next = new Date(timestamp);
-      if (!this.schedules(s, next).some(rule => rule.mode === mode)) return next;
+      if (!this.schedules(s, next, isPro).some(rule => rule.mode === mode)) return next;
     }
     return null;
   },
   fullBlockEnds(s, now = new Date()) { return this.scheduleEnds(s, 'full', now); },
-  weakens(old, next, op) {
-    if (!(old.focusLock?.enabled && (old.focusLock.pin || ['phrase', 'strict'].includes(old.focusLock.unlockType)))) return false;
+  weakens(old, next, op, isPro = true) {
+    if (!this._focusLockActive(old, isPro)) return false;
     if (['reset', 'import', 'resetStats'].includes(op)) return true;
     if (old.focusSessionUntil > Date.now() && (next.focusSessionUntil || 0) < old.focusSessionUntil) return true;
     for (const key of Object.keys(old)) {
@@ -113,19 +127,26 @@ globalThis.IYT_Policy = {
     if (old.allowlistAction === 'hide' && next.allowlistAction === 'dim') return true;
     if ((next.snoozeUntil || 0) > (old.snoozeUntil || 0)) return true;
     for (const key of ['channelBlocklist','keywordBlocklist']) if (old[key].some(x => !next[key].includes(x))) return true;
-    for (const key of ['dailyLimit','softReminder','scheduledBlocking','intentGate']) if (old[key]?.enabled && !next[key]?.enabled) return true;
-    if (old.dailyLimit.enabled && (this.effectiveLimitMinutes(next) > this.effectiveLimitMinutes(old) || old.dailyLimit.resetHour !== next.dailyLimit.resetHour)) return true;
-    if (old.dailyLimit.enabled && !old.exemptStudyChannels && next.exemptStudyChannels) return true;
+    for (const key of ['dailyLimit','softReminder','scheduledBlocking']) if (old[key]?.enabled && !next[key]?.enabled) return true;
+    if (isPro !== false && old.intentGate?.enabled && !next.intentGate?.enabled) return true;
+    if (old.dailyLimit.enabled && (this.effectiveLimitMinutes(next, isPro) > this.effectiveLimitMinutes(old, isPro) || old.dailyLimit.resetHour !== next.dailyLimit.resetHour)) return true;
+    if (isPro !== false && old.dailyLimit.enabled && !old.exemptStudyChannels && next.exemptStudyChannels) return true;
     if (old.softReminder.enabled && next.softReminder.intervalMinutes > old.softReminder.intervalMinutes) return true;
-    if (old.intentGate?.enabled && old.intentGate.recheckMinutes > 0 && (next.intentGate.recheckMinutes === 0 || next.intentGate.recheckMinutes > old.intentGate.recheckMinutes)) return true;
-    if (old.intentGate?.enabled && old.intentGate.scope === 'site' && (next.intentGate?.scope || 'tab') !== 'site') return true;
+    if (isPro !== false && old.intentGate?.enabled && old.intentGate.recheckMinutes > 0 && (next.intentGate.recheckMinutes === 0 || next.intentGate.recheckMinutes > old.intentGate.recheckMinutes)) return true;
+    if (isPro !== false && old.intentGate?.enabled && old.intentGate.scope === 'site' && (next.intentGate?.scope || 'tab') !== 'site') return true;
     if (!old.stats.limitDismissedToday && next.stats.limitDismissedToday) return true;
     if (!next.focusLock.enabled || (old.focusLock.pin && next.focusLock.pin !== old.focusLock.pin) || next.focusLock.cooldownMinutes < old.focusLock.cooldownMinutes) return true;
-    if (old.focusLock.unlockType === 'strict' && next.focusLock.unlockType !== 'strict') return true;
-    if (old.focusLock.unlockType === 'both' && next.focusLock.unlockType !== 'both') return true;
-    if (old.focusLock.unlockType === 'phrase' && next.focusLock.unlockType === 'pin' && !next.focusLock.pin) return true;
-    if (old.focusLock.phraseType === 'custom' && next.focusLock.phraseType !== 'custom') return true;
-    if (old.focusLock.phraseType === 'custom' && next.focusLock.customPhrase !== old.focusLock.customPhrase) return true;
-    return old.scheduledBlocking.schedules.some(s => s.enabled && JSON.stringify(s) !== JSON.stringify(next.scheduledBlocking.schedules.find(n => n.id === s.id)));
+    const oldUnlock = this.effectiveUnlockType(old, isPro);
+    const nextUnlock = this.effectiveUnlockType(next, isPro);
+    if (oldUnlock === 'strict' && nextUnlock !== 'strict') return true;
+    if (oldUnlock === 'both' && nextUnlock !== 'both') return true;
+    if (oldUnlock === 'phrase' && nextUnlock === 'pin' && !next.focusLock.pin) return true;
+    if (['phrase', 'both'].includes(oldUnlock) && old.focusLock.phraseType === 'custom' && next.focusLock.phraseType !== 'custom') return true;
+    if (['phrase', 'both'].includes(oldUnlock) && old.focusLock.phraseType === 'custom' && next.focusLock.customPhrase !== old.focusLock.customPhrase) return true;
+    return old.scheduledBlocking.schedules.some(s => {
+      if (!s.enabled) return false;
+      if (isPro === false && s.mode === 'study_allowlist') return false;
+      return JSON.stringify(s) !== JSON.stringify(next.scheduledBlocking.schedules.find(n => n.id === s.id));
+    });
   }
 };

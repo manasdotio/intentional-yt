@@ -6,11 +6,11 @@ KEEP THE PARTS OF YOUTUBE YOU NEED
 - Keep subscriptions and playlists available with separate controls.
 - Hide comments, live chat, end-screen suggestions, and other distractions.
 - Disable autoplay, hide thumbnails, or enable grayscale.
-- Choose Balanced, Zen, or Video Only presets, then adjust individual controls.
+- Choose Balanced, Anti-Shorts, or Deep Work (Zen) presets, then adjust individual controls.
 
 SET A DAILY YOUTUBE TIME LIMIT
 - Choose a daily watch budget and pause playback when it is reached.
-- Add playback time across tabs, including background tabs; simultaneous videos count separately. Totals reset at midnight.
+- Add playback time across tabs, including background tabs; simultaneous videos count separately. Totals reset daily at 4:00 AM by default (configurable).
 - Add optional break reminders at intervals you choose.
 - Schedule blocking for selected days and hours.
 - Use Focus Lock to add a PIN and cooldown before protected settings can change.
@@ -22,7 +22,7 @@ SOURCE AVAILABLE
 Source can be inspected under the project license. Redistribution, sale and competing derivatives of newly covered material require permission. Earlier MIT permissions remain unchanged.
 
 PRIVATE AND LOCAL
-No account is required. Extension settings, blocklists, and watch-time counters stay in your browser. The extension has no telemetry or analytics.
+No account is required. Extension settings, blocklists, and watch-time counters stay in your browser with zero telemetry or usage tracking. Core distraction blockers are free forever; every install includes an automatic 7-day local Pro trial (no card required), and optional Lifetime Pro license keys are verified via Dodo Payments.
 
 COMMON QUESTIONS
 

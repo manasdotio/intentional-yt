@@ -1909,10 +1909,10 @@
     "message": "Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (when both lists are empty, nothing is blocked). Direct video links still work."
   },
   "membership_free_description": {
-    "message": "Get one-video sessions, learning breakdown, busiest hours, watch exports & schedule templates."
+    "message": "Get one-video sessions, learning breakdown, Study schedules, busiest hours & exports."
   },
   "membership_pro_description": {
-    "message": "Lifetime Pro: one-video sessions, learning breakdown, busiest hours, watch exports & schedule templates. Local privacy."
+    "message": "Lifetime Pro: one-video sessions, learning breakdown, Study schedules, busiest hours & exports. Local privacy."
   },
   "pro_video_title": {
     "message": "One-video sessions"
@@ -2034,5 +2034,13 @@
   "pro_commitment_description": {
     "message": "Friction phrase typing unlocks and irreversible focus sessions that stop impulsive binge-watching",
     "description": "Description in Pro features modal"
+  },
+  "setting_surface_finish": {
+    "message": "Surface Finish",
+    "description": "Label for Surface Finish theme preset selector"
+  },
+  "daily_limit_reset_hour_label": {
+    "message": "Resets daily at",
+    "description": "Label for the daily watch counter reset hour selector"
   }
 }

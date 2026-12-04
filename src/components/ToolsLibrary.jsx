@@ -278,7 +278,7 @@ export default function ToolsLibrary() {
       {/* Hero Header */}
       <header className="section-head" style={{ textAlign: 'left', marginBottom: '28px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '16px', background: 'var(--accent-blue-subtle)', border: '1px solid var(--border-accent)', color: 'var(--accent-blue)', fontSize: '12px', fontWeight: '600', marginBottom: '12px' }}>
-          <span>100% Free &amp; Open Source</span>
+          <span>100% Free Tools</span>
           <span>•</span>
           <span>Zero Telemetry</span>
           <span>•</span>
@@ -288,7 +288,7 @@ export default function ToolsLibrary() {
           YouTube Focus &amp; Clutter Toolkit
         </h1>
         <p className="section-desc" style={{ fontSize: '16px', color: 'var(--text-secondary)', maxWidth: '760px', lineHeight: '1.6', margin: 0 }}>
-          An open-source utility suite for desktop YouTube. Import vetted blocklists, generate custom shareable rules, calculate your annual rabbit-hole cost, and audit clickbait headlines.
+          A free, source-available utility suite for desktop YouTube. Import vetted blocklists, generate custom shareable rules, calculate your annual rabbit-hole cost, and preview cleaner clickbait titles.
         </p>
       </header>
 

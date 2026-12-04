@@ -18,7 +18,7 @@ const VIDEOS = [
   { id: 'reaction', title: 'Reaction to a surprising experiment', channel: 'Learning Lab Daily', handle: '@learninglabdaily', duration: '8:00' },
   { id: 'short', title: 'One quick drawing tip', channel: 'Sketch Desk', handle: '@sketchdesk', duration: '0:30', shorts: true }
 ]
-const WATCH_TIME = 'Counts playback across YouTube tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off. Resets at midnight.'
+const WATCH_TIME = 'Counts playback across YouTube tabs, including background tabs. Simultaneous videos add together. Counting continues when protections are off. Resets at 4:00 AM by default (configurable).'
 
 function matchesKeyword(title, keyword) {
   const value = keyword.trim().toLowerCase()

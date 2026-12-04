@@ -21,13 +21,13 @@ Most blockers assume you will always have the discipline to keep them turned on.
 
 Even adding a password doesn't completely fix this if you know the password yourself. Entering a four-digit code only takes a moment.
 
-Focus Lock pairs a PIN with a **cooldown delay** (such as 10 or 15 minutes). When you try to turn off a protection or raise a daily limit, you enter your PIN, but the setting does not change right away. You have to wait out the timer first.
+Focus Lock pairs a 4-digit PIN with a **cooldown delay** (5, 10, 30, or 60 minutes). When you try to turn off a protection or raise a daily limit, you enter your PIN, but the setting does not change right away. You have to wait out the timer first.
 
 The delay is what breaks the habit loop. The impulse to open YouTube and wander usually fades within five or ten minutes. By introducing a mandatory waiting period, the urge passes before the settings unlock, giving you time to get back to what you were doing.
 
 ## How Focus Lock works
 
-When you enable Focus Lock, you choose a 4 to 8-digit PIN and a cooldown period between 5 and 60 minutes.
+When you enable Focus Lock, you choose a 4-digit PIN and a cooldown period (5, 10, 30, or 60 minutes).
 
 Relaxing any protection (like restoring the home feed, unblocking Shorts, or raising your daily watch limit) requires entering your PIN and waiting for the cooldown timer to expire.
 
@@ -42,9 +42,9 @@ In addition, Focus Lock hides the **Dismiss for today** button on the daily limi
 1. [Install Intentional YT](/) in your desktop browser and open YouTube.
 2. Open the extension popup from your toolbar and select **Focus**.
 3. Under **Focus Lock**, toggle the switch on.
-4. Enter a 4 to 8-digit PIN, then enter it again to confirm.
+4. Enter a 4-digit PIN, then enter it again to confirm.
 5. Choose your cooldown duration. A 10-minute cooldown is a practical starting point: long enough for an impulse to pass, without making planned adjustments frustrating.
-6. Click **Set PIN**. Focus Lock is now active.
+6. Click **Save PIN & Enable**. Focus Lock is now active.
 
 ![Focus Lock pending unlock countdown screen](/screenshots/focus-lock-cooldown.webp "During the cooldown period, protected settings stay locked until the timer expires.")
 
@@ -52,11 +52,11 @@ In addition, Focus Lock hides the **Dismiss for today** button on the daily limi
 
 To test how it behaves:
 
-1. Try turning off a protected setting, such as **Hide Home Feed** or **Block Shorts**.
+1. Try turning off a protected setting, such as **Hide Shorts** or changing **Home page videos** back to **Show all**.
 2. Enter your PIN when prompted.
-3. The popup displays the countdown (for example, *Unlocks in 10 minutes*).
+3. The popup displays the countdown (for example, *Unlocks in 10:00*).
 4. The setting remains locked until the countdown reaches zero.
-5. If you change your mind during the wait, click **Cancel Unlock** to keep your protections active.
+5. If you change your mind during the wait, click **Cancel** on the banner to keep your protections active.
 
 ## What Focus Lock protects
 
@@ -84,7 +84,7 @@ If you tend to uninstall blockers during late-night browsing sessions, consider 
 Intentional YT stores all settings locally on your computer with no account system or remote recovery. If you forget your PIN, you will need to uninstall and reinstall the extension through your browser's extension manager. Reinstalling resets all preferences and watch statistics to their defaults.
 
 ### Can I cancel an unlock request during the cooldown?
-Yes. Open the extension popup while the countdown is running and click **Cancel Unlock**. The timer stops and all protections stay locked.
+Yes. Open the extension popup while the countdown is running and click **Cancel** on the unlock banner. The timer stops and all protections stay locked.
 
 ### Does Focus Lock block YouTube entirely?
 No. Focus Lock only protects your *settings* from being toggled off on impulse. You can still browse and watch videos that aren't blocked by your rules. If you need YouTube shut off completely during work or study blocks, use [Scheduled Blocking](/blog/block-youtube-during-work-hours).

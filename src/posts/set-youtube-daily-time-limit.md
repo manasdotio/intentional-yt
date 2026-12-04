@@ -30,7 +30,7 @@ The two controls in this screenshot do different jobs. **Break reminder** nudges
 
 ## What does the timer count?
 
-The timer runs while a YouTube video plays. You can leave a paused tab open without using up your minutes. It resets at midnight, and both your settings and watch time stay in your browser. Another browser profile or device has its own separate budget.
+The timer runs while a YouTube video plays. You can leave a paused tab open without using up your minutes. It resets daily at 4:00 AM by default (configurable in Focus settings, including midnight), and both your settings and watch time stay in your browser. Another browser profile or device has its own separate budget.
 
 You can still disable or uninstall the extension through your browser. The limit gives you a stopping point, but it can't force you to keep it enabled.
 

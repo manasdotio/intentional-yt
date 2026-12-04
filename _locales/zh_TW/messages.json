@@ -2096,5 +2096,13 @@
   "pro_commitment_description": {
     "message": "透過鍵入反思短語解鎖及不可逆專注會話，徹底戒除衝動刷片習慣",
     "description": "Description in Pro features modal"
+  },
+  "setting_surface_finish": {
+    "message": "Surface Finish",
+    "description": "Label for Surface Finish theme preset selector"
+  },
+  "daily_limit_reset_hour_label": {
+    "message": "Resets daily at",
+    "description": "Label for the daily watch counter reset hour selector"
   }
 }

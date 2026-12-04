@@ -67,14 +67,6 @@
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span data-i18n="tab_about">About</span>
       </button>
-
-      <!-- Sidebar Pro Entry -->
-      <div class="tab-bar-footer">
-        <button type="button" class="tab-pro-btn" id="btn-sidebar-pro" title="Intentional YT Lifetime Pro" aria-label="Lifetime Pro">
-          <svg class="tab-pro-icon" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z"/></svg>
-          <span id="sidebar-pro-text" class="tab-pro-text">Pro</span>
-        </button>
-      </div>
     </nav>
 
     <!-- Main Content Panel (Right Side) -->
@@ -140,6 +132,7 @@
               <option value="60" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</option>
             </select></label>
             <span class="welcome-setup-note" data-i18n="setup_note">Other controls keep their current settings. A daily limit pauses playback when your time is up.</span>
+            <span class="welcome-setup-note">Core blockers stay Free Forever · Includes a 7-day local Pro trial (no card required).</span>
             <div class="welcome-setup-actions"><button type="submit" id="btn-save-setup" class="btn-primary" data-i18n="setup_save">Save &amp; start watching</button><button type="button" id="btn-open-wizard-from-card" class="btn-secondary" title="Open 30-second guided setup in a new tab">Guided Setup ↗</button><button type="button" id="btn-skip-setup" class="btn-secondary" data-i18n="setup_skip">Skip setup</button></div>
           </form>
         </div>
@@ -543,6 +536,7 @@
               </div>
               <input type="checkbox" class="chk" id="toggle-intentGateEnabled" aria-describedby="help-toggle-intentGateEnabled" />
             </div>
+            <div class="focus-sub-note" id="intent-gate-pro-paused-note" style="display:none; padding:0 12px 8px;">Intent Gate is paused until Pro is active.</div>
 
             <!-- Inset Drawer: Pause Duration & Mid-Session Re-check -->
             <div class="time-expand intent-config-expand" id="intent-gate-expand">
@@ -660,7 +654,7 @@
                 <span>Exempt <strong>Study</strong>-tagged channels</span>
                 <span class="badge-pro-micro">PRO</span>
               </label>
-              <div class="focus-sub-note" id="hint-limit-exempt-study">Tag channels as <strong>Study</strong> in Stats so educational videos never pause or count toward your cap.</div>
+              <div class="focus-sub-note" id="hint-limit-exempt-study">Tag any channel as <strong>Study</strong> in Stats so educational videos never pause or count toward your cap.</div>
               <div class="focus-leisure-cap-row" id="row-leisure-cap" style="display:none">
                 <label for="select-leisureLimitMinutes" class="focus-leisure-cap-label">Leisure / untagged cap</label>
                 <select class="time-sel" id="select-leisureLimitMinutes">
@@ -673,6 +667,35 @@
                   <option value="60">60 min</option>
                 </select>
               </div>
+            </div>
+            <div class="focus-reset-hour-row focus-reset-always" id="row-daily-reset-hour">
+              <label for="select-dailyLimitResetHour" class="focus-reset-hour-label" data-i18n="daily_limit_reset_hour_label">Resets daily at</label>
+              <select class="time-sel" id="select-dailyLimitResetHour">
+                <option value="0">12:00 AM (Midnight)</option>
+                <option value="1">1:00 AM</option>
+                <option value="2">2:00 AM</option>
+                <option value="3">3:00 AM</option>
+                <option value="4" selected>4:00 AM (Night Owl)</option>
+                <option value="5">5:00 AM</option>
+                <option value="6">6:00 AM</option>
+                <option value="7">7:00 AM</option>
+                <option value="8">8:00 AM</option>
+                <option value="9">9:00 AM</option>
+                <option value="10">10:00 AM</option>
+                <option value="11">11:00 AM</option>
+                <option value="12">12:00 PM</option>
+                <option value="13">1:00 PM</option>
+                <option value="14">2:00 PM</option>
+                <option value="15">3:00 PM</option>
+                <option value="16">4:00 PM</option>
+                <option value="17">5:00 PM</option>
+                <option value="18">6:00 PM</option>
+                <option value="19">7:00 PM</option>
+                <option value="20">8:00 PM</option>
+                <option value="21">9:00 PM</option>
+                <option value="22">10:00 PM</option>
+                <option value="23">11:00 PM</option>
+              </select>
             </div>
           </div>
         </div>
@@ -713,10 +736,7 @@
                 </select>
               </div>
               <div class="config-row">
-                <div style="display:flex;align-items:center;gap:6px;">
-                  <span class="time-hint" data-i18n="focus_lock_unlock_method_label">Unlock method</span>
-                  <span class="badge-pro-micro" role="button" tabindex="0" title="Pro Feature">PRO</span>
-                </div>
+                <span class="time-hint" data-i18n="focus_lock_unlock_method_label">Unlock method</span>
                 <select class="time-sel" id="select-focusLockUnlockType">
                   <option value="pin" selected data-i18n="focus_lock_method_pin">4-Digit PIN</option>
                   <option value="phrase" data-i18n="focus_lock_method_phrase">Typing Phrase (No copy-paste)</option>
@@ -724,6 +744,8 @@
                   <option value="strict" data-i18n="focus_lock_method_strict">Strict Lock (Wait Until Session Ends)</option>
                 </select>
               </div>
+              <div class="focus-sub-note" id="focus-lock-method-note">4-Digit PIN is Free Forever. Typing Phrase &amp; Strict Lock are Pro (your 4-digit PIN stays saved as a free backup).</div>
+              <div class="focus-sub-note" id="focus-lock-pro-paused-note" style="display:none; margin:4px 0 2px;">Saved Strict / Phrase unlock requires Pro — currently enforced with your backup 4-Digit PIN.</div>
               <div class="config-row" id="row-focusLockStrictNotice" style="display:none; padding:8px 10px; background:var(--surface-inset); border-radius:8px; margin-top:4px;">
                 <span style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
                   🔒 <strong>Strict Lock</strong> prevents turning off protections early while a Focus Session, Schedule, or Daily Limit is active.
@@ -740,6 +762,10 @@
               <div class="config-row" id="row-focusLockCustomPhrase" style="display:none; flex-direction:column; align-items:flex-start; gap:6px;">
                 <span class="time-hint" data-i18n="focus_lock_custom_phrase_label">Your commitment phrase</span>
                 <input type="text" id="input-focusLockCustomPhrase" class="iyt-phrase-input" placeholder="Type personal phrase (20-150 chars)…" maxlength="150" />
+                <div class="focus-phrase-meta">
+                  <span id="focusLockCustomPhrase-count" class="focus-phrase-count">0 / 20 min chars (leave blank for default)</span>
+                </div>
+                <div id="focusLockCustomPhrase-error" class="form-error" role="alert" style="display:none">Enter at least 20 characters, or clear this box to use the default commitment phrase.</div>
               </div>
             </div>
           </div>
@@ -771,12 +797,11 @@
               <input type="checkbox" class="chk" id="toggle-scheduledBlockingEnabled" aria-describedby="help-toggle-scheduledBlockingEnabled" />
             </div>
 
-            <!-- Schedule Profiles (Pro) -->
+            <!-- Schedule Profiles (Free Presets) -->
             <div class="schedule-profiles-wrap" id="schedule-profiles-wrap">
               <div class="schedule-profiles-header">
                 <div class="schedule-profiles-title-box">
                   <span class="schedule-profiles-title">Schedule Profiles</span>
-                  <span class="badge-pro-micro">PRO</span>
                 </div>
                 <span class="schedule-profiles-sub">1-Click presets for work, quiet hours &amp; sleep</span>
               </div>
@@ -938,7 +963,7 @@
             </div>
             <span class="stats-live-indicator">Live</span>
           </div>
-          <div id="help-stats-playback" class="setting-help-text" hidden>Counts only time you're actively watching (ignores paused tabs). Resets every day.</div>
+          <div id="help-stats-playback" class="setting-help-text" hidden>Counts only time you're actively watching (ignores paused tabs). Change the daily reset time anytime under Focus → Daily Limit.</div>
 
           <div class="stats-hero-body">
             <div class="stats-metric-row">
@@ -946,6 +971,7 @@
               <span class="stats-hero-unit" data-i18n="stats_unit_watchtime">total watch time</span>
             </div>
             <div class="stats-hero-status" id="stats-panel-status">No daily limit configured</div>
+            <div class="stats-reset-note" id="stats-reset-hour-note">Resets daily at 4:00 AM</div>
             <div class="stats-hero-progress-wrap" id="stats-hero-prog-wrap" style="display:none">
               <div class="stats-hero-prog-bar">
                 <div class="stats-hero-prog-fill" id="stats-hero-prog-fill" style="width:0%"></div>
@@ -1100,11 +1126,25 @@
             </div>
           </div>
 
+          <!-- Manual Channel Tagger (works even before watching) -->
+          <div class="stats-channel-tagger" id="stats-channel-tagger">
+            <div class="stats-tagger-note">Tag any channel upfront — <strong>Study</strong> skips limits &amp; powers Study schedules (Filters → Allowlist controls feeds).</div>
+            <div class="stats-tagger-row">
+              <input type="text" id="input-stats-channel-tag" class="blocklist-text-input stats-tagger-input" placeholder="Channel name, @handle, or URL…" aria-label="Channel to tag as Study or Leisure" autocomplete="off" spellcheck="false" />
+              <div class="stats-tagger-actions">
+                <button type="button" id="btn-tag-channel-study" class="btn-tagger btn-tagger-study" title="Tag channel as Study">+ Study</button>
+                <button type="button" id="btn-tag-channel-leisure" class="btn-tagger btn-tagger-leisure" title="Tag channel as Leisure">+ Leisure</button>
+              </div>
+            </div>
+            <div id="stats-channel-tag-error" class="form-error" role="alert" hidden>Use a YouTube channel link, name, or @handle. Video links won't work here.</div>
+            <div id="stats-tagged-channels" class="stats-tagged-channels" hidden></div>
+          </div>
+
           <div class="stats-channels-list" id="stats-channels-list">
             <!-- Injected by popup.js -->
             <div class="stats-channels-empty" id="stats-channels-empty">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              <span>Watch videos on YouTube to see your channels here, then tag them Study or Leisure.</span>
+              <span>No watched channels yet. Videos you watch appear here, or tag any channel above.</span>
             </div>
           </div>
         </div>
@@ -1138,7 +1178,7 @@
                 </div>
                 <div class="settings-row-meta">
                   <span class="settings-row-label" id="settings-pro-title">Intentional YT Pro</span>
-                  <span class="settings-row-sub" id="settings-pro-sub" data-i18n="membership_free_description">Get one-video sessions, learning breakdown, busiest hours, watch exports &amp; schedule templates.</span>
+                  <span class="settings-row-sub" id="settings-pro-sub" data-i18n="membership_free_description">Get one-video sessions, learning breakdown, Study schedules, busiest hours &amp; exports.</span>
                 </div>
               </div>
               <div class="settings-nav-chevron" style="display:flex; align-items:center; gap:6px;">
@@ -1460,7 +1500,7 @@
             </span>
             <div class="about-row-meta">
               <span class="about-row-title">100% Local · Zero Telemetry</span>
-              <span class="about-row-sub">No analytics, no remote tracking, no account required. All data stays in your browser.</span>
+              <span class="about-row-sub">No analytics, no remote tracking, no account required. All settings stay in your browser (optional Pro keys validate via Dodo Payments).</span>
             </div>
           </div>
 
@@ -1496,7 +1536,7 @@
 
           <div class="about-divider"></div>
 
-          <a href="https://intentionalyt.com/privacy" target="_blank" rel="noopener noreferrer" class="about-row-link" title="View Privacy Policy">
+          <a href="https://www.intentionalyt.me/privacy" target="_blank" rel="noopener noreferrer" class="about-row-link" title="View Privacy Policy">
             <div class="about-row-left">
               <span class="row-badge badge-slate">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -1574,6 +1614,7 @@
           <span class="verify-target-label" data-i18n="verify_target_label">Unlocking:</span>
           <span id="verify-target-name" class="verify-target-badge"></span>
         </div>
+        <div class="verify-replace-banner" id="verify-replace-banner" style="display:none"></div>
         <div id="verify-pin-section">
           <p class="verify-prompt-text" id="verify-prompt-text" data-i18n="focus_lock_verify_prompt">Enter your 4-digit PIN to begin the cooldown delay:</p>
           <div class="pin-inputs-wrap">
@@ -1708,14 +1749,30 @@
                 </div>
               </button>
 
+              <button type="button" class="pro-guardrail-row" data-pro-jump="one-video">
+                <div class="pro-guardrail-left">
+                  <span class="pro-guardrail-icon icon-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                  </span>
+                  <div class="pro-guardrail-text">
+                    <span class="pro-guardrail-title">Lock to 1 Video</span>
+                    <span class="pro-guardrail-sub">1-video commitment &amp; 5m break</span>
+                  </div>
+                </div>
+                <div class="pro-guardrail-right">
+                  <span class="pro-guardrail-status" id="pro-status-video">Ready</span>
+                  <svg class="pro-guardrail-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
               <button type="button" class="pro-guardrail-row" data-pro-jump="commitment">
                 <div class="pro-guardrail-left">
                   <span class="pro-guardrail-icon icon-slate" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                   </span>
                   <div class="pro-guardrail-text">
-                    <span class="pro-guardrail-title">One-Video &amp; Strict Lock</span>
-                    <span class="pro-guardrail-sub">Commitment unlocks &amp; 1-video mode</span>
+                    <span class="pro-guardrail-title">Phrase &amp; Strict Lock</span>
+                    <span class="pro-guardrail-sub">Commitment phrase &amp; strict unlocks</span>
                   </div>
                 </div>
                 <div class="pro-guardrail-right">
@@ -1773,6 +1830,9 @@
               <span id="pro-anchor-sub">Pay once for lifetime access across every update. 100% local on your device.</span>
             </div>
           </div>
+          <div id="pro-grace-verify-wrap" class="pro-grace-verify-wrap" style="display:none">
+            <button type="button" id="btn-verify-license-online" class="btn-primary pro-verify-btn">Verify License Online</button>
+          </div>
 
           <!-- Pro Value Pitch: 4 Real Pro Pillars (Compact 2x2 Apple Grid) -->
           <div class="pro-pitch-bullets">
@@ -1825,7 +1885,7 @@
             </span>
             <span class="pro-trust-pill">
               <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-              100% Local · Zero Tracking
+              100% Local Data · Zero Tracking
             </span>
             <span class="pro-trust-pill">
               <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z"/></svg>
@@ -1837,7 +1897,7 @@
           <p class="pro-free-guarantee" data-i18n="pro_free_features">Still 100% free: Core home feed &amp; Shorts blocking, custom schedules, watch history, and basic Focus Lock.</p>
           <div id="pro-license-entry-wrap" class="pro-license-entry-wrap">
             <div class="pro-cta-row">
-              <a href="https://intentionalyt.me/pro" target="_blank" rel="noopener noreferrer" class="btn-primary pro-buy-btn" id="link-buy-pro">
+              <a href="https://www.intentionalyt.me/pro" target="_blank" rel="noopener noreferrer" class="btn-primary pro-buy-btn" id="link-buy-pro">
                 <div class="pro-buy-btn-content">
                   <span class="pro-buy-btn-title" id="pro-buy-btn-title">Unlock Lifetime Pro</span>
                   <span class="pro-buy-btn-sub" id="pro-buy-btn-sub">One-time payment · Instant access · No subscriptions</span>
@@ -1856,9 +1916,10 @@
             </div>
 
             <div class="pro-key-input-row">
-              <input type="text" id="input-license-key" class="text-input pro-key-input" placeholder="Paste license key from your Dodo receipt" autocomplete="off" spellcheck="false" />
+              <input type="text" id="input-license-key" class="text-input pro-key-input" placeholder="Paste license key from Dodo Payments email" autocomplete="off" spellcheck="false" />
               <button type="button" id="btn-activate-license" class="btn-secondary pro-activate-btn">Activate</button>
             </div>
+            <div class="pro-dodo-note">Checkout &amp; license receipts handled securely by Dodo Payments (Merchant of Record). Free users make zero external network requests.</div>
             <div id="pro-license-error" class="modal-error pro-error" style="display:none" role="alert"></div>
             <div id="pro-license-success" class="modal-success pro-success" style="display:none" role="status"></div>
           </div>
@@ -1887,7 +1948,7 @@
       <div class="iyt-modal-body">
         <p class="verify-prompt-text" data-i18n="modal_import_setup_desc">Paste a shared setup link or preset code to preview and apply:</p>
         <div class="preset-input-group">
-          <input type="text" id="input-import-preset" class="preset-input-field" placeholder="https://intentionalyt.me/setup#s=... or code" autocomplete="off" spellcheck="false" />
+          <input type="text" id="input-import-preset" class="preset-input-field" placeholder="https://www.intentionalyt.me/setup#s=... or code" autocomplete="off" spellcheck="false" />
           <button type="button" id="btn-paste-preset" class="btn-paste-action" title="Paste from clipboard">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             <span data-i18n="btn_paste_code">Paste</span>

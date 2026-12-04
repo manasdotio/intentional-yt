@@ -2353,7 +2353,7 @@ test('first-run zero setup blocking and 3-bullet pro paywall UX', async () => {
     assert.ok(html.includes('data-i18n="pro_video_title"'), `${name} has Bullet 3: One-Video Sessions & Breaks`);
     assert.ok(html.includes('data-i18n="pro_free_features"'), `${name} has reassuring free-tier reminder`);
     assert.ok(html.includes('id="link-buy-pro"'), `${name} has 1-click buy button`);
-    assert.ok(html.includes('href="https://intentionalyt.me/pro"'), `${name} links to pro page`);
+    assert.ok(html.includes('href="https://www.intentionalyt.me/pro"'), `${name} links to pro page`);
   }
 
   // 3. Popup JS handles 1-click buy navigation and delegated pro badge triggers
@@ -2544,114 +2544,161 @@ test('filters tab (keyword & channel blocking) is visible in Simple mode', () =>
   assert.ok(!applyFn.includes("switchTab('block')"), 'applyUIMode does not force users away from Filters tab in Simple mode');
 });
 
+function makeIntentGateDom(onMount) {
+  let doc;
+  function makeNode(tag) {
+    const classSet = new Set();
+    let _className = '';
+    const syncClasses = val => {
+      _className = String(val || '');
+      classSet.clear();
+      for (const token of _className.split(/\s+/).filter(Boolean)) classSet.add(token);
+    };
+    const node = {
+      tagName: String(tag || 'div').toUpperCase(),
+      id: '',
+      value: '',
+      placeholder: '',
+      disabled: false,
+      textContent: '',
+      dataset: {},
+      style: {},
+      attrs: {},
+      children: [],
+      listeners: {},
+      parentElement: null,
+      get firstChild() { return this.children[0] || null; },
+      get className() { return _className; },
+      set className(val) { syncClasses(val); },
+      classList: {
+        add(...cs) { cs.forEach(c => classSet.add(c)); _className = [...classSet].join(' '); },
+        remove(...cs) { cs.forEach(c => classSet.delete(c)); _className = [...classSet].join(' '); },
+        toggle(c, f) { const on = f === undefined ? !classSet.has(c) : Boolean(f); if (on) classSet.add(c); else classSet.delete(c); _className = [...classSet].join(' '); return on; },
+        contains(c) { return classSet.has(c); }
+      },
+      setAttribute(k, v) {
+        this.attrs[k] = String(v);
+        if (k === 'class') syncClasses(v);
+        if (k === 'id') this.id = String(v);
+      },
+      getAttribute(k) {
+        if (k === 'class') return _className;
+        if (k === 'id') return this.id || null;
+        return k in this.attrs ? this.attrs[k] : null;
+      },
+      appendChild(c) {
+        if (!c) return c;
+        c.parentElement = this;
+        this.children.push(c);
+        return c;
+      },
+      removeChild(c) {
+        const idx = this.children.indexOf(c);
+        if (idx >= 0) { this.children.splice(idx, 1); c.parentElement = null; }
+        return c;
+      },
+      replaceChildren(...nodes) {
+        this.children.forEach(c => { c.parentElement = null; });
+        this.children = [];
+        nodes.forEach(n => this.appendChild(n));
+      },
+      remove() {
+        if (this.parentElement?.removeChild) this.parentElement.removeChild(this);
+        else this.parentElement = null;
+      },
+      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
+      removeEventListener(ev, fn) { if (this.listeners[ev]) this.listeners[ev] = this.listeners[ev].filter(f => f !== fn); },
+      focus() { doc.activeElement = this; this.focused = true; },
+      querySelectorAll(sel) {
+        const out = [];
+        const walk = cur => {
+          for (const ch of cur.children) {
+            if (matchesAny(ch, sel)) out.push(ch);
+            walk(ch);
+          }
+        };
+        walk(this);
+        return out;
+      },
+      querySelector(sel) { return this.querySelectorAll(sel)[0] || null; },
+      closest: () => null
+    };
+    return node;
+  }
+  function matchesSimple(el, part) {
+    part = part.trim();
+    if (!part) return false;
+    return part.split(/(?=[.#\[])/).every(tok => {
+      if (tok.startsWith('#')) return el.id === tok.slice(1);
+      if (tok.startsWith('.')) {
+        if (tok.includes(':not(:disabled)')) return el.classList.contains(tok.slice(1).split(':')[0]) && !el.disabled;
+        return el.classList.contains(tok.slice(1));
+      }
+      if (tok.startsWith('[')) {
+        const m = /^\[([^\]=:]+)(?:="([^"]*)")?\]/.exec(tok);
+        if (!m) return true;
+        const attr = m[1];
+        if (attr === 'tabindex' && tok.includes(':not([tabindex="-1"])')) {
+          return el.attrs.tabindex !== undefined && el.attrs.tabindex !== '-1';
+        }
+        if (attr.startsWith('data-')) {
+          const dk = attr.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+          return dk in el.dataset && (m[2] === undefined || el.dataset[dk] === m[2]);
+        }
+        return attr in el.attrs && (m[2] === undefined || el.attrs[attr] === m[2]);
+      }
+      if (tok.startsWith('button')) return el.tagName === 'BUTTON' && (!tok.includes(':not(:disabled)') || !el.disabled);
+      if (['input', 'select', 'textarea'].includes(tok)) return el.tagName === tok.toUpperCase();
+      return el.tagName === tok.toUpperCase();
+    });
+  }
+  function matchesAny(el, sel) {
+    return sel.split(',').some(s => matchesSimple(el, s));
+  }
+  const docListeners = {};
+  const htmlEl = makeNode('html');
+  const bodyEl = makeNode('body');
+  const origAppend = bodyEl.appendChild.bind(bodyEl);
+  bodyEl.appendChild = c => {
+    const res = origAppend(c);
+    if (c?.id === 'iyt-intent-gate-screen' && onMount) onMount(c);
+    return res;
+  };
+  bodyEl.inert = false;
+  doc = {
+    documentElement: htmlEl,
+    body: bodyEl,
+    visibilityState: 'visible',
+    activeElement: null,
+    createElement: tag => makeNode(tag),
+    createElementNS: (_ns, tag) => makeNode(tag),
+    getElementById(id) {
+      return htmlEl.querySelector(`#${id}`) || bodyEl.querySelector(`#${id}`);
+    },
+    querySelector: sel => bodyEl.querySelector(sel),
+    querySelectorAll: sel => bodyEl.querySelectorAll(sel),
+    addEventListener(ev, fn) { (docListeners[ev] ||= []).push(fn); },
+    _listeners: docListeners
+  };
+  return doc;
+}
+
 test('intent gate asks how long on entry, schedules chosen duration, honors 10m check, and respects Focus Lock', async () => {
   const intentSrc = source('content/intentGate.js');
   const ss = new Map();
   const timeouts = [];
-  const docListeners = {};
   const winListeners = {};
-  const classListSet = new Set();
   const mediaVideo = { tagName: 'VIDEO', paused: false, pause() { this.paused = true; } };
-
-  function makeEl(id = '', cls = '') {
-    return {
-      id, className: cls, dataset: {}, style: {}, children: [], listeners: {}, attrs: {},
-      classList: {
-        add(c) { classListSet.add(c); },
-        remove(c) { classListSet.delete(c); },
-        contains(c) { return classListSet.has(c); },
-        toggle(c, force) { if (force) this._active = true; else this._active = false; }
-      },
-      setAttribute(k, v) { this.attrs[k] = v; },
-      getAttribute(k) { return this.attrs[k]; },
-      appendChild(c) { c.parentElement = this; this.children.push(c); },
-      remove() { this.parentElement = null; },
-      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-      querySelector() { return null; },
-      querySelectorAll() { return []; },
-      focus() {}
-    };
-  }
-
-  let mountedOverlay = null;
-  let capturedHandlers = {};
-  function wireOverlay(el) {
-    Object.defineProperty(el, 'innerHTML', {
-      set(html) {
-        el._html = html;
-        const durationNodes = [...html.matchAll(/data-minutes="([^"]+)"/g)].map(m => {
-          const btn = makeEl('', 'iyt-intent-duration-chip');
-          btn.dataset.minutes = m[1];
-          btn.classList = {
-            _active: html.includes(`data-minutes="${m[1]}"`) && m[0] && html.includes(`iyt-intent-duration-chip active" data-minutes="${m[1]}"`),
-            toggle(c, f) { if (c === 'active') this._active = f === undefined ? !this._active : Boolean(f); },
-            add(c) { if (c === 'active') this._active = true; },
-            remove(c) { if (c === 'active') this._active = false; },
-            contains(c) { return c === 'active' && Boolean(this._active); }
-          };
-          return btn;
-        });
-        const extendNodes = [...html.matchAll(/data-extend="([^"]+)"/g)].map(m => {
-          const btn = makeEl('', 'iyt-intent-duration-chip');
-          btn.dataset.extend = m[1];
-          return btn;
-        });
-        const intentNodes = ['search', 'study', 'quick'].map(intent => {
-          const btn = makeEl('', 'iyt-intent-chip');
-          btn.dataset.intent = intent;
-          return btn;
-        });
-        const proceedBtn = makeEl('iyt-btn-intent-proceed');
-        const continueBtn = makeEl('iyt-btn-checkin-continue');
-        const customInput = Object.assign(makeEl('iyt-intent-custom-input'), { value: '' });
-        const durationCustomWrap = makeEl('iyt-intent-duration-custom-wrap');
-        const durationCustomInput = Object.assign(makeEl('iyt-intent-duration-custom'), { value: '20' });
-        const countdownEl = makeEl('iyt-intent-countdown');
-        const breatheLabel = makeEl('iyt-intent-breathe-label');
-        const btnLabel = makeEl('iyt-intent-btn-label');
-
-        capturedHandlers = { durationNodes, extendNodes, intentNodes, proceedBtn, continueBtn, customInput, durationCustomInput, html };
-        el.querySelector = sel => {
-          if (sel === '#iyt-intent-custom-input') return customInput;
-          if (sel === '#iyt-btn-intent-proceed') return proceedBtn;
-          if (sel === '#iyt-btn-checkin-continue') return continueBtn;
-          if (sel === '#iyt-intent-duration-custom-wrap') return durationCustomWrap;
-          if (sel === '#iyt-intent-duration-custom') return durationCustomInput;
-          if (sel === '#iyt-intent-countdown') return countdownEl;
-          if (sel === '#iyt-intent-breathe-label') return breatheLabel;
-          if (sel === '#iyt-intent-btn-label') return btnLabel;
-          return null;
-        };
-        el.querySelectorAll = sel => {
-          if (sel === '.iyt-intent-duration-chip[data-extend]') return extendNodes;
-          if (sel === '.iyt-intent-duration-chip') return durationNodes;
-          if (sel === '.iyt-intent-chip') return intentNodes;
-          return [];
-        };
-      },
-      get() { return el._html || ''; }
-    });
-    return el;
-  }
-
+  const doc = makeIntentGateDom();
+  const baseBodyQsa = doc.body.querySelectorAll.bind(doc.body);
+  doc.querySelectorAll = sel => sel.includes('video') ? [mediaVideo] : baseBodyQsa(sel);
+  const classListSet = doc.documentElement.classList;
   let currentSettings = {
     extensionEnabled: true,
     intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 0 },
     focusLock: { enabled: false },
     scheduledBlocking: { enabled: false, schedules: [] }
   };
-
-  const doc = {
-    documentElement: makeEl('html'),
-    body: makeEl('body'),
-    visibilityState: 'visible',
-    getElementById: id => id === 'iyt-intent-gate-screen' ? mountedOverlay : null,
-    createElement: () => { mountedOverlay = wireOverlay(makeEl('iyt-intent-gate-screen')); return mountedOverlay; },
-    querySelector: () => null,
-    querySelectorAll: sel => sel.includes('video') ? [mediaVideo] : [],
-    addEventListener(ev, fn) { (docListeners[ev] ||= []).push(fn); }
-  };
-  doc.documentElement.classList = { add: c => classListSet.add(c), remove: c => classListSet.delete(c), contains: c => classListSet.has(c) };
 
   const storageChangeListeners = [];
   const ctx = vm.createContext({
@@ -2681,17 +2728,20 @@ test('intent gate asks how long on entry, schedules chosen duration, honors 10m 
   await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
 
-  assert.ok(capturedHandlers.html.includes('How long do you want to be here?'), 'Entry gate asks how long the user wants to stay');
-  assert.ok(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '10'), 'Entry gate includes 10m duration pill');
-  assert.ok(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '0'), 'Entry gate includes No timer pill when unlocked');
+  const overlay = doc.getElementById('iyt-intent-gate-screen');
+  assert.ok(overlay, 'Entry gate overlay mounted');
+  assert.ok(overlay.querySelector('.iyt-intent-duration-label').textContent.includes('How long do you want to be here?'), 'Entry gate asks how long the user wants to stay');
+  const durationNodes = overlay.querySelectorAll('.iyt-intent-duration-chip');
+  assert.ok(durationNodes.some(b => b.dataset.minutes === '10'), 'Entry gate includes 10m duration pill');
+  assert.ok(durationNodes.some(b => b.dataset.minutes === '0'), 'Entry gate includes No timer pill when unlocked');
 
   // Clicking "10m check" goal chip selects 10m duration and schedules 10-minute check-in
-  const quickChip = capturedHandlers.intentNodes.find(b => b.dataset.intent === 'quick');
+  const quickChip = overlay.querySelectorAll('.iyt-intent-chip').find(b => b.dataset.intent === 'quick');
   quickChip.listeners.click[0]({ preventDefault() {} });
-  const chip10m = capturedHandlers.durationNodes.find(b => b.dataset.minutes === '10');
+  const chip10m = durationNodes.find(b => b.dataset.minutes === '10');
   assert.equal(chip10m.classList.contains('active'), true, '10m check goal chip automatically selects 10m duration');
 
-  capturedHandlers.proceedBtn.listeners.click[0]({ preventDefault() {} });
+  overlay.querySelector('#iyt-btn-intent-proceed').listeners.click[0]({ preventDefault() {} });
   assert.equal(ss.get('iyt_intent_cleared'), 'true');
   assert.equal(ss.get('iyt_intent_duration_min'), '10', 'Chosen duration is persisted in sessionStorage');
   const recheckTimer = timeouts.find(t => t.ms === 10 * 60000);
@@ -2699,16 +2749,17 @@ test('intent gate asks how long on entry, schedules chosen duration, honors 10m 
 
   // Firing check-in timer opens check-in overlay with extend pills
   recheckTimer.fn();
-  assert.ok(capturedHandlers.html.includes('How much more time?'), 'Check-in overlay asks how much more time');
-  assert.ok(capturedHandlers.extendNodes.some(b => b.dataset.extend === '5'), 'Check-in offers +5m extend option');
-  const extend5 = capturedHandlers.extendNodes.find(b => b.dataset.extend === '5');
+  assert.ok(overlay.querySelector('.iyt-intent-duration-label').textContent.includes('How much more time?'), 'Check-in overlay asks how much more time');
+  const extendNodes = overlay.querySelectorAll('.iyt-intent-duration-chip[data-extend]');
+  assert.ok(extendNodes.some(b => b.dataset.extend === '5'), 'Check-in offers +5m extend option');
+  const extend5 = extendNodes.find(b => b.dataset.extend === '5');
   extend5.listeners.click[0]({ preventDefault() {} });
-  capturedHandlers.continueBtn.listeners.click[0]({ preventDefault() {} });
+  overlay.querySelector('#iyt-btn-checkin-continue').listeners.click[0]({ preventDefault() {} });
   assert.equal(ss.get('iyt_intent_duration_min'), '5', 'Continuing updates session duration to chosen +5m extension');
 
   // Focus Lock with configured recheckMinutes=15 removes No timer and caps durations to 15m
   ss.clear();
-  mountedOverlay = null;
+  overlay.remove();
   const oldSettings = currentSettings;
   currentSettings = {
     extensionEnabled: true,
@@ -2719,8 +2770,11 @@ test('intent gate asks how long on entry, schedules chosen duration, honors 10m 
   for (const fn of storageChangeListeners) fn({ settings: { oldValue: oldSettings, newValue: currentSettings } });
   await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '0'), false, 'Focus Lock removes No timer option');
-  assert.equal(capturedHandlers.durationNodes.some(b => b.dataset.minutes === '30'), false, 'Focus Lock omits preset longer than locked recheckMinutes');
+  const lockedOverlay = doc.getElementById('iyt-intent-gate-screen');
+  const lockedDurations = lockedOverlay.querySelectorAll('.iyt-intent-duration-chip');
+  assert.equal(lockedDurations.some(b => b.dataset.minutes === '0'), false, 'Focus Lock removes No timer option');
+  assert.equal(lockedDurations.some(b => b.dataset.minutes === '30'), false, 'Focus Lock omits preset longer than locked recheckMinutes');
+  assert.equal(classListSet.contains('iyt-intent-gate-active'), true);
 });
 
 test('analytics mutations serialize through StorageManager and respect local date & resetHour boundaries', async () => {
@@ -2975,67 +3029,7 @@ test('intentGate check-in overlay traps Tab focus and wraps between first and la
   const intentSrc = source('content/intentGate.js');
   const ss = new Map();
   const timeouts = [];
-  let mountedOverlay = null;
-  let lastFocusables = [];
-
-  function makeBtn(id) {
-    return {
-      id, focused: false, listeners: {}, dataset: {},
-      classList: { _set: new Set(), add(c) { this._set.add(c); }, remove(c) { this._set.delete(c); }, toggle(c, f) { const on = f === undefined ? !this._set.has(c) : Boolean(f); if (on) this._set.add(c); else this._set.delete(c); }, contains(c) { return this._set.has(c); } },
-      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-      focus() { doc.activeElement = this; this.focused = true; },
-      setAttribute() {}, remove() {}
-    };
-  }
-
-  let doc;
-  const overlay = {
-    id: 'iyt-intent-gate-screen', style: {}, listeners: {}, attrs: {},
-    setAttribute(k, v) { this.attrs[k] = v; },
-    getAttribute(k) { return this.attrs[k]; },
-    set innerHTML(val) {
-      this._html = val;
-      const firstBtn = makeBtn('first-ctrl');
-      const continueBtn = makeBtn('iyt-btn-checkin-continue');
-      const closeBtn = makeBtn('iyt-btn-intent-close');
-      lastFocusables = [firstBtn, continueBtn, closeBtn];
-      this._continueBtn = continueBtn;
-      this._closeBtn = closeBtn;
-      this._proceedBtn = makeBtn('iyt-btn-intent-proceed');
-    },
-    get innerHTML() { return this._html || ''; },
-    addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-    removeEventListener(ev, fn) { if (this.listeners[ev]) this.listeners[ev] = this.listeners[ev].filter(f => f !== fn); },
-    querySelector(sel) {
-      if (sel === '#iyt-btn-intent-proceed') return this._proceedBtn;
-      if (sel === '#iyt-btn-checkin-continue') return this._continueBtn;
-      if (sel === '#iyt-btn-intent-close') return this._closeBtn;
-      return null;
-    },
-    querySelectorAll(sel) {
-      if (sel.includes('button:not(:disabled)')) return lastFocusables;
-      if (sel.includes('data-minutes')) { const b = makeBtn('d10'); b.dataset.minutes = '10'; return [b]; }
-      if (sel.includes('data-extend')) { const b = makeBtn('e5'); b.dataset.extend = '5'; return [b]; }
-      return [];
-    },
-    remove() { mountedOverlay = null; }
-  };
-
-  doc = {
-    documentElement: { classList: { add() {}, remove() {}, contains() { return false; } }, appendChild() {} },
-    body: {
-      appendChild(el) { mountedOverlay = el; el.parentElement = doc.body; },
-      querySelectorAll: () => [],
-      inert: false
-    },
-    visibilityState: 'visible',
-    activeElement: null,
-    getElementById: id => id === 'iyt-intent-gate-screen' ? mountedOverlay : null,
-    createElement: () => overlay,
-    querySelector: () => null,
-    querySelectorAll: () => [],
-    addEventListener() {}
-  };
+  const doc = makeIntentGateDom();
 
   const ctx = vm.createContext({
     console, Promise, Map, Set, Number, String, Boolean, Math, Date,
@@ -3056,7 +3050,8 @@ test('intentGate check-in overlay traps Tab focus and wraps between first and la
   await new Promise(resolve => setImmediate(resolve));
   await new Promise(resolve => setImmediate(resolve));
 
-  overlay._proceedBtn.listeners.click[0]({ preventDefault() {} });
+  const overlay = doc.getElementById('iyt-intent-gate-screen');
+  overlay.querySelector('#iyt-btn-intent-proceed').listeners.click[0]({ preventDefault() {} });
   const checkInTimer = timeouts.find(t => t.ms === 10 * 60000);
   assert.ok(checkInTimer);
   checkInTimer.fn();
@@ -3064,20 +3059,22 @@ test('intentGate check-in overlay traps Tab focus and wraps between first and la
   assert.equal(doc.activeElement.id, 'iyt-btn-checkin-continue', 'Check-in overlay initially focuses continue button');
   assert.ok((overlay.listeners.keydown || []).length >= 1, 'Check-in overlay attaches keydown focus trap');
 
+  const focusables = overlay.querySelectorAll('button:not(:disabled), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  assert.ok(focusables.length >= 3);
   const keyHandler = overlay.listeners.keydown[overlay.listeners.keydown.length - 1];
   // Tab from last element wraps to first
-  doc.activeElement = lastFocusables[lastFocusables.length - 1];
+  doc.activeElement = focusables[focusables.length - 1];
   let preventedForward = false;
   keyHandler({ key: 'Tab', shiftKey: false, preventDefault() { preventedForward = true; } });
   assert.equal(preventedForward, true);
-  assert.equal(doc.activeElement.id, 'first-ctrl', 'Tab on last focusable wraps to first element');
+  assert.equal(doc.activeElement, focusables[0], 'Tab on last focusable wraps to first element');
 
   // Shift+Tab from first element wraps to last
-  doc.activeElement = lastFocusables[0];
+  doc.activeElement = focusables[0];
   let preventedBackward = false;
   keyHandler({ key: 'Tab', shiftKey: true, preventDefault() { preventedBackward = true; } });
   assert.equal(preventedBackward, true);
-  assert.equal(doc.activeElement.id, 'iyt-btn-intent-close', 'Shift+Tab on first focusable wraps to last element');
+  assert.equal(doc.activeElement, focusables[focusables.length - 1], 'Shift+Tab on first focusable wraps to last element');
 });
 
 test('intentGate site scope validates Focus Lock, shares session across tabs, and clears on browser startup', async () => {
@@ -3135,39 +3132,10 @@ test('intentGate site scope validates Focus Lock, shares session across tabs, an
   function mountTab(path = '/') {
     const ss = new Map();
     const timeouts = [];
-    let mounted = null;
-    function mkBtn(id) {
-      return {
-        id, listeners: {}, dataset: {},
-        classList: { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, toggle(c, f) { const on = f === undefined ? !this._s.has(c) : Boolean(f); if (on) this._s.add(c); else this._s.delete(c); }, contains(c) { return this._s.has(c); } },
-        addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-        focus() {}, setAttribute() {}, remove() {}
-      };
-    }
-    const overlay = {
-      id: 'iyt-intent-gate-screen', style: {}, listeners: {}, attrs: {},
-      setAttribute(k, v) { this.attrs[k] = v; },
-      set innerHTML(val) {
-        this._html = val;
-        this._proceed = mkBtn('iyt-btn-intent-proceed');
-        this._close = mkBtn('iyt-btn-intent-close');
-      },
-      get innerHTML() { return this._html || ''; },
-      addEventListener(ev, fn) { (this.listeners[ev] ||= []).push(fn); },
-      removeEventListener() {},
-      querySelector(sel) { return sel === '#iyt-btn-intent-proceed' ? this._proceed : sel === '#iyt-btn-intent-close' ? this._close : null; },
-      querySelectorAll(sel) { if (sel.includes('data-minutes')) { const b = mkBtn('d10'); b.dataset.minutes = '10'; return [b]; } return []; },
-      remove() { mounted = null; }
-    };
+    const doc = makeIntentGateDom();
     const tabCtx = vm.createContext({
       console, Promise, Map, Set, Number, String, Boolean, Math, Date,
-      document: {
-        documentElement: { classList: { add() {}, remove() {}, contains() { return false; } }, appendChild() {} },
-        body: { appendChild(el) { mounted = el; el.parentElement = this; }, querySelectorAll: () => [], inert: false },
-        visibilityState: 'visible', activeElement: null,
-        getElementById: id => id === 'iyt-intent-gate-screen' ? mounted : null,
-        createElement: () => overlay, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}
-      },
+      document: doc,
       window: { location: { pathname: path, replace() {} }, addEventListener() {}, removeEventListener() {} },
       sessionStorage: { getItem: k => ss.has(k) ? ss.get(k) : null, setItem: (k, v) => ss.set(k, String(v)), removeItem: k => ss.delete(k) },
       StorageManager: { getSettings: async () => ({ extensionEnabled: true, intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 10, scope: 'site' }, focusLock: { enabled: false }, scheduledBlocking: { enabled: false, schedules: [] } }) },
@@ -3196,7 +3164,7 @@ test('intentGate site scope validates Focus Lock, shares session across tabs, an
     });
     tabCtx.globalThis = tabCtx;
     vm.runInContext(source('content/intentGate.js'), tabCtx);
-    return { tabCtx, ss, timeouts, getMounted: () => mounted, overlay };
+    return { tabCtx, ss, timeouts, getMounted: () => doc.getElementById('iyt-intent-gate-screen'), doc };
   }
 
   const tab1 = mountTab('/');
@@ -3205,7 +3173,7 @@ test('intentGate site scope validates Focus Lock, shares session across tabs, an
   await new Promise(resolve => setImmediate(resolve));
   assert.ok(tab1.getMounted(), 'Tab 1 shows entry gate');
 
-  tab1.overlay._proceed.listeners.click[0]({ preventDefault() {} });
+  tab1.getMounted().querySelector('#iyt-btn-intent-proceed').listeners.click[0]({ preventDefault() {} });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(sharedLocal.intentSession?.cleared, true, 'Completing Tab 1 writes shared site-wide intentSession');
 
@@ -4483,6 +4451,154 @@ test('appearancePreset validates schema, gates Pro updates, syncs DOM attributes
   assert.equal(rootAttrs['data-theme'], undefined);
   assert.equal(rootAttrs['data-appearance'], 'zen');
   assert.equal(chips[3].classList.contains('is-selected'), true);
+});
+
+test('expired trial cleanly downgrades leisure cap, study_allowlist, and strict/phrase Focus Lock without locking users out', async () => {
+  const env = store();
+  const defaults = env.manager.getDefaultSettings();
+
+  // 1. Policy methods respect isPro=false for leisure cap, study_allowlist, and Focus Lock unlockType
+  const proConfigured = {
+    ...defaults,
+    dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
+    exemptStudyChannels: true,
+    leisureLimitMinutes: 15,
+    intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 20, scope: 'site' },
+    focusLock: { ...defaults.focusLock, enabled: true, pin: 'a'.repeat(64), unlockType: 'strict', cooldownMinutes: 10 },
+    scheduledBlocking: {
+      enabled: true,
+      schedules: [{
+        id: 'study-1',
+        label: 'Study Block',
+        enabled: true,
+        days: [1],
+        startTime: '09:00',
+        endTime: '17:00',
+        mode: 'study_allowlist'
+      }]
+    }
+  };
+  const insideWindow = new Date(2026, 10, 30, 10, 0, 0);
+
+  assert.equal(env.policy.effectiveLimitMinutes(proConfigured, true), 15);
+  assert.equal(env.policy.effectiveLimitMinutes(proConfigured, false), 60, 'Expired trial uses full Daily Limit instead of leisure cap');
+  assert.equal(env.policy.studyAllowlistActive(proConfigured, insideWindow, true), true);
+  assert.equal(env.policy.studyAllowlistActive(proConfigured, insideWindow, false), false, 'Expired trial disables study_allowlist schedule');
+  assert.equal(env.policy.effective(proConfigured, insideWindow, false).filterMode, 'blocklist', 'Expired trial preserves user filterMode');
+  assert.equal(env.policy.effectiveUnlockType(proConfigured, true), 'strict');
+  assert.equal(env.policy.effectiveUnlockType(proConfigured, false), 'pin', 'Expired trial downgrades strict lock back to 4-digit PIN');
+
+  // Weakening checks allow cleaning up inactive Pro controls & switching strict -> pin cleanly
+  assert.equal(env.policy.weakens(proConfigured, { ...proConfigured, focusLock: { ...proConfigured.focusLock, unlockType: 'pin' } }, 'nested', false), false);
+  assert.equal(env.policy.weakens(proConfigured, { ...proConfigured, intentGate: { ...proConfigured.intentGate, enabled: false } }, 'nested', false), false);
+
+  // 2. StorageManager.execute enforces PIN-only unlock when isPro() returns false even if strict/phrase was saved
+  const pinHash = crypto.createHash('sha256').update('1234').digest('hex');
+  const expiredState = {
+    settings: {
+      ...defaults,
+      dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
+      exemptStudyChannels: true,
+      leisureLimitMinutes: 15,
+      focusSessionUntil: Date.now() + 600000,
+      focusLock: { ...defaults.focusLock, enabled: true, pin: pinHash, unlockType: 'strict', cooldownMinutes: 5 }
+    }
+  };
+  const expiredStore = store(expiredState);
+  const queued = await expiredStore.manager.execute(
+    { op: 'queueUnlock', command: { op: 'nested', parentKey: 'focusLock', childKey: 'enabled', value: false }, pin: '1234' },
+    { isPro: async () => false }
+  );
+  assert.ok(queued.focusLock.pendingUnlock, 'Expired trial allows normal 4-digit PIN unlock queue without STRICT_COMMITMENT block');
+
+  // 3. Popup/options HTML hygiene, single Pro pill, privacy URL, resetHour UI, and removed dead modal
+  const en = JSON.parse(source('_locales/en/messages.json'));
+  assert.ok(en.setting_surface_finish?.message, 'en catalog includes setting_surface_finish');
+  assert.ok(en.daily_limit_reset_hour_label?.message, 'en catalog includes daily_limit_reset_hour_label');
+  const popupJs = source('ui/popup.js');
+  assert.equal(popupJs.includes('openFocusLockModal'), false, 'popup.js does not call missing openFocusLockModal');
+
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    assert.ok(html.includes('id="select-dailyLimitResetHour"'), `${file} exposes daily reset hour selector`);
+    assert.ok(html.includes('id="btn-header-pro"'), `${file} keeps single topbar Pro pill`);
+    assert.equal(html.includes('id="btn-sidebar-pro"'), false, `${file} avoids duplicate sidebar Pro button`);
+    assert.equal(html.includes('intentionalyt.com'), false, `${file} uses canonical intentionalyt.me domain`);
+    assert.ok(html.includes('https://www.intentionalyt.me/privacy'), `${file} links valid Privacy URL`);
+  }
+});
+
+test('manual Study channel tagging, cooldown replacement, and Free Schedule Profiles work cleanly', async () => {
+  const { createHash } = require('node:crypto');
+  const env = store();
+  vm.runInContext(source('utils/analytics.js'), env.context);
+  const analytics = env.context.IYT_Analytics;
+
+  // 1. Manual upfront channel tagging works without watch history & preserves display names
+  await analytics.setChannelTag('mitopencourseware', 'study', 'MIT OpenCourseWare');
+  await analytics.setChannelTag('@entertainment', 'leisure', '@entertainment');
+  const tagged = await analytics.getTaggedChannels();
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(tagged.map(t => ({ id: t.id, name: t.name, tag: t.tag })))),
+    [
+      { id: 'mitopencourseware', name: 'MIT OpenCourseWare', tag: 'study' },
+      { id: '@entertainment', name: '@entertainment', tag: 'leisure' }
+    ]
+  );
+  assert.equal(await analytics.getChannelTag('@mitocw', 'MIT OpenCourseWare'), 'study');
+
+  // 2. Cooldown replacement requires PIN and restarts full cooldown rather than failing
+  const pinHash = createHash('sha256').update('1234').digest('hex');
+  await env.manager.updateSettings({
+    blockShorts: true,
+    blockRecommended: true,
+    focusLock: {
+      enabled: true,
+      pin: pinHash,
+      cooldownMinutes: 10,
+      unlockType: 'pin',
+      phraseType: 'reflective',
+      customPhrase: '',
+      lockedSettings: [],
+      pendingUnlock: null
+    }
+  });
+  await env.manager.queueUnlock({ op: 'update', updates: { blockShorts: false } }, '1234');
+  await assert.rejects(
+    () => env.manager.queueUnlock({ op: 'update', updates: { blockRecommended: false } }, '1234'),
+    /already pending/
+  );
+  const replaced = await env.manager.queueUnlock(
+    { op: 'update', updates: { blockRecommended: false } },
+    { pin: '1234', replacePending: true }
+  );
+  assert.equal(replaced.focusLock.pendingUnlock.command.updates.blockRecommended, false);
+  assert.ok(replaced.focusLock.pendingUnlock.unlocksAt > Date.now() + 9 * 60000);
+
+  // 3. Free schedule profiles work even when Pro license is inactive
+  const schedElements = new Map();
+  const schedCtx = vm.createContext({
+    Promise,
+    Set,
+    Array,
+    Boolean,
+    document: { createElement: () => ({ className: '', innerHTML: '', querySelector: () => ({ textContent: '', setAttribute() {}, addEventListener() {}, classList: { add() {} } }) }) },
+    $: id => schedElements.get(id) || null,
+    t: k => k,
+    IYT_Licensing: { isPro: async () => false },
+    openProModal: () => { throw new Error('Free schedule presets should not open Pro modal'); },
+    showToast: () => {},
+    StorageManager: {
+      getSettings: async () => ({ scheduledBlocking: { enabled: false, schedules: [] } }),
+      updateSettings: async patch => patch
+    },
+    _s: null,
+    _dirtyTabs: new Set()
+  });
+  vm.runInContext(source('ui/popup-schedules.js'), schedCtx);
+  await schedCtx.toggleScheduleProfile('work');
+  assert.equal(schedCtx._s.scheduledBlocking.enabled, true);
+  assert.equal(schedCtx._s.scheduledBlocking.schedules[0].id, 'profile_deep_work');
 });
 
 

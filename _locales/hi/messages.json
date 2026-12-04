@@ -2074,5 +2074,13 @@
   "pro_commitment_description": {
     "message": "विचारशील वाक्यांश टाइप करके अनलॉक और अपरिवर्तनीय सत्र जो अनपेक्षित देखने की आदत रोकते हैं",
     "description": "Description in Pro features modal"
+  },
+  "setting_surface_finish": {
+    "message": "Surface Finish",
+    "description": "Label for Surface Finish theme preset selector"
+  },
+  "daily_limit_reset_hour_label": {
+    "message": "Resets daily at",
+    "description": "Label for the daily watch counter reset hour selector"
   }
 }

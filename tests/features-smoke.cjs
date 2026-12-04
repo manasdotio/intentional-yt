@@ -57,22 +57,25 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.locator('#row-leisure-cap').waitFor({ state: 'visible' });
     await popup.locator('#select-dailyLimitMinutes').selectOption('60');
     await popup.locator('#select-leisureLimitMinutes').selectOption('15');
+    await popup.locator('#select-dailyLimitResetHour').selectOption('0');
     await popup.waitForFunction(() => document.getElementById('badge-focus-time').textContent.includes('15'));
     const savedSplit = await popup.evaluate(() => StorageManager.getSettings());
     assert.equal(savedSplit.exemptStudyChannels, true);
     assert.equal(savedSplit.dailyLimit.limitMinutes, 60);
     assert.equal(savedSplit.leisureLimitMinutes, 15);
+    assert.equal(savedSplit.dailyLimit.resetHour, 0);
     for (const width of [540, 320]) {
       await popup.setViewportSize({ width, height: 680 });
       const overflow = await popup.evaluate(() => ({
         docOverflow: document.documentElement.scrollWidth > window.innerWidth,
         expandStacked: getComputedStyle(document.getElementById('daily-limit-expand')).flexDirection === 'column',
-        capFits: document.getElementById('select-leisureLimitMinutes').getBoundingClientRect().right <= window.innerWidth
+        capFits: document.getElementById('select-leisureLimitMinutes').getBoundingClientRect().right <= window.innerWidth,
+        resetFits: document.getElementById('select-dailyLimitResetHour').getBoundingClientRect().right <= window.innerWidth
       }));
-      assert.deepEqual(overflow, { docOverflow: false, expandStacked: true, capFits: true }, `Daily limit fits cleanly at ${width}px`);
+      assert.deepEqual(overflow, { docOverflow: false, expandStacked: true, capFits: true, resetFits: true }, `Daily limit fits cleanly at ${width}px`);
     }
     await popup.setViewportSize({ width: 540, height: 680 });
-    console.log('PASS: Daily Limit vertical stacking and Pro Study/Leisure split cap at 540px and 320px');
+    console.log('PASS: Daily Limit vertical stacking, resetHour selector, and Pro Study/Leisure split cap at 540px and 320px');
 
     // 3. Tag @StudyChannel -> active study_allowlist schedule -> filters feeds live & auto-relaxes
     await worker.evaluate(async () => {
@@ -221,6 +224,94 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     });
     await yt.waitForSelector('#iyt-limit-overlay', { state: 'detached' });
     console.log('PASS: late Study channel identification via yt-page-data-updated lifts daily-limit block automatically');
+
+    // 7. Post-trial expiration downgrades leisure cap, study_allowlist & Focus/Stats UI cleanly
+    await worker.evaluate(async () => {
+      await browser.storage.local.remove('proLicense');
+      await browser.storage.local.set({ proTrial: { startedAt: 1, expiresAt: 2 } });
+      await StorageManager.updateSettings({
+        dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
+        exemptStudyChannels: true,
+        leisureLimitMinutes: 15,
+        intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 0, scope: 'tab' },
+        focusLock: {
+          enabled: true,
+          pin: '0'.repeat(64),
+          cooldownMinutes: 10,
+          unlockType: 'strict',
+          phraseType: 'reflective',
+          customPhrase: '',
+          lockedSettings: [],
+          pendingUnlock: null
+        },
+        scheduledBlocking: {
+          enabled: true,
+          schedules: [{
+            id: 'study-window',
+            label: 'Study Block',
+            enabled: true,
+            days: [new Date().getDay()],
+            startTime: '00:00',
+            endTime: '00:00',
+            mode: 'study_allowlist'
+          }]
+        }
+      });
+    });
+    await popup.reload();
+    await popup.waitForFunction(() => document.getElementById('hd-pro-text')?.textContent === 'UPGRADE');
+    await popup.locator('#tab-btn-focus').click();
+    assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), false, 'Expired trial unchecks Study exemption UI');
+    assert.equal(await popup.locator('#row-leisure-cap').isVisible(), false, 'Expired trial hides leisure cap row');
+    assert.equal(await popup.locator('#toggle-intentGateEnabled').isChecked(), false, 'Expired trial unchecks Intent Gate toggle');
+    assert.equal(await popup.locator('#select-focusLockUnlockType').inputValue(), 'pin', 'Expired trial downgrades Focus Lock UI to 4-digit PIN');
+    assert.equal(await popup.locator('#focus-lock-pro-paused-note').isVisible(), true, 'Expired trial explains Strict Lock fallback');
+    assert.match(await popup.locator('.schedule-mode-badge').first().textContent(), /Paused/i, 'Expired trial marks study_allowlist schedule as paused');
+    assert.match(await popup.locator('#stats-limit-label').textContent(), /60m/, 'Watch bar falls back to 60m Daily Limit after trial expiry');
+    console.log('PASS: post-trial downgrade falls back UI & enforcement to Free Forever cleanly');
+
+    // 8. Always-enabled Reset Hour, Free Schedule Presets & Stats Manual Tagger at 320px/540px
+    await worker.evaluate(async () => {
+      const { settings } = await browser.storage.local.get('settings');
+      await browser.storage.local.set({
+        settings: {
+          ...settings,
+          focusLock: { ...settings.focusLock, enabled: false, pendingUnlock: null },
+          dailyLimit: { enabled: false, limitMinutes: 60, warningEnabled: true, resetHour: 4 }
+        }
+      });
+    });
+    await popup.reload();
+    await popup.locator('#tab-btn-focus').click();
+    assert.equal(await popup.locator('#toggle-dailyLimit').isChecked(), false);
+    assert.equal(await popup.locator('#select-dailyLimitResetHour').isVisible(), true, 'Reset hour visible even when Daily Limit is Off');
+    assert.equal(await popup.locator('#select-dailyLimitResetHour').isDisabled(), false, 'Reset hour enabled even when Daily Limit is Off');
+    await popup.locator('#select-dailyLimitResetHour').selectOption('6');
+    await popup.locator('#btn-profile-work').click();
+    assert.equal(await popup.locator('#modal-pro-license').isVisible(), false, 'Deep Work preset stays free even after trial ends');
+    await popup.waitForFunction(() => document.getElementById('btn-profile-work')?.textContent === 'Active');
+
+    // Restore active trial for manual Study tagger UI check in Stats
+    await worker.evaluate(async () => {
+      const future = Date.now() + 3 * 24 * 60 * 60 * 1000;
+      await browser.storage.local.set({ proTrial: { startedAt: Date.now(), expiresAt: future } });
+    });
+    await popup.reload();
+    await popup.locator('#tab-btn-stats').click();
+    await popup.waitForFunction(() => document.getElementById('stats-reset-hour-note')?.textContent.includes('6:00 AM'));
+    await popup.locator('#input-stats-channel-tag').fill('MIT OpenCourseWare');
+    await popup.locator('#btn-tag-channel-study').click();
+    await popup.waitForSelector('#stats-tagged-channels .stats-tagged-chip');
+    assert.match(await popup.locator('#stats-tagged-channels').innerText(), /MIT OpenCourseWare/);
+    await popup.setViewportSize({ width: 320, height: 640 });
+    assert.equal(
+      await popup.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      true,
+      '320px viewport has zero horizontal overflow in Stats with manual tagger'
+    );
+    await popup.locator('#stats-tagged-channels button[aria-label*="MIT OpenCourseWare"]').click();
+    await popup.waitForFunction(() => !document.getElementById('stats-tagged-channels')?.textContent?.includes('MIT OpenCourseWare'));
+    console.log('PASS: reset hour, free Schedule Profiles, and manual Study channel tagger verified');
 
     assert.deepEqual(errors, []);
     console.log('PASS: features-smoke completed with zero page errors');

@@ -224,11 +224,17 @@ class StorageManager {
     return "I am consciously choosing to break my focus and trade my goals for quick dopamine.";
   }
 
-  static queueUnlock(command, pin, phrase) {
+  static queueUnlock(command, pin, phrase, replacePending = false) {
     if (pin && typeof pin === 'object') {
-      return this._request({ op: 'queueUnlock', command, pin: pin.pin, phrase: pin.phrase });
+      return this._request({
+        op: 'queueUnlock',
+        command,
+        pin: pin.pin,
+        phrase: pin.phrase,
+        replacePending: Boolean(pin.replacePending)
+      });
     }
-    return this._request({ op: 'queueUnlock', command, pin, phrase });
+    return this._request({ op: 'queueUnlock', command, pin, phrase, replacePending: Boolean(replacePending) });
   }
 
   static _mutate(current, command) {
@@ -321,11 +327,16 @@ class StorageManager {
       };
       if (settings.videoSession?.phase === 'watching' && settings.videoSession.sessionDeadline <= Date.now()) toBreak(settings.videoSession.sessionDeadline);
       if (settings.videoSession?.phase === 'break' && settings.videoSession.breakUntil <= Date.now()) settings.videoSession = null;
+      let _proPromise = null;
+      const getPro = () => (_proPromise ??= typeof context.isPro === 'function'
+        ? Promise.resolve(context.isPro()).then(Boolean)
+        : Promise.resolve(true));
       const commitmentError = () => { const error = new Error('Finish this video and take the 5-minute break before changing these protections.'); error.code = 'COMMITMENT'; return error; };
-      const apply = (action, authorized = false) => {
+      const apply = async (action, authorized = false) => {
+        const isPro = await getPro();
         const next = this._mutate(settings, action);
-        if (IYT_Policy.commitmentWeakens(settings, next, action.op)) throw commitmentError();
-        if (!authorized && IYT_Policy.weakens(settings, next, action.op)) {
+        if (IYT_Policy.commitmentWeakens(settings, next, action.op, isPro)) throw commitmentError();
+        if (!authorized && IYT_Policy.weakens(settings, next, action.op, isPro)) {
           const error = new Error('Focus Lock requires a PIN and cooldown for this change.'); error.code = 'LOCKED'; throw error;
         }
         settings = next;
@@ -333,7 +344,7 @@ class StorageManager {
       if (settings.focusLock.pendingUnlock?.unlocksAt <= Date.now()) {
         const queued = settings.focusLock.pendingUnlock.command;
         settings.focusLock.pendingUnlock = null;
-        try { apply(queued, true); }
+        try { await apply(queued, true); }
         catch (error) {
           if (error.code !== 'COMMITMENT') throw error;
           await browser.storage.local.set({ videoSessionNotice: 'pending-change-cancelled' });
@@ -354,11 +365,12 @@ class StorageManager {
       };
       if (command.op === 'videoStart') {
         if (!context.content || !Number.isInteger(context.tabId) || context.videoId !== command.videoId) throw new Error('Invalid video sender');
-        if (!await context.isPro?.()) { const error = new Error('This feature requires Pro.'); error.code = 'PRO_REQUIRED'; throw error; }
+        const isPro = await getPro();
+        if (!isPro) { const error = new Error('This feature requires Pro.'); error.code = 'PRO_REQUIRED'; throw error; }
         const unavailable = !IYT_Policy.active(settings) ? (settings.extensionEnabled === false ? 'off' : 'snooze')
           : settings.videoSession || settings.focusSessionUntil > Date.now() ? 'active_session'
-          : IYT_Policy.schedules(settings).some(r => r.mode === 'full') ? 'schedule'
-          : settings.dailyLimit.enabled && (settings.stats.limitDismissedToday || settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings) * 60) ? 'budget' : null;
+          : IYT_Policy.schedules(settings, new Date(), isPro).some(r => r.mode === 'full') ? 'schedule'
+          : settings.dailyLimit.enabled && (settings.stats.limitDismissedToday || settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings, isPro) * 60) ? 'budget' : null;
         if (unavailable) { const error = new Error(unavailable); error.code = unavailable; throw error; }
         if (typeof command.videoId !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(command.videoId) || typeof command.title !== 'string' || !Number.isFinite(command.duration) || command.duration <= 0 || !Number.isFinite(command.position) || command.position < 0 || command.position >= command.duration || command.live !== false) throw new Error('Invalid video metadata');
         const now = Date.now();
@@ -391,8 +403,9 @@ class StorageManager {
       }
       if (command.op === 'read' || command.op === 'reconcile') return commit();
       if (command.op === 'claimLimitWarning') {
-        const key = `${today}:${IYT_Policy.effectiveLimitMinutes(settings)}`;
-        const minutes = IYT_Policy.limitWarning(settings);
+        const isPro = await getPro();
+        const key = `${today}:${IYT_Policy.effectiveLimitMinutes(settings, isPro)}`;
+        const minutes = IYT_Policy.limitWarning(settings, Date.now(), isPro);
         const claimed = minutes > 0 && warningKey !== key;
         if (claimed) warningKey = key;
         await commit();
@@ -408,14 +421,16 @@ class StorageManager {
       }
       if (command.op === 'cancelUnlock') { settings.focusLock.pendingUnlock = null; return commit(); }
       if (command.op === 'queueUnlock') {
+        const isPro = await getPro();
         const lock = settings.focusLock;
         if (!lock.enabled) throw new Error('Focus Lock is not active');
-        if (lock.pendingUnlock) throw new Error('An unlock is already pending');
+        if (lock.pendingUnlock && !command.replacePending) throw new Error('An unlock is already pending');
 
-        if (lock.unlockType === 'strict') {
+        const unlockType = IYT_Policy.effectiveUnlockType(settings, isPro);
+        if (unlockType === 'strict') {
           const hasActiveRestriction = (settings.focusSessionUntil && settings.focusSessionUntil > Date.now()) ||
-            IYT_Policy.schedules(settings).length > 0 ||
-            (settings.dailyLimit.enabled && settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings) * 60);
+            IYT_Policy.schedules(settings, new Date(), isPro).length > 0 ||
+            (settings.dailyLimit.enabled && settings.stats.todayWatchSeconds >= IYT_Policy.effectiveLimitMinutes(settings, isPro) * 60);
 
           if (hasActiveRestriction) {
             const error = new Error('Strict Commitment is active: Early unlocking is strictly forbidden until your active session or schedule ends.');
@@ -424,8 +439,8 @@ class StorageManager {
           }
         }
 
-        const requiresPin = lock.unlockType !== 'phrase';
-        const requiresPhrase = lock.unlockType === 'phrase' || lock.unlockType === 'both';
+        const requiresPin = unlockType !== 'phrase';
+        const requiresPhrase = unlockType === 'phrase' || unlockType === 'both';
 
         if (requiresPin) {
           if (!lock.pin) throw new Error('Focus Lock PIN is not configured');
@@ -443,17 +458,17 @@ class StorageManager {
         }
 
         const proposed = this._mutate(settings, command.command);
-        if (IYT_Policy.commitmentWeakens(settings, proposed, command.command.op)) throw commitmentError();
+        if (IYT_Policy.commitmentWeakens(settings, proposed, command.command.op, isPro)) throw commitmentError();
         const now = Date.now();
         settings.focusLock.pendingUnlock = { command: command.command, requestedAt: now, unlocksAt: now + lock.cooldownMinutes * 60000 };
         return commit();
       }
       if (command.op === 'update' && command.updates?.appearancePreset && command.updates.appearancePreset !== 'default') {
-        if (typeof context.isPro === 'function' && !await context.isPro()) {
+        if (!await getPro()) {
           const error = new Error('This feature requires Pro.'); error.code = 'PRO_REQUIRED'; throw error;
         }
       }
-      try { apply(command); }
+      try { await apply(command); }
       catch (error) { await commit(); throw error; }
       return commit();
     });
@@ -513,7 +528,7 @@ class StorageManager {
     } else {
       code = Buffer.from(jsonStr, 'utf8').toString('base64url');
     }
-    const url = `https://intentionalyt.me/setup#s=${code}`;
+    const url = `https://www.intentionalyt.me/setup#s=${code}`;
     return { code, url, payload };
   }
 

@@ -25,7 +25,8 @@ Developer: manasdotio
 
 ## Product and pricing
 
-- [Product, interactive demo, features, and FAQ](${SITE_URL}/): Browser extension with local settings and no account required.
+- [Product, interactive demo, features, and FAQ](${SITE_URL}/): Free Forever core browser extension with local settings and no account required.
+- [Intentional YT Lifetime Pro](${SITE_URL}/pro): Optional one-time $14.99 upgrade via Dodo Payments (automatic 7-day local trial included, no card required) unlocking Mindful Intent Gate, Study-exempt daily limit & Study allowlist schedules, One-Video focus sessions, Strict/Phrase Focus Lock unlocks, and Busiest Hours / CSV & JSON analytics export.
 - [Curated YouTube Blocklists and Focus Tools](${SITE_URL}/tools): 1-click importable channel blocklists, clickbait keyword filters, study allowlists, and focus calculator.
 - [YouTube Drama and Brainrot Channel Blocklist](${SITE_URL}/tools/youtube-drama-blocklist): 80+ curated drama, reaction, and ragebait channels to purge from search and recommendations.
 - [YouTube Clickbait and Ragebait Keyword Filter List](${SITE_URL}/tools/youtube-clickbait-keywords): 60+ psychological trigger words to filter sensationalist titles.

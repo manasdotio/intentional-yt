@@ -120,10 +120,10 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
   - *Learning Share*: Calculated as `Study / (Study + Leisure)` tagged watch time today. Untagged watch time is excluded from the percentage and explicitly shown as unassigned minutes; it does not measure psychological concentration or distraction.
   - *Busiest Viewing Hours*: 24-hour playback heatmap displaying summed playback across the last 7 days per hour (not an average or a doomscroll measure). Includes 1-click schedule prefill.
   - *Focus Streaks*: Tracks consecutive days where watch time stayed below the daily limit (or under 30 minutes if no limit is configured).
-- **Schedule Profiles**: 1-click preset templates for Deep Work (Mon–Fri 9a–5p), Evening Wind-Down (Daily 7p–10p), and Night Lockdown (Daily 11p–7a).
+- **Study Schedules**: Time-windowed Study Allowlist mode keeping Study-tagged channels visible while hiding distractions.
 - **Data Export**: 1-click export of complete watch history to CSV or JSON.
 - **Reverse Trial Engine**: 7-day automatic Pro trial starts upon first run without payment details or registration. Once expired, the extension reverts to Free Forever with zero interruption to core distraction-blocking features.
-- **Features That Are Always Free**: Watch history, Focus streaks, Focus Lock (PIN mode), Channel/Keyword blocklists and allowlists, custom schedules, and JSON settings backup/restore.
+- **Features That Are Always Free**: Watch history, Focus streaks, Focus Lock (PIN mode), Channel/Keyword blocklists and allowlists, custom schedules, 1-click Schedule Profiles (Deep Work, Evening Wind-Down, Night Lockdown), and JSON settings backup/restore.
 
 ### 9. Channel & Keyword Filtering (Filters Tab)
 - **Filter Modes**: Toggle between **Blocklist** and **Allowlist** modes.

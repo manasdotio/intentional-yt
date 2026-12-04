@@ -14,7 +14,7 @@ If you are trying to cut down on YouTube distractions, you have likely run into 
 
 Some users discover Unhook first, only to realize it cannot set daily time limits or block spam channels. Others try UnTrap for its deep customization, but get frustrated when essential options are locked behind paid subscriptions.
 
-I am Manas, the developer of Intentional YT. I built Intentional YT as a free, open-source alternative, so I have a direct stake in this comparison. This review is based on documented features and current pricing structures as of late 2026. Here is an honest breakdown of how the three extensions compare.
+I am Manas, the developer of Intentional YT. I built Intentional YT so core distraction-blocking tools stay free forever and source-available, with zero tracking. This review is based on documented features and current pricing structures as of late 2026. Here is an honest breakdown of how the three extensions compare.
 
 ## Unhook: simple, free, but limited in scope
 
@@ -60,9 +60,9 @@ I designed Intentional YT to combine distraction blocking with active time bound
 - **15-video feed limit**: If a completely blank homepage feels too restrictive, you can cap the home feed to 15 videos. Infinite scroll is disabled, and an end marker tells you when you are done.
 - **Daily watch budgets and focus sessions**: Set a daily time limit (for example, 45 minutes) or start a flexible focus session with a live countdown timer. When your time runs out, the video player pauses automatically.
 - **Channel and keyword blocklists**: Permanently hide specific channels or keywords from search results and recommendations, even when you browse signed out or in private windows.
-- **Neutral thumbnails**: Replace custom clickbait thumbnails with unmanipulated mid-video frames (`hq2.jpg`) and convert all-caps titles into sentence case.
-- **Focus Lock (anti-bypass protection)**: Protect your rules behind a PIN and a mandatory cooldown timer (from 1 to 15 minutes). If you feel an impulse to disable your limits, you must wait out the clock first.
-- **100% local privacy**: Zero analytics, zero external network requests, and zero telemetry. All rules and timers stay in your browser.
+- **Neutral thumbnails**: Replace custom clickbait thumbnails with unmanipulated mid-video frames (`hq2.jpg`) so you can judge videos without flashy graphic bait.
+- **Focus Lock (anti-bypass protection)**: Protect your rules behind a 4-digit PIN and a mandatory cooldown timer (5, 10, 30, or 60 minutes). If you feel an impulse to disable your limits, you must wait out the clock first.
+- **100% local privacy**: Zero telemetry, zero tracking analytics, and zero external network requests during free use (only optional paid Pro license checks contact Dodo Payments). All rules and timers stay in your browser.
 
 ![Intentional YT scheduled blocking settings](/screenshots/scheduled-blocking-setup.webp "Choose hours and days for scheduled blocking")
 
@@ -70,8 +70,8 @@ I designed Intentional YT to combine distraction blocking with active time bound
 
 | Feature | Intentional YT | Unhook | UnTrap |
 | --- | --- | --- | --- |
-| Price | 100% Free | Free | Free basic / Paid PRO ($1.99/mo or $39.99 lifetime) |
-| Source code | Open source (MIT) | Closed source | Closed source |
+| Price | Free Forever core / Optional Lifetime Pro ($14.99 once) | Free | Free basic / Paid PRO ($1.99/mo or $39.99 lifetime) |
+| Source code | Source-available (MIT legacy / custom license) | Closed source | Closed source |
 | Telemetry & tracking | 0% (Zero analytics) | Check store policy | Check store policy |
 | Hide Home feed & Shorts | Yes (Zero-flash CSS) | Yes | Yes |
 | 15-Video anti-doomscroll cap | Yes | No | No |
@@ -88,6 +88,6 @@ Your choice comes down to what you want the extension to do:
 
 - Choose **Unhook** if you only want a few basic checkboxes to turn off the homepage and comments, and you do not need timers, channel filters, or anti-bypass friction.
 - Choose **UnTrap** if you want to customize every tiny icon and button on YouTube and do not mind paying a subscription for advanced filters.
-- Choose **Intentional YT** if you want an open-source tool that combines distraction blocking with daily watch budgets, channel filters, clickbait removal, and Focus Lock, without monthly fees.
+- Choose **Intentional YT** if you want a source-available tool with a Free Forever core that combines distraction blocking, daily watch budgets, channel filters, clickbait thumbnail replacement, and Focus Lock without recurring subscriptions.
 
 To test the controls yourself, install the extension for your browser on the [homepage](/) or read the setup guides for [hiding YouTube Shorts and recommendations](/blog/hide-youtube-shorts-and-recommendations) and [setting a daily watch limit](/blog/set-youtube-daily-time-limit).

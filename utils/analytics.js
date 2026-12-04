@@ -85,7 +85,12 @@ const IYT_Analytics = (() => {
 
         const channelEntries = Object.entries(data.channels);
         if (channelEntries.length > MAX_CHANNELS) {
-          const sorted = channelEntries.sort((a, b) => b[1].seconds - a[1].seconds);
+          const sorted = channelEntries.sort((a, b) => {
+            const aTagged = a[1].tag === 'study' || a[1].tag === 'leisure' ? 1 : 0;
+            const bTagged = b[1].tag === 'study' || b[1].tag === 'leisure' ? 1 : 0;
+            if (aTagged !== bTagged) return bTagged - aTagged;
+            return b[1].seconds - a[1].seconds;
+          });
           data.channels = Object.fromEntries(sorted.slice(0, MAX_CHANNELS));
         }
 
@@ -139,18 +144,24 @@ const IYT_Analytics = (() => {
         return data.streaks;
       }
       case 'setChannelTag': {
-        const { channelId, tag } = payload;
+        const { channelId, tag, channelName } = payload;
         const id = sanitiseChannelId(channelId);
         const validTags = ['study', 'leisure', 'unassigned'];
         const safeTag = validTags.includes(tag) ? tag : 'unassigned';
+        const displayName = (typeof channelName === 'string' && channelName.trim())
+          ? sanitiseName(channelName)
+          : id;
         const data = await _read();
         if (!data.channels[id]) {
-          data.channels[id] = { name: id, seconds: 0, lastSeen: '', tag: safeTag };
+          data.channels[id] = { name: displayName, seconds: 0, lastSeen: '', tag: safeTag };
         } else {
           data.channels[id].tag = safeTag;
+          if (displayName && (!data.channels[id].name || data.channels[id].name === id || data.channels[id].name === 'Unknown')) {
+            data.channels[id].name = displayName;
+          }
         }
         await _write(data);
-        return { id, tag: safeTag };
+        return { id, name: data.channels[id].name, tag: safeTag };
       }
       case 'syncTodayTotal': {
         const { todaySeconds, dateStr } = payload;
@@ -239,8 +250,27 @@ const IYT_Analytics = (() => {
   /**
    * Assign a tag ('study' | 'leisure' | 'unassigned') to a channel.
    */
-  async function setChannelTag(channelId, tag) {
-    return _dispatchWrite('setChannelTag', { channelId, tag });
+  async function setChannelTag(channelId, tag, channelName = null) {
+    return _dispatchWrite('setChannelTag', { channelId, tag, channelName });
+  }
+
+  /**
+   * Return all channels tagged as 'study' or 'leisure', sorted with Study first.
+   */
+  async function getTaggedChannels() {
+    const data = await _read();
+    return Object.entries(data.channels || {})
+      .filter(([, ch]) => ch?.tag === 'study' || ch?.tag === 'leisure')
+      .map(([id, ch]) => ({
+        id,
+        name: ch.name || id,
+        seconds: ch.seconds || 0,
+        tag: ch.tag
+      }))
+      .sort((a, b) => {
+        if (a.tag !== b.tag) return a.tag === 'study' ? -1 : 1;
+        return String(a.name).localeCompare(String(b.name));
+      });
   }
 
   /**
@@ -485,6 +515,7 @@ const IYT_Analytics = (() => {
     _executeLocal,
     recordChannelWatch,
     setChannelTag,
+    getTaggedChannels,
     getChannelTag,
     getStudyChannels,
     getFocusScore,
