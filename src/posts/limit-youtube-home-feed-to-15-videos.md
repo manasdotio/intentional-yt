@@ -2,9 +2,10 @@
 title: "How to Limit the YouTube Home Feed to 15 Videos"
 slug: "limit-youtube-home-feed-to-15-videos"
 date: "2026-10-31"
+modified: "2026-12-05"
 author: "Manas"
 description: "Stop YouTube's infinite scroll without hiding your homepage completely. Cap recommendations to 15 videos with Intentional YT's anti-doomscroll setting."
-image: "/screenshots/product-filters.webp"
+image: "/screenshots/cover-15-video-cap.png"
 ---
 
 # How to limit the YouTube home feed to 15 videos (stop infinite scroll)
@@ -76,4 +77,4 @@ No. Intentional YT runs in desktop browsers such as Chrome, Firefox, Edge, and B
 ### Why do I see fewer than 15 videos?
 If you have active entries in your **Channel Blocklist** or **Keyword Blocklist**, matching videos within the 15-item batch are hidden. The extension doesn't pull down extra videos to replace blocked ones.
 
-If YouTube updates its layout and the feed limit behaves unexpectedly, [send feedback with your browser and extension version](https://forms.gle/EFixUed5F5bmVvFX7). You can also test these controls directly in the [interactive demo on the homepage](/).
+If YouTube updates its layout and the feed limit behaves unexpectedly, [send feedback with your browser and extension version](https://forms.gle/EFixUed5F5bmVvFX7). You can also test these controls directly in the [interactive demo on the homepage](/), grab the 1-click preset from our [Tools Library](/tools), or see how it stacks up in our [Unhook vs. UnTrap comparison](/blog/intentional-yt-vs-unhook-vs-untrap).

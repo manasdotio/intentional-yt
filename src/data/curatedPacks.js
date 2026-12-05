@@ -242,6 +242,7 @@ const RAW_PACKS = [
     categoryLabel: 'KIDS SAFETY',
     badgeColor: '#8b5cf6',
     icon: '🛡️',
+    guideUrl: '/tools/calm-kids-youtube-shield',
     description: 'Shields children from hyper-stimulating unboxing factories, algorithmic nursery loops, and ElsaGate clones while disabling autoplay.',
     channels: [
       '@Cocomelon', '@RyanWorld', '@VladandNiki', '@DianaandRoma', '@KidsDianaShow',
@@ -301,6 +302,7 @@ const RAW_PACKS = [
     categoryLabel: 'CHANNEL BLOCKLIST',
     badgeColor: '#dc2626',
     icon: '🛑',
+    guideUrl: '/tools/cable-news-political-filter',
     description: 'Mutes 30+ 24/7 cable news networks and partisan political commentary channels that fuel anxiety loops and doomscrolling.',
     channels: [
       '@CNN', '@FoxNews', '@MSNBC', '@Newsmax', '@SkyNewsAustralia',
@@ -340,7 +342,7 @@ const RAW_PACKS = [
     categoryLabel: 'ANTI-DOOMSCROLL',
     badgeColor: '#0ea5e9',
     icon: '📰',
-    guideUrl: '/tools/screen-time-calculator',
+    guideUrl: '/tools/youtube-newspaper-mode',
     description: 'Turns YouTube into a finite morning paper. Shows 15 videos, stops infinite scrolling with a finish line, and widens the player.',
     channels: [],
     keywords: [],
@@ -361,6 +363,90 @@ const RAW_PACKS = [
       fullWindowPlayer: true,
       neutralThumbnails: true,
       blockMixPlaylists: true
+    }
+  },
+  {
+    id: 'deep-work-focus-mode',
+    name: 'Deep Work Search-Only Mode (Zero Feeds)',
+    category: 'minimal',
+    categoryLabel: 'ANTI-DOOMSCROLL',
+    badgeColor: '#2563eb',
+    icon: '🎯',
+    guideUrl: '/tools/deep-work-youtube-mode',
+    description: 'Blanks the Home feed, removes Shorts, hides Up Next sidebars, end screens, comments, and neutralizes thumbnails so only your intentional search exists.',
+    channels: [],
+    keywords: [],
+    rules: [
+      'Hide home feed completely',
+      'Hide Shorts shelves & redirect URLs',
+      'Hide recommended sidebar & end screens',
+      'Hide comments & mix playlists',
+      'Disable autoplay & hover previews',
+      'Neutral thumbnails enabled'
+    ],
+    settings: {
+      blockHomeFeed: true,
+      blockShorts: true,
+      redirectShorts: true,
+      blockRecommended: true,
+      blockEndScreens: true,
+      blockComments: true,
+      blockMixPlaylists: true,
+      disableAutoplay: true,
+      disableHoverPreviews: true,
+      neutralThumbnails: true,
+      fullWindowPlayer: true
+    }
+  },
+  {
+    id: 'ai-slop-reaction-purge',
+    name: 'AI-Slop & Reaction Bait Filter (35+ Keywords)',
+    category: 'keywords',
+    categoryLabel: 'KEYWORD FILTER',
+    badgeColor: '#d97706',
+    icon: '🧹',
+    guideUrl: '/tools/ai-slop-reaction-purge',
+    description: 'Filters automated AI voiceover loops, low-effort reaction spam, and sensational story hooks across feeds and search results.',
+    channels: [],
+    keywords: [
+      'REACTING TO', 'REACTION TO', 'REACTIONS TO', 'WATCH ME REACT',
+      'LIVE REACTION', 'FIRST TIME WATCHING', 'EXPERT REACTS',
+      'ACTUALLY HAPPENED', 'CRAZY STORYTIME', 'REDDIT STORIES',
+      'TEXTING STORY', 'SHORTS EXPLAINED', 'PART 1', 'PART 2',
+      'WAIT FOR IT', 'WAIT TILL THE END', 'YOU WON\'T BELIEVE',
+      'BRAINROT', 'SLOP', 'GONE VIRAL', 'INSTANT KARMA',
+      'DID YOU KNOW', 'THINGS YOU MISSED', 'HIDDEN DETAILS',
+      'TOP 10 REASONS', 'INSANE ENDING', 'CAUGHT ON CAMERA',
+      'NO ONE EXPECTED', 'UNBELIEVABLE MOMENT', 'STORY TIME',
+      'WHAT ACTUALLY HAPPENED', 'EXPLAINED IN 60 SECONDS',
+      'AI VERSION', 'AI GENERATED', 'TRY NOT TO LAUGH', 'COPS CALLED'
+    ],
+    rules: [
+      '36 AI-slop & reaction keywords filtered',
+      'Hide Shorts shelves & redirect URLs',
+      'Hide irrelevant search shelves',
+      'Neutral video-frame thumbnails',
+      'Disable hover previews'
+    ],
+    settings: {
+      blockShorts: true,
+      redirectShorts: true,
+      blockIrrelevantSearchResults: true,
+      neutralThumbnails: true,
+      disableHoverPreviews: true,
+      keywordBlocklist: [
+        'REACTING TO', 'REACTION TO', 'REACTIONS TO', 'WATCH ME REACT',
+        'LIVE REACTION', 'FIRST TIME WATCHING', 'EXPERT REACTS',
+        'ACTUALLY HAPPENED', 'CRAZY STORYTIME', 'REDDIT STORIES',
+        'TEXTING STORY', 'SHORTS EXPLAINED', 'PART 1', 'PART 2',
+        'WAIT FOR IT', 'WAIT TILL THE END', 'YOU WON\'T BELIEVE',
+        'BRAINROT', 'SLOP', 'GONE VIRAL', 'INSTANT KARMA',
+        'DID YOU KNOW', 'THINGS YOU MISSED', 'HIDDEN DETAILS',
+        'TOP 10 REASONS', 'INSANE ENDING', 'CAUGHT ON CAMERA',
+        'NO ONE EXPECTED', 'UNBELIEVABLE MOMENT', 'STORY TIME',
+        'WHAT ACTUALLY HAPPENED', 'EXPLAINED IN 60 SECONDS',
+        'AI VERSION', 'AI GENERATED', 'TRY NOT TO LAUGH', 'COPS CALLED'
+      ]
     }
   }
 ]

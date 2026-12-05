@@ -31,7 +31,17 @@ Developer: manasdotio
 - [YouTube Drama and Brainrot Channel Blocklist](${SITE_URL}/tools/youtube-drama-blocklist): 80+ curated drama, reaction, and ragebait channels to purge from search and recommendations.
 - [YouTube Clickbait and Ragebait Keyword Filter List](${SITE_URL}/tools/youtube-clickbait-keywords): 60+ psychological trigger words to filter sensationalist titles.
 - [Study-Only YouTube Allowlist](${SITE_URL}/tools/study-allowlist): 90+ verified computer science, mathematics, and university lecture channels.
+- [Calm Kids YouTube Shield](${SITE_URL}/tools/calm-kids-youtube-shield): 1-click safety preset filtering 35+ hyper-stimulating kids channels and 25+ unboxing keywords.
+- [Cable News & Political Filter](${SITE_URL}/tools/cable-news-political-filter): Mute 30+ 24/7 news networks and partisan commentary channels across feeds and search.
+- [YouTube Newspaper Mode](${SITE_URL}/tools/youtube-newspaper-mode): Cap your YouTube homepage to 15 calm videos and disable infinite scroll.
+- [Deep Work Search-Only Mode](${SITE_URL}/tools/deep-work-youtube-mode): Blank your YouTube home feed and remove Shorts, sidebars, comments, and autoplay.
+- [AI-Slop & Reaction Filter](${SITE_URL}/tools/ai-slop-reaction-purge): Filter automated AI voiceover loops and low-effort reaction hooks locally.
 - [YouTube Screen Time and Wasted Hours Calculator](${SITE_URL}/tools/screen-time-calculator): Interactive audit of annual rabbit-hole hours and recovery potential.
+- [Focus Setup for Students](${SITE_URL}/for/students): Academic allowlists, weekday study schedules, and distraction removal.
+- [Focus Setup for Developers](${SITE_URL}/for/developers): Engineering allowlists, uBlock Origin pairing, and zero-dependency privacy.
+- [Calm Kids Setup for Parents](${SITE_URL}/for/parents): Filter unboxing loops, disable autoplay, and lock settings behind a PIN.
+- [Focus Guardrails for ADHD](${SITE_URL}/for/adhd): 15-video Newspaper Mode caps, enforced daily limits, and neutral thumbnails.
+- [YouTube Layout & Extension Changelog](${SITE_URL}/changelog): Version history and YouTube desktop selector notes.
 - [Privacy policy](${SITE_URL}/privacy): Extension settings, blocklists, and playback counters are stored locally.
 - [Support on Ko-fi](${APP_CONFIG.kofiUrl}): Tip or sponsor the developer.
 - [Feedback and support](${APP_CONFIG.feedbackFormUrl}): Report bugs and suggest features.

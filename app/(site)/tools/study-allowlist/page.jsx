@@ -84,7 +84,7 @@ export default function StudyAllowlistPage() {
   }
 
   return (
-    <div className="page-container" style={{ maxWidth: '960px', margin: '0 auto', padding: '40px 20px 80px' }}>
+    <div className="utility-shell utility-shell-narrow">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(toolsSchema) }}
@@ -98,55 +98,27 @@ export default function StudyAllowlistPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" style={{ marginBottom: '24px' }}>
-        <ol style={{ display: 'flex', gap: '8px', listStyle: 'none', padding: 0, margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-          <li>
-            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Home</Link>
-          </li>
-          <li>/</li>
-          <li>
-            <Link href="/tools" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Tools</Link>
-          </li>
-          <li>/</li>
-          <li style={{ color: 'var(--text)' }}>Study Allowlist</li>
-        </ol>
+      <nav aria-label="Breadcrumb" className="utility-crumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/tools">Tools</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Study Allowlist</span>
       </nav>
 
-      <header style={{ marginBottom: '32px' }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontSize: '11px',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            padding: '3px 10px',
-            borderRadius: '6px',
-            background: 'var(--bg-subtle)',
-            color: '#3b82f6',
-            border: '1px solid rgba(59, 130, 246, 0.2)',
-            marginBottom: '12px'
-          }}
-        >
-          Study and Research Allowlist
-        </span>
-        <h1 style={{ fontSize: '34px', fontWeight: '800', lineHeight: 1.25, marginBottom: '14px' }}>
+      <header className="utility-header">
+        <h1 className="utility-title">
           Study-Only YouTube Allowlist (90+ CS, STEM and University Channels)
         </h1>
-        <p style={{ fontSize: '17px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-          Turn YouTube into an academic reference library. Allowlist 90+ verified computer science, mathematics, and university lecture channels while dimming or hiding all algorithmic distractions.
+        <p className="utility-lead">
+          90+ vetted CS, math, and university channels for Study Allowlist Mode.
         </p>
       </header>
 
-      {/* Interactive Tool Component */}
       <StudyAllowlistTool />
 
-      {/* Editorial Content */}
-      <article style={{ marginTop: '50px', lineHeight: 1.7, color: 'var(--text)' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
-          Why allowlists work better than blocklists for deep study
-        </h2>
+      <article className="utility-prose">
+        <h2>Why allowlists work better than blocklists for deep study</h2>
         <p>
           Standard website blockers rely on blocklists: you identify 10 or 20 distracting channels and hide them. But YouTube adds tens of thousands of new creators every single week. When you need to study linear algebra or debug a memory leak, a blocklist leaves the door open to an infinite stream of novelty.
         </p>
@@ -154,14 +126,12 @@ export default function StudyAllowlistPage() {
           An allowlist flips the equation. Instead of deciding what to ban, you declare the small set of educational creators you actually need. Every other channel on YouTube is automatically filtered out. Your home feed becomes a calm bulletin board of academic lectures and technical tutorials.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Configuring Dim versus Hide mode
-        </h2>
+        <h2>Configuring Dim versus Hide mode</h2>
         <p>
           Intentional YT offers two options for non-approved channels in Allowlist Mode:
         </p>
-        <ul style={{ paddingLeft: '20px', marginBottom: '20px' }}>
-          <li style={{ marginBottom: '8px' }}>
+        <ul>
+          <li>
             <strong>Dim Mode (Recommended for research):</strong> Reduces non-approved videos to 30% opacity. The titles and thumbnails become visual background noise, but you can still click them if a specific niche tutorial is truly necessary for your work.
           </li>
           <li>
@@ -169,69 +139,48 @@ export default function StudyAllowlistPage() {
           </li>
         </ul>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Frequently asked questions
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Can I lock this study preset during exam week?
+        <h2>Frequently asked questions</h2>
+        <div className="faq-grid" style={{ marginTop: '14px' }}>
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Can I lock this study preset during exam week?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              Yes. You can activate Focus Lock with a 4-digit numeric PIN and a cooldown timer. If you feel an impulse to disable your allowlist, the extension enforces a waiting period of up to 60 minutes before changes are permitted.
-            </p>
+            <div className="faq-answer">
+              <p>
+                Yes. You can activate Focus Lock with a 4-digit numeric PIN and a cooldown timer. If you feel an impulse to disable your allowlist, the extension enforces a waiting period of up to 60 minutes before changes are permitted.
+              </p>
+            </div>
           </details>
 
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Will this prevent me from watching course playlists?
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Will this prevent me from watching course playlists?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              No. Educational video links and official university playlists (such as MIT OpenCourseWare or Harvard CS50) play with full resolution and speed controls.
-            </p>
+            <div className="faq-answer">
+              <p>
+                No. Educational video links and official university playlists (such as MIT OpenCourseWare or Harvard CS50) play with full resolution and speed controls.
+              </p>
+            </div>
           </details>
         </div>
 
-        {/* Cross links */}
-        <div
-          style={{
-            marginTop: '40px',
-            padding: '24px',
-            background: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border)'
-          }}
-        >
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginTop: 0, marginBottom: '10px' }}>
-            Related Study Guides and Tools
-          </h3>
-          <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/blog/whitelist-youtube-channels-allowlist-guide" style={{ color: 'var(--accent)' }}>
+        <div className="utility-panel-subtle" style={{ marginTop: '34px' }}>
+          <h3 style={{ marginTop: 0 }}>Related Study Guides and Tools</h3>
+          <ul style={{ marginBottom: 0 }}>
+            <li>
+              <Link href="/blog/whitelist-youtube-channels-allowlist-guide">
                 How to set up a whitelist-only YouTube for studying and coding tutorials
               </Link>
             </li>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/tools/screen-time-calculator" style={{ color: 'var(--accent)' }}>
+            <li>
+              <Link href="/tools/screen-time-calculator">
                 YouTube Screen Time and Wasted Hours Calculator
               </Link>
             </li>
             <li>
-              <Link href="/tools" style={{ color: 'var(--accent)' }}>
+              <Link href="/tools">
                 Browse all 7 curated focus packs in our Tools Library
               </Link>
             </li>

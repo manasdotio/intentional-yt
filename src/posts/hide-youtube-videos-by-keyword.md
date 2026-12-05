@@ -2,9 +2,10 @@
 title: "How to Hide YouTube Videos by Keyword"
 slug: "hide-youtube-videos-by-keyword"
 date: "2026-10-24"
+modified: "2026-12-05"
 author: "Manas"
 description: "Hide YouTube videos by keywords in titles and card description snippets. Set up your filters in Chrome, Firefox, or Edge and avoid hiding videos you want."
-image: "/screenshots/channel-keyword-filters.webp"
+image: "/screenshots/cover-keyword-filters.png"
 ---
 
 # How to hide YouTube videos by keyword
@@ -25,7 +26,7 @@ I'm Manas, the developer of Intentional YT. These steps are for desktop Chrome, 
 
 Try one phrase first. It's easier to spot a filter that's too broad before you've added a whole list. Your entries stay saved in that browser profile. To undo one, click the remove button beside it, then reload YouTube if the hidden videos haven't returned.
 
-## What a filter will actually hide
+## What a filter hides in practice
 
 Take `season finale` as an example. Before you add it, you might see both "Season finale explained" and "My favorite episodes from season one." After you add it, the first video is hidden. The second stays unless its card description also contains that phrase.
 
@@ -58,4 +59,4 @@ To hide everything from one creator, use the [channel-blocking guide](/blog/bloc
 
 If none of those checks helps, it may be a result layout the extension doesn't handle yet. [Send me the phrase you added and the title that stayed visible](https://forms.gle/EFixUed5F5bmVvFX7), plus your browser, extension version, and where you saw it. A cropped screenshot helps me see what went wrong.
 
-Want to limit watch time as well? You can [set a daily YouTube watch budget](/blog/set-youtube-daily-time-limit) separately from your keyword filters.
+Want to limit watch time as well? You can [set a daily YouTube watch budget](/blog/set-youtube-daily-time-limit) separately from your keyword filters, import a starter list from our [Clickbait Keyword Filter tool](/tools/youtube-clickbait-keywords), or [compare Intentional YT with Unhook and UnTrap](/blog/intentional-yt-vs-unhook-vs-untrap).

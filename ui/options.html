@@ -744,8 +744,7 @@
                   <option value="strict" data-i18n="focus_lock_method_strict">Strict Lock (Wait Until Session Ends)</option>
                 </select>
               </div>
-              <div class="focus-sub-note" id="focus-lock-method-note">4-Digit PIN is Free Forever. Typing Phrase &amp; Strict Lock are Pro (your 4-digit PIN stays saved as a free backup).</div>
-              <div class="focus-sub-note" id="focus-lock-pro-paused-note" style="display:none; margin:4px 0 2px;">Saved Strict / Phrase unlock requires Pro — currently enforced with your backup 4-Digit PIN.</div>
+              <div class="focus-sub-note" id="focus-lock-method-note">All unlock methods are Free Forever — choose PIN, Typing Phrase, Double Vault, or Strict Lock.</div>
               <div class="config-row" id="row-focusLockStrictNotice" style="display:none; padding:8px 10px; background:var(--surface-inset); border-radius:8px; margin-top:4px;">
                 <span style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
                   🔒 <strong>Strict Lock</strong> prevents turning off protections early while a Focus Session, Schedule, or Daily Limit is active.
@@ -1052,6 +1051,10 @@
                 <span data-i18n="stats_busiest_hours">Busiest viewing hours</span>
                 <span class="badge-pro-micro">PRO</span>
               </button>
+              <button type="button" class="chart-tab-btn" id="btn-chart-tab-progress" role="tab" aria-selected="false">
+                <span>Progress</span>
+                <span class="badge-pro-micro">PRO</span>
+              </button>
             </div>
           </div>
           <div id="help-stats-activity" class="setting-help-text" hidden data-i18n="stats_busiest_help">Shows your watch time for each day of the week, or which hours of the day you watch most. Click 'Set schedule' to block your busiest hours.</div>
@@ -1096,6 +1099,31 @@
               </button>
             </div>
           </div>
+
+          <!-- View 3: Weekly & 30-Day Progress Report (PRO) -->
+          <div class="stats-chart-view" id="stats-view-progress" style="display:none">
+            <div class="stats-view-meta">
+              <span class="stats-view-sub">Weekly &amp; 30-day progress</span>
+              <span class="stats-trend-badge" id="stats-progress-delta-badge">Tracking</span>
+            </div>
+            <div class="stats-progress-grid">
+              <div class="stats-progress-tile">
+                <span class="stats-progress-label">This week vs last</span>
+                <strong class="stats-progress-val" id="stats-progress-week-val">0m</strong>
+                <span class="stats-progress-sub" id="stats-progress-week-sub">Last week: 0m</span>
+              </div>
+              <div class="stats-progress-tile">
+                <span class="stats-progress-label">7d Study vs Leisure</span>
+                <strong class="stats-progress-val" id="stats-progress-study-val">0m · 0m</strong>
+                <span class="stats-progress-sub" id="stats-progress-study-sub">0m untagged</span>
+              </div>
+              <div class="stats-progress-tile">
+                <span class="stats-progress-label">30-day total</span>
+                <strong class="stats-progress-val" id="stats-progress-month-val">0m</strong>
+                <span class="stats-progress-sub" id="stats-progress-month-sub">0m/day avg</span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- 4. Unified Channels & Intentional Focus Ratio Card -->
@@ -1110,6 +1138,18 @@
             <span class="stats-channels-badge">Last 7 days</span>
           </div>
           <div id="help-stats-channels" class="setting-help-text" hidden data-i18n="stats_learning_channels_help">Your top channels from the last 7 days. Tag any channel as Study or Leisure to separate learning time from entertainment.</div>
+
+          <!-- Free Tier Pro Gate for Channels & Learning Share -->
+          <div class="stats-channels-pro-gate" id="stats-channels-pro-gate">
+            <div class="stats-pro-gate-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="stats-pro-gate-copy">
+              <strong>Study Mode Suite &amp; Channel Breakdown</strong>
+              <span>Tag Study &amp; Leisure channels, track Learning Share %, and see your top channels over the last 7 days.</span>
+            </div>
+            <button type="button" class="btn-primary btn-pro-trigger stats-pro-gate-btn">Unlock Pro</button>
+          </div>
 
           <!-- Integrated Focus Ratio Meter (animates when tags are clicked directly below!) -->
           <div class="stats-fs-meter-box" id="stats-fs-meter-box">
@@ -1244,7 +1284,7 @@
                       <span class="settings-row-label" data-i18n="setting_surface_finish">Surface Finish</span>
                       <span class="badge-pro-micro">PRO</span>
                     </div>
-                    <span class="settings-row-sub" id="appearance-preset-desc">Crisp neutral surface palette across Light &amp; Dark</span>
+                    <span class="settings-row-sub" id="appearance-preset-desc">Crisp neutral surface palette across popup &amp; YouTube</span>
                   </div>
                 </div>
               </div>
@@ -1739,8 +1779,8 @@
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                   </span>
                   <div class="pro-guardrail-text">
-                    <span class="pro-guardrail-title">Study Exemption &amp; Cap</span>
-                    <span class="pro-guardrail-sub">Unlimited study, strict leisure limit</span>
+                    <span class="pro-guardrail-title">Study Mode Suite</span>
+                    <span class="pro-guardrail-sub">Study tagging, exemptions, cap &amp; Study schedules</span>
                   </div>
                 </div>
                 <div class="pro-guardrail-right">
@@ -1765,34 +1805,34 @@
                 </div>
               </button>
 
-              <button type="button" class="pro-guardrail-row" data-pro-jump="commitment">
-                <div class="pro-guardrail-left">
-                  <span class="pro-guardrail-icon icon-slate" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                  </span>
-                  <div class="pro-guardrail-text">
-                    <span class="pro-guardrail-title">Phrase &amp; Strict Lock</span>
-                    <span class="pro-guardrail-sub">Commitment phrase &amp; strict unlocks</span>
-                  </div>
-                </div>
-                <div class="pro-guardrail-right">
-                  <span class="pro-guardrail-status" id="pro-status-lock">Ready</span>
-                  <svg class="pro-guardrail-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-                </div>
-              </button>
-
               <button type="button" class="pro-guardrail-row" data-pro-jump="analytics">
                 <div class="pro-guardrail-left">
                   <span class="pro-guardrail-icon icon-emerald" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
                   </span>
                   <div class="pro-guardrail-text">
-                    <span class="pro-guardrail-title">Study Insights &amp; Export</span>
-                    <span class="pro-guardrail-sub">Learning share, peak hours &amp; CSV</span>
+                    <span class="pro-guardrail-title">Deep Insights &amp; Export</span>
+                    <span class="pro-guardrail-sub">Weekly progress, peak hours &amp; CSV/JSON</span>
                   </div>
                 </div>
                 <div class="pro-guardrail-right">
                   <span class="pro-guardrail-status" id="pro-status-analytics">View</span>
+                  <svg class="pro-guardrail-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+              </button>
+
+              <button type="button" class="pro-guardrail-row" data-pro-jump="appearance">
+                <div class="pro-guardrail-left">
+                  <span class="pro-guardrail-icon icon-slate" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
+                  </span>
+                  <div class="pro-guardrail-text">
+                    <span class="pro-guardrail-title">Calm YouTube Themes</span>
+                    <span class="pro-guardrail-sub">Warm Paper, Graphite &amp; Zen surfaces</span>
+                  </div>
+                </div>
+                <div class="pro-guardrail-right">
+                  <span class="pro-guardrail-status" id="pro-status-appearance">Default</span>
                   <svg class="pro-guardrail-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
                 </div>
               </button>
@@ -1834,7 +1874,7 @@
             <button type="button" id="btn-verify-license-online" class="btn-primary pro-verify-btn">Verify License Online</button>
           </div>
 
-          <!-- Pro Value Pitch: 4 Real Pro Pillars (Compact 2x2 Apple Grid) -->
+          <!-- Pro Value Pitch: 4 Clean Pro Pillars -->
           <div class="pro-pitch-bullets">
             <div class="pro-pitch-bullet">
               <div class="pro-pitch-icon icon-emerald">
@@ -1843,16 +1883,6 @@
               <div class="pro-pitch-content">
                 <strong class="pro-pitch-heading" data-i18n="pro_intent_title">Mindful Intent Gate</strong>
                 <p class="pro-pitch-desc" data-i18n="pro_intent_description">Pause and prompt for a goal before opening YouTube to break autopilot.</p>
-              </div>
-            </div>
-
-            <div class="pro-pitch-bullet">
-              <div class="pro-pitch-icon icon-indigo">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              </div>
-              <div class="pro-pitch-content">
-                <strong class="pro-pitch-heading" data-i18n="pro_commitment_title">Hardcore &amp; Strict Commitment</strong>
-                <p class="pro-pitch-desc" data-i18n="pro_commitment_description">Friction phrase typing unlocks and irreversible focus sessions that stop impulsive binge-watching.</p>
               </div>
             </div>
 
@@ -1867,12 +1897,22 @@
             </div>
 
             <div class="pro-pitch-bullet">
+              <div class="pro-pitch-icon icon-indigo">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="pro-pitch-content">
+                <strong class="pro-pitch-heading">Study Mode Suite</strong>
+                <p class="pro-pitch-desc">Tag Study channels, exempt them from limits, run Study-only schedules &amp; Learning Share.</p>
+              </div>
+            </div>
+
+            <div class="pro-pitch-bullet">
               <div class="pro-pitch-icon icon-emerald">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
               </div>
               <div class="pro-pitch-content">
-                <strong class="pro-pitch-heading">Study vs. Leisure &amp; Insights</strong>
-                <p class="pro-pitch-desc">Unlimited Study + strict Leisure cap, Study schedules, peak hours &amp; exports.</p>
+                <strong class="pro-pitch-heading">Deep Insights &amp; Calm Themes</strong>
+                <p class="pro-pitch-desc">Weekly/30-day progress, 24h peak hours, CSV/JSON export &amp; Paper/Graphite/Zen YouTube themes.</p>
               </div>
             </div>
           </div>
@@ -1894,7 +1934,7 @@
           </div>
 
           <!-- License Entry Section (visible if not Lifetime Pro) -->
-          <p class="pro-free-guarantee" data-i18n="pro_free_features">Still 100% free: Core home feed &amp; Shorts blocking, custom schedules, watch history, and basic Focus Lock.</p>
+          <p class="pro-free-guarantee" data-i18n="pro_free_features">Still 100% free: Core home feed &amp; Shorts blocking, all Focus Lock modes (PIN, Phrase &amp; Strict), schedules, daily limits, and 7-day watch trends.</p>
           <div id="pro-license-entry-wrap" class="pro-license-entry-wrap">
             <div class="pro-cta-row">
               <a href="https://www.intentionalyt.me/pro" target="_blank" rel="noopener noreferrer" class="btn-primary pro-buy-btn" id="link-buy-pro">

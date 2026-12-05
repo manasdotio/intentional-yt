@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, ExternalLink } from 'lucide-react'
 import { APP_CONFIG } from '../config/constants'
 
 function decodeSetup(hashOrCode) {
@@ -30,6 +31,7 @@ function decodeSetup(hashOrCode) {
 export default function SetupShare() {
   const [preset, setPreset] = useState(null)
   const [manualInput, setManualInput] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
   const [copied, setCopied] = useState(false)
   const [isLoaded, setIsLoaded] = useState(false)
 
@@ -38,7 +40,11 @@ export default function SetupShare() {
     const hash = window.location.hash
     if (hash) {
       const decoded = decodeSetup(hash)
-      if (decoded) setPreset(decoded)
+      if (decoded) {
+        setPreset(decoded)
+      } else {
+        setErrorMsg('The preset code in the URL could not be decoded. Paste a valid setup code or link below.')
+      }
     }
   }, [])
 
@@ -46,10 +52,11 @@ export default function SetupShare() {
     e.preventDefault()
     const decoded = decodeSetup(manualInput)
     if (decoded) {
+      setErrorMsg('')
       setPreset(decoded)
       window.location.hash = `s=${decoded.rawCode}`
     } else {
-      alert('Invalid or corrupted setup link/code. Please check and try again.')
+      setErrorMsg('Invalid or corrupted setup code. Paste a full setup link (#s=...) or base64url preset code.')
     }
   }
 
@@ -75,39 +82,44 @@ export default function SetupShare() {
     { label: 'Hide End Screen Suggestions & Cards', active: s.blockEndScreens || s.blockEndScreenVideowall || s.blockEndScreenCards },
     { label: 'Hide Explore & Trending Feeds', active: s.blockExploreAndTrending },
     { label: 'Hide Search Clutter & Irrelevant Shelves', active: s.blockIrrelevantSearchResults },
+    { label: 'Hide Mix & Radio Playlists', active: s.blockMixPlaylists },
+    { label: 'Disable Hover Previews', active: s.disableHoverPreviews },
     { label: 'Disable Video Autoplay', active: s.disableAutoplay },
     { label: 'Full-Window Theater Mode', active: s.fullWindowPlayer },
     { label: 'Hide Video Thumbnails', active: s.hideThumbnails },
     { label: 'Neutral Video Thumbnails (Anti-Clickbait)', active: s.neutralThumbnails },
-    { label: 'Desaturate to Grayscale', active: s.grayscaleMode }
+    { label: 'Desaturate to Grayscale', active: s.grayscaleMode },
+    { label: `Allowlist Mode (${s.allowlistAction === 'dim' ? 'Dim non-approved' : 'Hide non-approved'})`, active: s.filterMode === 'allowlist' }
   ].filter(r => r.active)
 
   return (
-    <article className="setup-share-page" style={{ maxWidth: '840px', margin: '0 auto', padding: '40px 16px 80px' }}>
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
-        <Link href="/" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          ← Back to Home
+    <article className="utility-shell utility-shell-narrow">
+      <nav aria-label="Breadcrumb" className="utility-crumb">
+        <Link href="/">
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Home</span>
         </Link>
-        <Link href="/tools" className="btn btn-secondary" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-          Browse Curated Packs →
-        </Link>
-      </div>
+        <span aria-hidden="true">/</span>
+        <Link href="/tools">Curated Packs</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Shared Focus Setup</span>
+      </nav>
 
-      <div className="section-head" style={{ textAlign: 'left', margin: '28px 0 24px' }}>
-        <h1 className="section-title">Shared Focus Setup</h1>
-        <p className="section-desc">
-          1-click YouTube configuration for students, study groups, classrooms, and creators.
+      <header className="utility-header">
+        <h1 className="utility-title">Shared Focus Setup</h1>
+        <p className="utility-lead">
+          Inspect any shared setup code and copy it into Intentional YT.
         </p>
-      </div>
+      </header>
 
       {preset ? (
-        <div className="table-card" style={{ padding: '28px', borderRadius: '12px', background: 'var(--surface-elevated)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px', marginBottom: '24px' }}>
+        <div className="utility-panel">
+          <div className="utility-action-bar" style={{ marginBottom: '22px' }}>
             <div>
-              <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--accent)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Preset Configuration
+              <span className="utility-tag utility-tag-sage" style={{ marginBottom: '8px' }}>
+                Decoded Preset
               </span>
-              <h2 style={{ fontSize: '24px', fontWeight: '700', color: 'var(--ink-primary)', margin: '4px 0 0' }}>
+              <h2 style={{ fontSize: '22px', fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
                 {preset.name || 'Custom Setup'}
               </h2>
             </div>
@@ -115,72 +127,48 @@ export default function SetupShare() {
               type="button"
               onClick={handleCopyCode}
               className="btn btn-primary"
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
             >
-              {copied ? '✓ Code Copied!' : 'Copy Setup Code'}
+              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>{copied ? 'Code Copied' : 'Copy Setup Code'}</span>
             </button>
           </div>
 
-          <div style={{ marginBottom: '24px' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '650', marginBottom: '12px', color: 'var(--ink-primary)' }}>
+          <div role="status" aria-live="polite" className="sr-only">
+            {copied ? 'Setup code copied to clipboard.' : ''}
+          </div>
+
+          <div style={{ marginBottom: '22px' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '12px', color: 'var(--text-primary)' }}>
               Active Focus Rules ({rules.length})
             </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: '10px' }}>
-              {rules.map((rule, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    background: 'var(--surface-inset)',
-                    border: '1px solid var(--rule-hairline)',
-                    fontSize: '13px',
-                    color: 'var(--ink-secondary)'
-                  }}
-                >
-                  <span style={{ color: 'var(--accent)', fontWeight: 'bold' }}>✓</span>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '8px' }}>
+              {rules.map((rule) => (
+                <div key={rule.label} className="utility-rule-tag" style={{ padding: '10px 12px', fontSize: '13px' }}>
+                  <Check size={15} strokeWidth={2.2} style={{ color: 'var(--story-ink)', flexShrink: 0 }} aria-hidden="true" />
                   <span>{rule.label}</span>
                 </div>
               ))}
             </div>
           </div>
 
-          {(s.channelBlocklist?.length > 0 || s.keywordBlocklist?.length > 0) && (
-            <div style={{ marginBottom: '24px' }}>
-              <h3 style={{ fontSize: '15px', fontWeight: '650', marginBottom: '12px', color: 'var(--ink-primary)' }}>
+          {(s.channelBlocklist?.length > 0 || s.keywordBlocklist?.length > 0 || s.channelAllowlist?.length > 0) && (
+            <div style={{ marginBottom: '22px' }}>
+              <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '12px', color: 'var(--text-primary)' }}>
                 Included Filters
               </h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {s.channelBlocklist?.map((ch, i) => (
-                  <span
-                    key={`ch-${i}`}
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '16px',
-                      background: 'rgba(239, 68, 68, 0.1)',
-                      color: 'var(--danger)',
-                      fontSize: '12px',
-                      fontWeight: '550'
-                    }}
-                  >
-                    Channel: {ch}
+              <div className="utility-token-cloud">
+                {s.channelAllowlist?.map((ch) => (
+                  <span key={`allow-${ch}`} className="utility-tag utility-tag-sage">
+                    Allow: {ch}
                   </span>
                 ))}
-                {s.keywordBlocklist?.map((kw, i) => (
-                  <span
-                    key={`kw-${i}`}
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: '16px',
-                      background: 'rgba(99, 102, 241, 0.1)',
-                      color: 'var(--accent)',
-                      fontSize: '12px',
-                      fontWeight: '550'
-                    }}
-                  >
+                {s.channelBlocklist?.map((ch) => (
+                  <span key={`ch-${ch}`} className="utility-tag utility-tag-danger">
+                    Block: {ch}
+                  </span>
+                ))}
+                {s.keywordBlocklist?.map((kw) => (
+                  <span key={`kw-${kw}`} className="utility-tag">
                     Keyword: {kw}
                   </span>
                 ))}
@@ -188,69 +176,75 @@ export default function SetupShare() {
             </div>
           )}
 
-          <div
-            style={{
-              padding: '16px 20px',
-              borderRadius: '8px',
-              background: 'var(--surface-inset)',
-              border: '1px solid var(--rule-hairline)',
-              marginTop: '24px'
-            }}
-          >
-            <h4 style={{ fontSize: '14px', fontWeight: '650', marginBottom: '6px', color: 'var(--ink-primary)' }}>
-              How to Apply in Intentional YT:
-            </h4>
-            <ol style={{ fontSize: '13px', color: 'var(--ink-secondary)', paddingLeft: '20px', lineHeight: '1.6', margin: 0 }}>
-              <li>Click <strong>Copy Setup Code</strong> above.</li>
-              <li>Open the <strong>Intentional YT</strong> extension popup on your browser toolbar.</li>
-              <li>Go to <strong>Settings</strong> ➔ <strong>Import</strong> under "Share My Setup".</li>
-              <li>Paste the code and click <strong>Apply Setup</strong>. Your YouTube experience is updated instantly!</li>
-            </ol>
+          <div className="utility-panel-subtle" style={{ padding: '14px 18px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 20px', fontSize: '13.5px', color: 'var(--text-secondary)' }}>
+              <span><strong>1.</strong> Copy Setup Code above</span>
+              <span><strong>2.</strong> Open extension Options &gt; Import</span>
+              <span><strong>3.</strong> Paste code and click Apply</span>
+            </div>
+          </div>
+
+          <div style={{ marginTop: '16px' }}>
+            <button
+              type="button"
+              className="utility-text-link"
+              onClick={() => { setPreset(null); setManualInput(''); window.history.replaceState(null, '', '/setup') }}
+            >
+              Decode a different code
+            </button>
           </div>
         </div>
       ) : isLoaded ? (
-        <div className="table-card" style={{ padding: '28px', borderRadius: '12px', background: 'var(--surface-elevated)' }}>
-          <h2 style={{ fontSize: '18px', fontWeight: '650', marginBottom: '8px', color: 'var(--ink-primary)' }}>
-            Inspect a Preset
+        <div className="utility-panel">
+          <h2 style={{ fontSize: '18px', fontWeight: 700, marginBottom: '6px', color: 'var(--text-primary)' }}>
+            Inspect a Preset Code
           </h2>
-          <p style={{ fontSize: '13.5px', color: 'var(--ink-secondary)', marginBottom: '18px' }}>
-            Paste a link or 1-click preset code below to preview its focus rules before applying it.
+          <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '16px' }}>
+            Paste a link or 1-click preset code below to inspect every rule before applying it.
           </p>
-          <form onSubmit={handleManualDecode} style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <input
-              type="text"
-              value={manualInput}
-              onChange={(e) => setManualInput(e.target.value)}
-              placeholder="Paste https://intentionalyt.me/setup#s=... or code"
-              style={{
-                flex: '1',
-                minWidth: '240px',
-                height: '42px',
-                padding: '0 14px',
-                borderRadius: '8px',
-                border: '1px solid var(--rule-hairline)',
-                background: 'var(--surface-inset)',
-                color: 'var(--ink-primary)',
-                fontSize: '13px'
-              }}
-            />
-            <button type="submit" className="btn btn-primary" style={{ height: '42px', padding: '0 20px' }}>
-              Preview Preset
-            </button>
+          <form onSubmit={handleManualDecode}>
+            <label htmlFor="setup-code-input" className="utility-field-label">
+              Preset link or setup code
+            </label>
+            <div className="utility-action-row">
+              <input
+                id="setup-code-input"
+                type="text"
+                spellCheck={false}
+                autoComplete="off"
+                value={manualInput}
+                onChange={(e) => { setManualInput(e.target.value); if (errorMsg) setErrorMsg('') }}
+                placeholder="Paste https://www.intentionalyt.me/setup#s=… or code"
+                className="utility-input"
+                style={{ flex: '1 1 260px' }}
+              />
+              <button type="submit" className="btn btn-primary" style={{ flex: '0 0 auto' }}>
+                <span>Preview Preset</span>
+                <ArrowRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+            {errorMsg && (
+              <div className="utility-alert-error" role="alert">
+                <AlertCircle size={16} aria-hidden="true" />
+                <span>{errorMsg}</span>
+              </div>
+            )}
           </form>
         </div>
       ) : null}
 
-      <div style={{ marginTop: '36px', textAlign: 'center' }}>
-        <p style={{ fontSize: '13.5px', color: 'var(--ink-tertiary)', marginBottom: '12px' }}>
-          Don't have the extension installed yet?
+      <div className="utility-panel-tinted" style={{ marginTop: '24px', textAlign: 'center' }}>
+        <p style={{ fontSize: '14px', color: 'var(--text-secondary)', marginBottom: '14px' }}>
+          Need the extension first? Install it on your desktop browser:
         </p>
-        <div style={{ display: 'inline-flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
-          <a href={APP_CONFIG.chromeWebStoreUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-            Install for Chrome
+        <div className="utility-action-row" style={{ justifyContent: 'center' }}>
+          <a href={APP_CONFIG.chromeWebStoreUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ flex: '0 0 auto' }}>
+            <span>Install for Chrome</span>
+            <ExternalLink size={14} aria-hidden="true" />
           </a>
-          <a href={APP_CONFIG.firefoxAddonUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
-            Install for Firefox
+          <a href={APP_CONFIG.firefoxAddonUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary" style={{ flex: '0 0 auto' }}>
+            <span>Install for Firefox</span>
+            <ExternalLink size={14} aria-hidden="true" />
           </a>
         </div>
       </div>

@@ -441,6 +441,68 @@ const IYT_Analytics = (() => {
     return result;
   }
 
+  /**
+   * Compute 7-day vs previous 7-day comparison and 30-day rolling summary.
+   * Strictly derived from local dailyHistory & channel tags.
+   */
+  async function getProgressReport(resetHour = 4) {
+    const data = await _read();
+    const thisWeekKeys = new Set();
+    const lastWeekKeys = new Set();
+    const monthKeys = new Set();
+    for (let i = 0; i < 30; i++) {
+      const k = _dateKeyDaysAgo(i, resetHour).key;
+      monthKeys.add(k);
+      if (i < 7) thisWeekKeys.add(k);
+      else if (i < 14) lastWeekKeys.add(k);
+    }
+
+    let thisWeekSeconds = 0;
+    let lastWeekSeconds = 0;
+    let thisWeekStudySeconds = 0;
+    let thisWeekLeisureSeconds = 0;
+    let thisWeekUnassignedSeconds = 0;
+    let monthTotalSeconds = 0;
+    let monthDaysTracked = 0;
+    let lastWeekDaysTracked = 0;
+
+    for (const [dKey, dayData] of Object.entries(data.dailyHistory || {})) {
+      if (!dayData || !monthKeys.has(dKey)) continue;
+      const total = dayData.totalSeconds || 0;
+      monthTotalSeconds += total;
+      if (total > 0) monthDaysTracked++;
+
+      if (thisWeekKeys.has(dKey)) {
+        thisWeekSeconds += total;
+        for (const [chId, secs] of Object.entries(dayData.channels || {})) {
+          const tag = data.channels?.[chId]?.tag || 'unassigned';
+          if (tag === 'study') thisWeekStudySeconds += secs;
+          else if (tag === 'leisure') thisWeekLeisureSeconds += secs;
+          else thisWeekUnassignedSeconds += secs;
+        }
+      } else if (lastWeekKeys.has(dKey)) {
+        lastWeekSeconds += total;
+        if (total > 0) lastWeekDaysTracked++;
+      }
+    }
+
+    const weekDeltaPct = (lastWeekSeconds >= 60 && lastWeekDaysTracked > 0)
+      ? Math.round(((thisWeekSeconds - lastWeekSeconds) / lastWeekSeconds) * 100)
+      : null;
+
+    return {
+      thisWeekSeconds,
+      lastWeekSeconds,
+      weekDeltaPct,
+      thisWeekStudySeconds,
+      thisWeekLeisureSeconds,
+      thisWeekUnassignedSeconds,
+      monthTotalSeconds,
+      monthDaysTracked,
+      monthDailyAvgMinutes: Math.round(monthTotalSeconds / 60 / Math.max(1, monthDaysTracked))
+    };
+  }
+
   /** Get the stored tag ('study' | 'leisure' | 'unassigned') for a channel ID or name fallback. */
   async function getChannelTag(channelId, channelName = null) {
     const id = sanitiseChannelId(channelId);
@@ -520,6 +582,7 @@ const IYT_Analytics = (() => {
     getStudyChannels,
     getFocusScore,
     getHourlyDistribution,
+    getProgressReport,
     exportWatchData,
     updateStreaks,
     getTopChannels,

@@ -2511,3 +2511,134 @@ html.iyt-scheduled-full-block #iyt-calm-empty-notice,
 html.iyt-intent-gate-active #iyt-calm-empty-notice {
   display: none !important;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   CALM YOUTUBE APPEARANCE THEMES (PRO: Warm Paper, Graphite, Zen)
+   ═══════════════════════════════════════════════════════════ */
+
+/* Warm Paper (Light YouTube: warm archival tint; Dark YouTube: warm espresso paper) */
+html[data-iyt-appearance="paper"] {
+  --iyt-overlay-bg: rgba(246, 241, 232, 0.94);
+  --iyt-overlay-text: #2a241d;
+  --iyt-overlay-title: #1f1a14;
+  --iyt-overlay-message: rgba(42, 36, 29, 0.78);
+  --iyt-toast-bg: rgba(251, 247, 239, 0.96);
+  --iyt-toast-text: #2a241d;
+}
+
+html[data-iyt-appearance="paper"]:not([dark]) body,
+html[data-iyt-appearance="paper"]:not([dark]) ytd-app,
+html[data-iyt-appearance="paper"]:not([dark]) #page-manager,
+html[data-iyt-appearance="paper"]:not([dark]) #masthead-container {
+  --yt-spec-base-background: #f6f1e8 !important;
+  --yt-spec-raised-background: #fbf7ef !important;
+  --yt-spec-menu-background: #fbf7ef !important;
+  background-color: #f6f1e8 !important;
+}
+
+html[data-iyt-appearance="paper"][dark] {
+  --iyt-overlay-bg: rgba(31, 27, 23, 0.94);
+  --iyt-overlay-text: #f1e9dc;
+  --iyt-overlay-title: #faf5ec;
+  --iyt-overlay-message: rgba(241, 233, 220, 0.78);
+  --iyt-toast-bg: rgba(39, 34, 29, 0.96);
+  --iyt-toast-text: #f1e9dc;
+}
+
+html[data-iyt-appearance="paper"][dark] body,
+html[data-iyt-appearance="paper"][dark] ytd-app,
+html[data-iyt-appearance="paper"][dark] #page-manager,
+html[data-iyt-appearance="paper"][dark] #masthead-container {
+  --yt-spec-base-background: #1c1814 !important;
+  --yt-spec-raised-background: #25201b !important;
+  --yt-spec-menu-background: #25201b !important;
+  background-color: #1c1814 !important;
+}
+
+html[data-iyt-appearance="paper"]:not([dark]) #iyt-calm-empty-notice,
+html[data-iyt-appearance="paper"]:not([dark]) .iyt-intent-card,
+html[data-iyt-appearance="paper"]:not([dark]) .iyt-scheduled-card {
+  background: rgba(251, 247, 239, 0.96) !important;
+  color: #2a241d !important;
+  border-color: rgba(120, 98, 68, 0.22) !important;
+}
+
+html[data-iyt-appearance="paper"][dark] #iyt-calm-empty-notice,
+html[data-iyt-appearance="paper"][dark] .iyt-intent-card,
+html[data-iyt-appearance="paper"][dark] .iyt-scheduled-card {
+  background: rgba(37, 32, 27, 0.96) !important;
+  color: #f1e9dc !important;
+  border-color: rgba(220, 200, 170, 0.16) !important;
+}
+
+/* Graphite (Cool anodized slate across Light & Dark YouTube) */
+html[data-iyt-appearance="graphite"]:not([dark]) body,
+html[data-iyt-appearance="graphite"]:not([dark]) ytd-app,
+html[data-iyt-appearance="graphite"]:not([dark]) #page-manager,
+html[data-iyt-appearance="graphite"]:not([dark]) #masthead-container {
+  --yt-spec-base-background: #eef1f5 !important;
+  --yt-spec-raised-background: #f6f8fb !important;
+  --yt-spec-menu-background: #f6f8fb !important;
+  background-color: #eef1f5 !important;
+}
+
+html[data-iyt-appearance="graphite"][dark] {
+  --iyt-overlay-bg: rgba(22, 26, 33, 0.94);
+  --iyt-overlay-text: #e4e9f2;
+  --iyt-overlay-title: #f5f7fb;
+  --iyt-overlay-message: rgba(228, 233, 242, 0.78);
+  --iyt-toast-bg: rgba(30, 35, 44, 0.96);
+  --iyt-toast-text: #e4e9f2;
+}
+
+html[data-iyt-appearance="graphite"][dark] body,
+html[data-iyt-appearance="graphite"][dark] ytd-app,
+html[data-iyt-appearance="graphite"][dark] #page-manager,
+html[data-iyt-appearance="graphite"][dark] #masthead-container {
+  --yt-spec-base-background: #141820 !important;
+  --yt-spec-raised-background: #1c212b !important;
+  --yt-spec-menu-background: #1c212b !important;
+  background-color: #141820 !important;
+}
+
+html[data-iyt-appearance="graphite"][dark] #iyt-calm-empty-notice,
+html[data-iyt-appearance="graphite"][dark] .iyt-intent-card,
+html[data-iyt-appearance="graphite"][dark] .iyt-scheduled-card {
+  background: rgba(28, 33, 43, 0.96) !important;
+  color: #e4e9f2 !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+/* Zen (Pure neutral monochrome surface with softened visual contrast) */
+html[data-iyt-appearance="zen"]:not([dark]) body,
+html[data-iyt-appearance="zen"]:not([dark]) ytd-app,
+html[data-iyt-appearance="zen"]:not([dark]) #page-manager,
+html[data-iyt-appearance="zen"]:not([dark]) #masthead-container {
+  --yt-spec-base-background: #f4f4f5 !important;
+  --yt-spec-raised-background: #fafafa !important;
+  --yt-spec-menu-background: #fafafa !important;
+  background-color: #f4f4f5 !important;
+}
+
+html[data-iyt-appearance="zen"][dark] body,
+html[data-iyt-appearance="zen"][dark] ytd-app,
+html[data-iyt-appearance="zen"][dark] #page-manager,
+html[data-iyt-appearance="zen"][dark] #masthead-container {
+  --yt-spec-base-background: #121213 !important;
+  --yt-spec-raised-background: #19191b !important;
+  --yt-spec-menu-background: #19191b !important;
+  background-color: #121213 !important;
+}
+
+html[data-iyt-appearance="zen"] #iyt-calm-empty-notice,
+html[data-iyt-appearance="zen"] .iyt-intent-card,
+html[data-iyt-appearance="zen"] .iyt-scheduled-card,
+html[data-iyt-appearance="zen"] #iyt-video-session-overlay {
+  backdrop-filter: blur(20px) !important;
+  -webkit-backdrop-filter: blur(20px) !important;
+}
+
+html[data-iyt-appearance="paper"] .iyt-scheduled-title,
+html[data-iyt-appearance="paper"] .iyt-intent-title {
+  color: inherit !important;
+}

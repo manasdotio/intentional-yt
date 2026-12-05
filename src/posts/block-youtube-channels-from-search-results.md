@@ -34,7 +34,7 @@ For a quicker way to add channels, turn on **Show Block buttons** in Filters. Wh
 
 ### Find the right channel handle
 
-Click the creator's name to open their channel page. In an address such as `youtube.com/@examplecreator`, the handle is `@examplecreator`. Copy the actual channel address or handle into the blocklist. A link containing `watch?v=...` points to a video, so it won't give you the channel entry you need.
+Click the creator's name to open their channel page. In an address such as `youtube.com/@examplecreator`, the handle is `@examplecreator`. Copy that channel address or handle into the blocklist. A link containing `watch?v=...` points to a video, so it won't give you the channel entry you need.
 
 Some video cards don't include a handle the extension can read. If yours doesn't work, try the channel's displayed name or its **Block** button. Two channels with the same display name can both match, so check which videos disappear.
 

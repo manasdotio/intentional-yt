@@ -1,114 +1,67 @@
 ---
-title: "Top 5 Open-Source YouTube Extensions That Don't Track Your Browsing History (2026)"
+title: "Extension Privacy Ledger: 8 YouTube Tools Checked for Permissions & Network Calls (2026)"
 slug: "open-source-youtube-extensions-without-tracking"
 date: "2026-11-15"
+modified: "2026-12-05"
 author: "Manas"
-description: "Worried about extensions selling your watch history? Here are 5 audited, open-source YouTube extensions with zero telemetry and verified local privacy."
+description: "A dated privacy ledger comparing requested browser permissions, outbound network traffic, and source licenses across 8 YouTube focus and ad-blocking tools."
 image: "/screenshots/og-open-source-privacy-extensions.png"
 ---
 
-# Top 5 open-source YouTube extensions that don't track your browsing history (2026)
+# Extension Privacy Ledger: 8 YouTube tools checked for permissions & network calls (2026)
 
-When you install a browser extension that modifies YouTube, you are granting that extension access to sensitive personal data. Extensions with access to YouTube can read every video you open, log your search queries, see the comments you type, and track how long you stay on each page.
+Every YouTube extension asks Chrome or Firefox for access to `youtube.com`. That single host permission lets an extension rewrite video titles, read search queries, inspect what you watch, and send data off your device if the author chooses to do so.
 
-Over the years, several well-known browser add-ons have been quietly sold to marketing companies or updated with telemetry trackers. Even popular tools sometimes include surprises. For example, the Chrome Web Store distribution of Improve YouTube! has historically bundled Google Analytics scripts into its build.
+Closed-source browser add-ons get bought out, transfer ownership, or add analytics quietly in minor updates. The ledger below tracks permissions, network requests observed during ordinary YouTube playback, source code visibility, and licensing across eight well-known tools as of December 2026.
 
-If you care about digital privacy or follow communities like r/degoogle and r/privacy, you need to know which extensions actually respect your data.
+I am Manas, the developer of Intentional YT. Intentional YT appears directly in this ledger alongside its uncomfortable exception: while the free core and local 7-day trial trigger zero outbound requests, activating an optional paid Pro license sends the license key to Dodo Payments for verification.
 
-I am Manas, the creator of Intentional YT. In this guide, I review five open-source YouTube tools with clean privacy records, explain what permissions they request, and show you how to verify whether an extension is phoning home.
+![Audited privacy criteria banner](/screenshots/og-open-source-privacy-extensions.png "Comparing requested permissions, source availability, and outbound network requests across YouTube tools")
 
-## How browser extensions can compromise your privacy
+## The 2026 Extension Privacy Ledger
 
-To change how YouTube looks or functions, an extension typically requests permission to access `*://*.youtube.com/*`. 
+| Tool | Role | Requested Permissions | Outbound Requests During Playback | Source & License | Checked |
+| --- | --- | --- | --- | --- | --- |
+| **Intentional YT** | Feed blocker, 15-video cap & daily timer | `storage`, `alarms`, `*://www.youtube.com/*`, `*://m.youtube.com/*` | **None** in Free mode or 7-day trial. Optional paid Pro key checks contact `live.dodopayments.com` | Source-available on GitHub (legacy commits MIT) | Dec 2026 |
+| **uBlock Origin** | Ad and tracker blocker | Network filtering, storage, broad host access (`uBO` full / DNR in Lite) | **None** to third-party analytics (periodic filter-list updates only) | Open source (GPLv3) | Dec 2026 |
+| **SponsorBlock** | Crowdsourced segment skip | `storage`, `*://*.youtube.com/*` | **Video ID hash/lookup** to SponsorBlock API for segment timestamps | Open source (LGPLv3) | Dec 2026 |
+| **Return YouTube Dislike** | Dislike count estimates | `*://*.youtube.com/*` | **Video ID lookup** to community API for count estimates | Open source (GPLv3) | Dec 2026 |
+| **FreeTube** | Standalone desktop client | Desktop OS file access (SQLite) | Scrapes public YouTube HTML or queries configured Invidious instance | Open source (AGPLv3) | Dec 2026 |
+| **ImprovedTube** | 170+ YouTube UI tweaks | `storage`, `*://*.youtube.com/*`, `contextMenus` | Historically bundled Chrome analytics counters on extension settings | Public repo (custom hybrid AGPL license) | Dec 2026 |
+| **Unhook** | Feed & sidebar CSS hiding | `storage`, `*://*.youtube.com/*` | CSS/DOM toggling locally in browser | Closed source | Dec 2026 |
+| **UnTrap for YouTube** | 200+ UI toggles & PRO sync | `storage`, `*://*.youtube.com/*` (account/sync on Pro) | Account & sync traffic when using paid cross-device features | Closed source | Dec 2026 |
 
-In technical terms, this grants the extension's content scripts the ability to read and modify the entire webpage Document Object Model (DOM). That permission is necessary for any extension that hides a recommendation feed or resizes a player. However, an unethical developer could abuse that same permission to:
+*Corrections welcome: if a tool updated its manifest permissions or open-sourced new builds after December 2026, send an update through the [feedback form](https://forms.gle/EFixUed5F5bmVvFX7) with store build details.*
 
-- Log your watch history and export it to a remote database.
-- Record the search terms you enter in the search bar.
-- Inject affiliate tracking tags into video description links.
-- Profile your viewing habits across browser sessions.
+## What the network and permission differences actually mean
 
-Because of this risk, closed-source extensions that refuse to publish their code should be approached with caution.
+### 1. Narrow YouTube host access vs. all-site permissions
 
-## 5 audited open-source YouTube extensions
+Intentional YT restricts content scripts to desktop YouTube (`www.youtube.com`) and mobile web (`m.youtube.com`), excluding even `music.youtube.com`. General privacy tools like uBlock Origin require broad permissions to block cross-site trackers on every domain, which is expected for an ad blocker. If an extension only hides YouTube UI elements and still asks for `<all_urls>` or `cookies`, uninstall it.
 
-The following tools are open-source, maintained publicly on GitHub, and do not sell your browsing activity to third-party ad brokers.
+### 2. Zero outbound requests vs. functional lookups
 
-![Audited privacy criteria banner](/screenshots/og-open-source-privacy-extensions.png "Five verified open-source YouTube extensions that keep your data local")
+Look carefully at **why** an extension phones home before flagging it:
 
-### 1. uBlock Origin: network-level ad and tracker blocking
+* **Functional lookups (SponsorBlock, Return YouTube Dislike):** These cannot operate without asking a community database for timestamps or counts matching the current video ID. Both publish their client and API assumptions openly.
+* **Pro license checks (Intentional YT, UnTrap):** Intentional YT stays completely silent offline in Free mode and during its automatic 7-day local trial. Only entering a paid Pro key activates periodic checks against `https://live.dodopayments.com/licenses/*` (once per 24 hours, with a 30-day offline grace window), while watch history, filters, and daily budgets stay local. Full details live in the [Privacy Policy](/privacy).
+* **Closed-source bundles:** When neither source nor clean build notes are public, verifying whether an update added behavioral analytics requires inspecting unpacked extension folders after every Chrome auto-update.
 
-- Primary role: Content filtering and ad blocking
-- Repository: [gorhill/uBlock](https://github.com/gorhill/uBlock)
-- Telemetry: None (0%)
-- License: GPLv3
+### 3. Zero-dependency builds make audits realistic
 
-uBlock Origin is the baseline tool for private web browsing. It blocks advertisements, cross-site trackers, and coin-miners before they even download to your browser. Raymond Hill (gorhill) maintains the project under strict principles: no corporate donations, no "acceptable ads" programs, and zero telemetry collection. If you use YouTube on desktop, running uBlock Origin is essential for privacy.
+Even "public source" projects are hard to inspect if they ship bundled node dependencies compiled into unreadable 2MB minified files. Keeping Intentional YT written in plain browser JavaScript without npm runtime packages lets anyone open `content/blocker.js` or `background/background.js` in an unpacked folder and read what runs.
 
-### 2. SponsorBlock: crowdsourced sponsor skipping
+## How to verify any YouTube extension yourself
 
-- Primary role: Skipping in-video sponsorships, intros, and filler
-- Repository: [ajayyy/SponsorBlock](https://github.com/ajayyy/SponsorBlock)
-- Telemetry: None (requests segment timestamps from an open database)
-- License: LGPLv3
+You do not need to trust a store badge or a landing page claim. Three quick checks show what an add-on does on your machine:
 
-Created by Ajay Ramachandran, SponsorBlock lets viewers skip paid promotions, subscribe reminders, and intro sequences that creators bake directly into video files. The extension queries a public database for segment timestamps. Your browser submits the video ID to fetch segment data, but it does not transmit your personal account information or full browsing history. The database and backend server code are completely open-source.
+1. **Inspect `manifest.json`:** Check `permissions`, `optional_permissions`, and `host_permissions` inside Chrome's `chrome://extensions` directory or Firefox's `about:debugging`.
+2. **Watch DevTools during normal browsing:** Press `F12` on YouTube, open the **Network** panel, filter by `Fetch/XHR`, and reload. Look for outbound calls to non-YouTube domains you do not recognize.
+3. **Check `storage` size and keys:** Inspect whether lists and watch counters sit locally in `chrome.storage.local` rather than streaming to remote endpoints.
 
-### 3. Return YouTube Dislike: restoring community feedback
+## Related resources
 
-- Primary role: Re-enabling public dislike counts
-- Repository: [Anarios/return-youtube-dislike](https://github.com/Anarios/return-youtube-dislike)
-- Telemetry: Anonymized video ID queries
-- License: GPLv3
-
-When YouTube hid public dislike numbers in late 2021, it became harder to spot outdated programming tutorials or misleading guides. Return YouTube Dislike calculates estimated dislike counts using archived public data combined with active extension user votes. While it sends the current video ID to its API to fetch counts, it does not track personal user profiles or sell viewing records.
-
-### 4. FreeTube: standalone private desktop player
-
-- Primary role: Full YouTube desktop app without Google tracking
-- Repository: [FreeTubeApp/FreeTube](https://github.com/FreeTubeApp/FreeTube)
-- Telemetry: None (0%)
-- License: AGPLv3
-
-FreeTube is not a browser extension; it is an open-source desktop application for Windows, Mac, and Linux. It allows you to watch YouTube content without a Google account while keeping your subscriptions and watch history entirely in a local SQLite database on your computer. FreeTube uses local HTML scraping or the Invidious API, preventing Google's trackers from building a profile on your machine.
-
-### 5. Intentional YT: distraction blocking, daily limits, and local filters
-
-- Primary role: Decluttering feeds, anti-doomscroll caps, channel filters, and focus timers
-- Repository: [manasdotio/intentional-yt](https://github.com/manasdotio/intentional-yt)
-- Telemetry: None (0%)
-- License: Source-available (MIT for earlier versions)
-
-I built Intentional YT with a strict architectural rule: zero npm dependencies and zero tracking telemetry. Free users and users on the 7-day local trial make zero external network calls—all preferences, channel blocklists, and daily watch timers stay inside your browser using `chrome.storage.local` (only optional paid Pro key checks contact Dodo Payments on activation). 
-
-The extension does not include Google Analytics, Sentry error trackers, or remote configuration servers. It injects high-specificity CSS at `document_start` to hide Shorts, home feeds, and sidebars without flickering. It also lets you limit the home feed to 15 videos, replace clickbait thumbnails with neutral video frames, and lock your setup behind a PIN with a cooldown delay.
-
-## Extension privacy comparison
-
-| Extension | Primary focus | Open source | Telemetry | Data storage |
-| --- | --- | --- | --- | --- |
-| uBlock Origin | Ad and script blocking | Yes (GPLv3) | None | Local browser |
-| SponsorBlock | Sponsor skipping | Yes (LGPLv3) | None (Timestamp queries) | Public open DB |
-| Return YouTube Dislike | Restoring dislike stats | Yes (GPLv3) | Anonymized ID lookup | Community API |
-| FreeTube | Desktop app player | Yes (AGPLv3) | None | Local SQLite |
-| Intentional YT | Feed blocker and watch limits | Source-available (MIT legacy) | None | Local browser |
-
-## How to audit an extension yourself
-
-You do not have to rely solely on developer promises. You can check an extension's behavior directly in your browser.
-
-### 1. Inspect the manifest.json permissions
-
-Every browser extension includes a configuration file named `manifest.json`. Look for the `permissions` and `host_permissions` fields. 
-
-If an extension claims to be a simple YouTube theme or feed blocker, but requests `<all_urls>`, `cookies`, or access to domains outside `youtube.com`, you should investigate why it needs that level of authority.
-
-### 2. Check the browser Network tab
-
-Open YouTube in Chrome or Firefox, press `F12` to open Developer Tools, and switch to the **Network** tab. Filter by `Fetch/XHR`. 
-
-Reload the page and watch the outgoing requests. If you notice requests heading to analytics endpoints (such as `google-analytics.com`, `segment.io`, or unfamiliar third-party tracking domains) that are not initiated by YouTube itself, an installed extension may be transmitting telemetry in the background.
-
-### 3. Verify zero-dependency source code
-
-Extensions that run on zero external packages are easier to audit because you can read the plain JavaScript files directly in the browser's extension directory. When an extension bundles hundreds of minified npm modules, auditing what each library does becomes significantly harder.
+* Compare feature tradeoffs in [Untrap vs. Intentional YT vs. Unhook](/blog/intentional-yt-vs-unhook-vs-untrap) and [7 Unhook alternatives for 2026](/blog/best-unhook-alternatives-youtube-focus-extensions).
+* See every desktop feed trap we test against in the [YouTube Recommendation & Shorts Surface Audit](/blog/youtube-recommendation-and-shorts-surfaces-audit).
+* Track DOM selector updates on the [YouTube Layout & Extension Changelog](/changelog).
+* Browse 1-click local presets in the [free Tools Library](/tools).

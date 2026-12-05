@@ -2,9 +2,10 @@
 title: "How to Password-Lock Your YouTube Blocker Extension"
 slug: "password-lock-youtube-blocker-focus-lock"
 date: "2026-10-31"
+modified: "2026-12-05"
 author: "Manas"
 description: "Stop turning off your YouTube blocker when willpower dips. Learn how to lock your extension settings with a PIN and cooldown delay."
-image: "/screenshots/focus-lock-cooldown.webp"
+image: "/screenshots/cover-focus-lock.png"
 ---
 
 # How to password-lock your YouTube blocker extension (Focus Lock guide)
@@ -33,7 +34,7 @@ Relaxing any protection (like restoring the home feed, unblocking Shorts, or rai
 
 Tightening protections works differently: you can always hide feeds, add blocked channels, or lower your watch budget immediately without entering a PIN.
 
-In addition, Focus Lock hides the **Dismiss for today** button on the daily limit screen, preventing you from clicking past your watch budget when time runs out.
+Focus Lock also hides the **Dismiss for today** button on the daily limit screen, so you cannot click past your watch budget when time runs out.
 
 ![Intentional YT Focus tab showing Focus Lock settings with PIN and cooldown timer](/screenshots/product-lock.webp "Focus Lock requires a PIN and a cooldown period before allowing relaxed settings.")
 
@@ -89,4 +90,4 @@ Yes. Open the extension popup while the countdown is running and click **Cancel*
 ### Does Focus Lock block YouTube entirely?
 No. Focus Lock only protects your *settings* from being toggled off on impulse. You can still browse and watch videos that aren't blocked by your rules. If you need YouTube shut off completely during work or study blocks, use [Scheduled Blocking](/blog/block-youtube-during-work-hours).
 
-To see how Intentional YT compares with other extensions, read our [comparison of Intentional YT, Unhook, and UnTrap](/blog/intentional-yt-vs-unhook-vs-untrap). You can also test the popup controls in the [interactive demo on the homepage](/).
+To see how Intentional YT compares with other extensions, read our [comparison of Intentional YT, Unhook, and UnTrap](/blog/intentional-yt-vs-unhook-vs-untrap). You can also browse 1-click focus packs in the [Tools Library](/tools) or test the popup controls in the [interactive demo on the homepage](/).

@@ -39,6 +39,7 @@ export default function Footer() {
             <li><Link href="/#setup" className="footer-nav-link">How to set it up</Link></li>
             <li><Link href="/#faq" className="footer-nav-link">FAQ</Link></li>
             <li><Link href="/blog" className="footer-nav-link">Blog &amp; Articles</Link></li>
+            <li><Link href="/changelog" className="footer-nav-link">Changelog</Link></li>
           </ul>
         </div>
 
@@ -64,6 +65,13 @@ export default function Footer() {
                 <span>Firefox Add-on Store ↗</span>
               </a>
             </li>
+          </ul>
+          <h4 className="footer-col-title" style={{ marginTop: '20px' }}>Use Cases</h4>
+          <ul className="footer-nav-list">
+            <li><Link href="/for/students" className="footer-nav-link">For Students</Link></li>
+            <li><Link href="/for/developers" className="footer-nav-link">For Developers</Link></li>
+            <li><Link href="/for/parents" className="footer-nav-link">For Parents</Link></li>
+            <li><Link href="/for/adhd" className="footer-nav-link">For ADHD Focus</Link></li>
           </ul>
         </div>
 

@@ -84,7 +84,7 @@ export default function YoutubeDramaBlocklistPage() {
   }
 
   return (
-    <div className="page-container" style={{ maxWidth: '960px', margin: '0 auto', padding: '40px 20px 80px' }}>
+    <div className="utility-shell utility-shell-narrow">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(toolsSchema) }}
@@ -98,55 +98,27 @@ export default function YoutubeDramaBlocklistPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" style={{ marginBottom: '24px' }}>
-        <ol style={{ display: 'flex', gap: '8px', listStyle: 'none', padding: 0, margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-          <li>
-            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Home</Link>
-          </li>
-          <li>/</li>
-          <li>
-            <Link href="/tools" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Tools</Link>
-          </li>
-          <li>/</li>
-          <li style={{ color: 'var(--text)' }}>Drama Blocklist</li>
-        </ol>
+      <nav aria-label="Breadcrumb" className="utility-crumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/tools">Tools</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Drama Blocklist</span>
       </nav>
 
-      <header style={{ marginBottom: '32px' }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontSize: '11px',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            padding: '3px 10px',
-            borderRadius: '6px',
-            background: 'var(--bg-subtle)',
-            color: '#ef4444',
-            border: '1px solid rgba(239, 68, 68, 0.2)',
-            marginBottom: '12px'
-          }}
-        >
-          Curated Channel Filter Pack
-        </span>
-        <h1 style={{ fontSize: '34px', fontWeight: '800', lineHeight: 1.25, marginBottom: '14px' }}>
+      <header className="utility-header">
+        <h1 className="utility-title">
           YouTube Drama and Brainrot Channel Blocklist (80+ Channels)
         </h1>
-        <p style={{ fontSize: '17px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-          A free, community-maintained list of commentary channels, influencer feuds, reaction streamers, and retention mills. Clean your YouTube search results and home feed with plain text handles or 1-click extension import.
+        <p className="utility-lead">
+          80+ commentary, feud, and reaction handles ready to copy or 1-click import.
         </p>
       </header>
 
-      {/* Interactive Tool Component */}
       <DramaBlocklistTool />
 
-      {/* Editorial Content */}
-      <article style={{ marginTop: '50px', lineHeight: 1.7, color: 'var(--text)' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
-          Why YouTube recommendation filters fail in search results
-        </h2>
+      <article className="utility-prose">
+        <h2>Why YouTube recommendation filters fail in search results</h2>
         <p>
           YouTube provides a native option called &quot;Don&apos;t recommend channel&quot; in the three-dot menu next to video titles. While helpful for basic recommendations, this button does not work when you search for a topic. If you type &quot;productivity&quot;, &quot;gaming&quot;, or &quot;tech review&quot;, the search engine retrieves results based on view velocity and keyword tags regardless of whether you previously hid the creator.
         </p>
@@ -154,9 +126,7 @@ export default function YoutubeDramaBlocklistPage() {
           Worse, if you browse YouTube while signed out or inside a private browser session, YouTube offers zero channel suppression features. The recommendation algorithm defaults to broad viral trends, which frequently prioritize celebrity gossip, manufactured creator conflicts, and loud reaction streams.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          How local DOM matching works
-        </h2>
+        <h2>How local DOM matching works</h2>
         <p>
           Intentional YT solves this by filtering channels directly inside your browser DOM. When a page finishes loading or requests additional videos, the content script checks video author links against your locally stored blocklist.
         </p>
@@ -164,85 +134,60 @@ export default function YoutubeDramaBlocklistPage() {
           If a video author matches any handle in your list, the extension applies high-specificity styles to collapse the entire card before it catches your attention. This prevents the visual flash common in scripts that wait for delayed network responses.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Frequently asked questions
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Can I block these YouTube channels without signing in to a Google account?
+        <h2>Frequently asked questions</h2>
+        <div className="faq-grid" style={{ marginTop: '14px' }}>
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Can I block these YouTube channels without signing in to a Google account?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              Yes. All filtering runs locally on your computer inside chrome.storage.local. You do not need to sign in to Google, sync browsing profiles, or share personal information.
-            </p>
+            <div className="faq-answer">
+              <p>
+                Yes. All filtering runs locally on your computer inside chrome.storage.local. You do not need to sign in to Google, sync browsing profiles, or share personal information.
+              </p>
+            </div>
           </details>
 
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Does blocking a channel slow down my computer?
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Does blocking a channel slow down my computer?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              No. Intentional YT does not run heavyweight background scripts or remote API checks. Matching 80 handles in browser memory takes less than 2 milliseconds per page scan.
-            </p>
+            <div className="faq-answer">
+              <p>
+                No. Intentional YT does not run heavyweight background scripts or remote API checks. Matching 80 handles in browser memory takes less than 2 milliseconds per page scan.
+              </p>
+            </div>
           </details>
 
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              How do I import this list into Intentional YT?
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>How do I import this list into Intentional YT?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              Click the &quot;1-Click Extension Setup&quot; button above. It opens our setup decoder page with the preset pre-loaded. Click &quot;Apply to Extension&quot; and your filters will activate immediately.
-            </p>
+            <div className="faq-answer">
+              <p>
+                Click the &quot;1-Click Extension Setup&quot; button above. It opens our setup decoder page with the preset pre-loaded. Click &quot;Copy Setup Code&quot; and paste it under Options &gt; Import in the extension.
+              </p>
+            </div>
           </details>
         </div>
 
-        {/* Cross links */}
-        <div
-          style={{
-            marginTop: '40px',
-            padding: '24px',
-            background: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border)'
-          }}
-        >
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginTop: 0, marginBottom: '10px' }}>
-            Related Focus Guides and Tools
-          </h3>
-          <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/blog/block-youtube-channels-from-search-results" style={{ color: 'var(--accent)' }}>
+        <div className="utility-panel-subtle" style={{ marginTop: '34px' }}>
+          <h3 style={{ marginTop: 0 }}>Related Focus Guides and Tools</h3>
+          <ul style={{ marginBottom: 0 }}>
+            <li>
+              <Link href="/blog/block-youtube-channels-from-search-results">
                 How to block specific YouTube channels from search results
               </Link>
             </li>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/tools/youtube-clickbait-keywords" style={{ color: 'var(--accent)' }}>
+            <li>
+              <Link href="/tools/youtube-clickbait-keywords">
                 YouTube Clickbait and Ragebait Keyword Filter List
               </Link>
             </li>
             <li>
-              <Link href="/tools" style={{ color: 'var(--accent)' }}>
+              <Link href="/tools">
                 Browse all 7 curated focus packs in our Tools Library
               </Link>
             </li>

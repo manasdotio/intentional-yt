@@ -2,6 +2,7 @@
 title: "How to Block YouTube Channels Without Signing In"
 slug: "block-youtube-channels-without-signing-in"
 date: "2026-10-31"
+modified: "2026-12-05"
 author: "Manas"
 description: "Block YouTube channels without a Google account. Learn how local blocklists work in Guest Mode, logged-out browsing, and Incognito on Chrome, Firefox, and Edge."
 image: "/screenshots/og-block-channels-guest.png"
@@ -84,4 +85,4 @@ If a channel you added still appears:
 - Check that you entered a channel handle, name, or channel URL instead of an individual video link (`watch?v=...`).
 - If you recently snoozed protections, open the popup and click **Resume Now**.
 
-For search-specific filtering details, read [how to block YouTube channels from search results](/blog/block-youtube-channels-from-search-results). To pause playback after a daily budget, see [how to set a daily YouTube time limit](/blog/set-youtube-daily-time-limit).
+For search-specific filtering details, read [how to block YouTube channels from search results](/blog/block-youtube-channels-from-search-results). To pause playback after a daily budget, see [how to set a daily YouTube time limit](/blog/set-youtube-daily-time-limit), browse ready-made channel blocklists in the [Tools Library](/tools), or [compare Intentional YT with Unhook and UnTrap](/blog/intentional-yt-vs-unhook-vs-untrap).

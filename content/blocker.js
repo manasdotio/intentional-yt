@@ -1378,6 +1378,14 @@ function applyAllClasses(settings) {
   _isApplyingClasses = true;
   try {
     const active = isEffectiveActive(settings);
+    const appearance = (_isPro && active && ['paper', 'graphite', 'zen'].includes(settings.appearancePreset))
+      ? settings.appearancePreset
+      : null;
+    if (appearance) {
+      html.setAttribute('data-iyt-appearance', appearance);
+    } else {
+      html.removeAttribute('data-iyt-appearance');
+    }
     html.classList.toggle('iyt-scheduled-full-block', IYT_Policy.schedules(settings).some(s => s.mode === 'full'));
     updateHomePageState();
     const prevFullWindow = html.classList.contains('iyt-full-window-player');

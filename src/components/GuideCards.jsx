@@ -11,9 +11,11 @@ function topic(slug) {
   if (slug.includes('studying')) return ['feed', 'STUDY SETUP']
   if (slug.includes('work-hours')) return ['feed', 'SCHEDULED BLOCKING']
   if (slug.includes('time-limit')) return ['time', 'DAILY LIMITS']
-  if (slug.includes('open-source') || slug.includes('tracking')) return ['compare', 'OPEN SOURCE & PRIVACY']
+  if (slug.includes('open-source') || slug.includes('tracking')) return ['compare', 'PRIVACY & SOURCE CODE']
+  if (slug.includes('audit') || slug.includes('surfaces')) return ['compare', 'ORIGINAL RESEARCH']
   if (slug.includes('enhancer')) return ['compare', 'EXTENSION STACK']
-  if (slug.includes('-vs-')) return ['compare', 'COMPARISON']
+  if (slug.includes('best-youtube-extensions')) return ['compare', 'STUDENT STACK']
+  if (slug.includes('-vs-') || slug.includes('alternatives')) return ['compare', 'COMPARISON']
   return ['feed', 'SHORTS & RECOMMENDATIONS']
 }
 export default function GuideCards({ posts }) {
@@ -28,13 +30,6 @@ export default function GuideCards({ posts }) {
             width="1200"
             height="630"
             loading="lazy"
-            style={{
-              width: '100%',
-              height: '195px',
-              objectFit: 'cover',
-              display: 'block',
-              transition: 'transform 0.3s ease'
-            }}
             className="guide-card-cover-img"
           />
         ) : (

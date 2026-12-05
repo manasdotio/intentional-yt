@@ -84,7 +84,7 @@ export default function ScreenTimeCalculatorPage() {
   }
 
   return (
-    <div className="page-container" style={{ maxWidth: '960px', margin: '0 auto', padding: '40px 20px 80px' }}>
+    <div className="utility-shell utility-shell-narrow">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(toolsSchema) }}
@@ -98,55 +98,27 @@ export default function ScreenTimeCalculatorPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" style={{ marginBottom: '24px' }}>
-        <ol style={{ display: 'flex', gap: '8px', listStyle: 'none', padding: 0, margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-          <li>
-            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Home</Link>
-          </li>
-          <li>/</li>
-          <li>
-            <Link href="/tools" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Tools</Link>
-          </li>
-          <li>/</li>
-          <li style={{ color: 'var(--text)' }}>Screen Time Calculator</li>
-        </ol>
+      <nav aria-label="Breadcrumb" className="utility-crumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/tools">Tools</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Screen Time Calculator</span>
       </nav>
 
-      <header style={{ marginBottom: '32px' }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontSize: '11px',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            padding: '3px 10px',
-            borderRadius: '6px',
-            background: 'var(--bg-subtle)',
-            color: '#10b981',
-            border: '1px solid rgba(16, 185, 129, 0.2)',
-            marginBottom: '12px'
-          }}
-        >
-          Interactive Productivity Audit
-        </span>
-        <h1 style={{ fontSize: '34px', fontWeight: '800', lineHeight: 1.25, marginBottom: '14px' }}>
+      <header className="utility-header">
+        <h1 className="utility-title">
           YouTube Screen Time and Wasted Hours Calculator
         </h1>
-        <p style={{ fontSize: '17px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-          Most YouTube viewing begins with a single search and ends in an algorithmic rabbit hole. Use the interactive sliders below to audit your annual hours lost, economic opportunity cost, and focus recovery potential.
+        <p className="utility-lead">
+          Estimate annual YouTube hours lost to autoplay and download a quick summary card.
         </p>
       </header>
 
-      {/* Interactive Tool Component */}
       <ScreenTimeCalculatorTool />
 
-      {/* Editorial Content */}
-      <article style={{ marginTop: '50px', lineHeight: 1.7, color: 'var(--text)' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
-          The hidden compounding cost of autoplay and infinite scroll
-        </h2>
+      <article className="utility-prose">
+        <h2>The hidden compounding cost of autoplay and infinite scroll</h2>
         <p>
           According to YouTube published engineering papers, more than 70% of total platform watch time is driven directly by algorithmic recommendations. The recommendation engine is designed to optimize for session duration rather than user satisfaction.
         </p>
@@ -154,9 +126,7 @@ export default function ScreenTimeCalculatorPage() {
           Spending 90 minutes each day on YouTube does not feel like an addiction in the moment. But over the course of a single calendar year, 90 minutes per day totals <strong>547 hours</strong>. If two-thirds of that watch time comes from algorithmic sidebar clicks and Shorts autoplay loops, you lose over <strong>350 hours of conscious attention every year</strong>. That represents two full work months or 70 read books.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          How to implement Newspaper Mode
-        </h2>
+        <h2>How to implement Newspaper Mode</h2>
         <p>
           You do not need to quit YouTube completely to regain your focus. Intentional YT offers Newspaper Mode, which caps your home feed to 15 deliberate videos and eliminates infinite scroll.
         </p>
@@ -164,69 +134,48 @@ export default function ScreenTimeCalculatorPage() {
           Just like a print newspaper with a physical back page, your feed comes to an end. Once you review the top 15 videos, there is nothing left to scroll. Pairing this with a 25-minute daily playback timer restores YouTube as an intentional research utility.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Frequently asked questions
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Does Intentional YT track my personal viewing history?
+        <h2>Frequently asked questions</h2>
+        <div className="faq-grid" style={{ marginTop: '14px' }}>
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Does Intentional YT track my personal viewing history?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              No. Intentional YT has zero remote servers, zero analytics packages, and zero telemetry. All timer counts remain stored exclusively in your local browser profile.
-            </p>
+            <div className="faq-answer">
+              <p>
+                No. Intentional YT has zero remote servers, zero analytics packages, and zero telemetry. All timer counts remain stored exclusively in your local browser profile.
+              </p>
+            </div>
           </details>
 
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              What happens when the daily watch limit is reached?
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>What happens when the daily watch limit is reached?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              When your timer expires, the video player pauses and a clean, unobtrusive overlay informs you that your daily limit has finished. You can close the tab and return to deep work.
-            </p>
+            <div className="faq-answer">
+              <p>
+                When your timer expires, the video player pauses and a clean, unobtrusive overlay informs you that your daily limit has finished. You can close the tab and return to deep work.
+              </p>
+            </div>
           </details>
         </div>
 
-        {/* Cross links */}
-        <div
-          style={{
-            marginTop: '40px',
-            padding: '24px',
-            background: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border)'
-          }}
-        >
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginTop: 0, marginBottom: '10px' }}>
-            Related Focus Guides and Tools
-          </h3>
-          <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/blog/limit-youtube-home-feed-to-15-videos" style={{ color: 'var(--accent)' }}>
+        <div className="utility-panel-subtle" style={{ marginTop: '34px' }}>
+          <h3 style={{ marginTop: 0 }}>Related Focus Guides and Tools</h3>
+          <ul style={{ marginBottom: 0 }}>
+            <li>
+              <Link href="/blog/limit-youtube-home-feed-to-15-videos">
                 How to disable YouTube infinite scroll and limit your home feed to 15 videos
               </Link>
             </li>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/blog/set-youtube-daily-time-limit" style={{ color: 'var(--accent)' }}>
+            <li>
+              <Link href="/blog/set-youtube-daily-time-limit">
                 How to set a strict daily YouTube watch limit on desktop
               </Link>
             </li>
             <li>
-              <Link href="/tools" style={{ color: 'var(--accent)' }}>
+              <Link href="/tools">
                 Browse all 7 curated focus packs in our Tools Library
               </Link>
             </li>

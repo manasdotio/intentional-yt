@@ -84,7 +84,7 @@ export default function YoutubeClickbaitKeywordsPage() {
   }
 
   return (
-    <div className="page-container" style={{ maxWidth: '960px', margin: '0 auto', padding: '40px 20px 80px' }}>
+    <div className="utility-shell utility-shell-narrow">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(toolsSchema) }}
@@ -98,63 +98,35 @@ export default function YoutubeClickbaitKeywordsPage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" style={{ marginBottom: '24px' }}>
-        <ol style={{ display: 'flex', gap: '8px', listStyle: 'none', padding: 0, margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>
-          <li>
-            <Link href="/" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Home</Link>
-          </li>
-          <li>/</li>
-          <li>
-            <Link href="/tools" style={{ color: 'var(--text-muted)', textDecoration: 'none' }}>Tools</Link>
-          </li>
-          <li>/</li>
-          <li style={{ color: 'var(--text)' }}>Clickbait Keywords</li>
-        </ol>
+      <nav aria-label="Breadcrumb" className="utility-crumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/tools">Tools</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Clickbait Keywords</span>
       </nav>
 
-      <header style={{ marginBottom: '32px' }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontSize: '11px',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
-            padding: '3px 10px',
-            borderRadius: '6px',
-            background: 'var(--bg-subtle)',
-            color: '#f97316',
-            border: '1px solid rgba(249, 115, 22, 0.2)',
-            marginBottom: '12px'
-          }}
-        >
-          Curated Keyword Filter Pack
-        </span>
-        <h1 style={{ fontSize: '34px', fontWeight: '800', lineHeight: 1.25, marginBottom: '14px' }}>
+      <header className="utility-header">
+        <h1 className="utility-title">
           YouTube Clickbait and Ragebait Keyword Filter List (60+ Phrases)
         </h1>
-        <p style={{ fontSize: '17px', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-          Filter artificial urgency, shouting ALL-CAPS titles, and manufactured drama hooks. Copy plain text words, download JSON, or import directly into Intentional YT with zero tracking.
+        <p className="utility-lead">
+          60+ clickbait and urgency triggers — test any title or copy the filter list.
         </p>
       </header>
 
-      {/* Interactive Tool Component */}
       <ClickbaitKeywordsTool />
 
-      {/* Editorial Content */}
-      <article style={{ marginTop: '50px', lineHeight: 1.7, color: 'var(--text)' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginBottom: '16px' }}>
-          The psychology of retention-engineered video titles
-        </h2>
+      <article className="utility-prose">
+        <h2>The psychology of retention-engineered video titles</h2>
         <p>
           YouTube title algorithms reward high click-through rates. Creators test hundreds of headline variations to trigger subconscious dopamine and anxiety loops. The most common formulas rely on three psychological reflexes:
         </p>
-        <ul style={{ paddingLeft: '20px', marginBottom: '20px' }}>
-          <li style={{ marginBottom: '8px' }}>
+        <ul>
+          <li>
             <strong>Artificial scarcity and FOMO:</strong> Phrases like &quot;Watch before it&apos;s deleted&quot; or &quot;No one is talking about this&quot; make you feel like information is about to disappear.
           </li>
-          <li style={{ marginBottom: '8px' }}>
+          <li>
             <strong>Catastrophic melodrama:</strong> Words like &quot;Ruined my life&quot;, &quot;Cops called&quot;, and &quot;Worst mistake&quot; exploit our innate survival reflex to investigate potential threats.
           </li>
           <li>
@@ -162,9 +134,7 @@ export default function YoutubeClickbaitKeywordsPage() {
           </li>
         </ul>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Combining title keyword filters with neutral thumbnails
-        </h2>
+        <h2>Combining title keyword filters with neutral thumbnails</h2>
         <p>
           Filtering keywords removes roughly 70% of low-information content. To eliminate the remaining psychological triggers, Intentional YT pairs keyword blocking with neutral mid-video thumbnails.
         </p>
@@ -172,69 +142,48 @@ export default function YoutubeClickbaitKeywordsPage() {
           Instead of rendering hyper-saturated custom graphics with exaggerated screaming faces, the extension replaces the thumbnail image element with a raw video frame extracted from the middle of the playback buffer. This allows you to evaluate whether a video is worth watching based on its actual visual substance rather than marketing tricks.
         </p>
 
-        <h2 style={{ fontSize: '24px', fontWeight: '700', marginTop: '36px', marginBottom: '16px' }}>
-          Frequently asked questions
-        </h2>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginTop: '20px' }}>
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Are keyword filters case sensitive?
+        <h2>Frequently asked questions</h2>
+        <div className="faq-grid" style={{ marginTop: '14px' }}>
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Are keyword filters case sensitive?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              No. Intentional YT normalizes all title text to lowercase before evaluating keyword matches. Entering &quot;gone wrong&quot; will filter &quot;GONE WRONG&quot;, &quot;Gone Wrong&quot;, and &quot;gOnE wRoNg&quot; equally.
-            </p>
+            <div className="faq-answer">
+              <p>
+                No. Intentional YT normalizes all title text to lowercase before evaluating keyword matches. Entering &quot;gone wrong&quot; will filter &quot;GONE WRONG&quot;, &quot;Gone Wrong&quot;, and &quot;gOnE wRoNg&quot; equally.
+              </p>
+            </div>
           </details>
 
-          <details
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px 20px'
-            }}
-          >
-            <summary style={{ fontWeight: '600', cursor: 'pointer', fontSize: '15px' }}>
-              Can I choose whether to hide or dim videos matching these words?
+          <details className="faq-item">
+            <summary className="faq-question">
+              <span>Can I choose whether to hide or dim videos matching these words?</span>
+              <svg className="faq-icon" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
             </summary>
-            <p style={{ marginTop: '12px', marginBottom: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-              Yes. In the extension settings under Channel and Keyword Filters, you can toggle between hiding matched video cards entirely or dimming them with 30% opacity so you know something was filtered.
-            </p>
+            <div className="faq-answer">
+              <p>
+                Yes. In the extension settings under Channel and Keyword Filters, you can toggle between hiding matched video cards entirely or dimming them with 30% opacity so you know something was filtered.
+              </p>
+            </div>
           </details>
         </div>
 
-        {/* Cross links */}
-        <div
-          style={{
-            marginTop: '40px',
-            padding: '24px',
-            background: 'var(--bg-subtle)',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border)'
-          }}
-        >
-          <h3 style={{ fontSize: '16px', fontWeight: '700', marginTop: 0, marginBottom: '10px' }}>
-            Related Guides and Tools
-          </h3>
-          <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/blog/replace-clickbait-youtube-thumbnails-neutral-frames" style={{ color: 'var(--accent)' }}>
+        <div className="utility-panel-subtle" style={{ marginTop: '34px' }}>
+          <h3 style={{ marginTop: 0 }}>Related Guides and Tools</h3>
+          <ul style={{ marginBottom: 0 }}>
+            <li>
+              <Link href="/blog/replace-clickbait-youtube-thumbnails-neutral-frames">
                 How to replace clickbait YouTube thumbnails with neutral frames automatically
               </Link>
             </li>
-            <li style={{ marginBottom: '8px' }}>
-              <Link href="/tools/youtube-drama-blocklist" style={{ color: 'var(--accent)' }}>
+            <li>
+              <Link href="/tools/youtube-drama-blocklist">
                 YouTube Drama and Brainrot Channel Blocklist (80+ Channels)
               </Link>
             </li>
             <li>
-              <Link href="/tools" style={{ color: 'var(--accent)' }}>
+              <Link href="/tools">
                 Browse all 7 curated focus packs in our Tools Library
               </Link>
             </li>

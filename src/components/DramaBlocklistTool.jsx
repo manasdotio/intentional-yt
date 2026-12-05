@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
 
 const DRAMA_CATEGORIES = [
@@ -149,197 +150,97 @@ export default function DramaBlocklistTool() {
   }
 
   return (
-    <div style={{ margin: '30px 0' }}>
-      {/* Action Bar */}
-      <div
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-md)',
-          padding: '24px',
-          marginBottom: '30px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px'
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span
-              style={{
-                display: 'inline-block',
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#ef4444'
-              }}
-            />
-            <span style={{ fontSize: '13px', fontWeight: '700', color: '#ef4444', textTransform: 'uppercase' }}>
-              80 Vetted Handles Included
-            </span>
-          </div>
-          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
-            Blocks matches across video recommendations, sidebar suggestions, and search result cards.
-          </p>
-        </div>
+    <div style={{ margin: '18px 0 28px' }}>
+      <div className="utility-panel utility-action-bar" style={{ padding: '14px 18px', marginBottom: '16px' }}>
+        <span className="utility-tag utility-tag-danger">
+          80 Vetted Handles Included
+        </span>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-          <button
-            onClick={handleCopyAll}
-            className="btn btn-outline"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            {copiedHandles ? '✓ Copied 80 Handles' : 'Copy All Handles'}
+        <div className="utility-action-row" style={{ flex: '0 0 auto' }}>
+          <button type="button" onClick={handleCopyAll} className="btn btn-secondary">
+            {copiedHandles ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+            <span>{copiedHandles ? 'Copied 80 Handles' : 'Copy All Handles'}</span>
           </button>
-          <button
-            onClick={handleDownloadJson}
-            className="btn btn-outline"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            Download .JSON
+          <button type="button" onClick={handleDownloadJson} className="btn btn-secondary">
+            <Download size={14} aria-hidden="true" />
+            <span>Download .JSON</span>
           </button>
-          <Link
-            href={`/setup#s=${dramaPack.code}`}
-            className="btn btn-primary"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            1-Click Extension Setup →
+          <Link href={`/setup#s=${dramaPack.code}`} className="btn btn-primary">
+            <span>1-Click Extension Setup</span>
+            <ExternalLink size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '12px',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '20px'
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+      <div className="utility-toolbar">
+        <div className="utility-chips">
           {DRAMA_CATEGORIES.map(cat => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCat(cat.id)}
-              style={{
-                background: selectedCat === cat.id ? 'var(--text)' : 'var(--surface)',
-                color: selectedCat === cat.id ? 'var(--bg)' : 'var(--text-muted)',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                padding: '6px 12px',
-                fontSize: '12px',
-                fontWeight: '600',
-                cursor: 'pointer'
-              }}
+              className={`utility-chip${selectedCat === cat.id ? ' is-active' : ''}`}
+              aria-pressed={selectedCat === cat.id}
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        <input
-          type="text"
-          placeholder="Filter channels (e.g. @SunnyV2, gossip)..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: '6px',
-            padding: '7px 14px',
-            fontSize: '13px',
-            color: 'var(--text)',
-            minWidth: '260px'
-          }}
-        />
+        <div className="utility-search-wrap" style={{ maxWidth: '300px' }}>
+          <label htmlFor="drama-channel-search" className="sr-only">
+            Filter blocked channels
+          </label>
+          <Search size={15} className="utility-search-icon" aria-hidden="true" />
+          <input
+            id="drama-channel-search"
+            type="text"
+            spellCheck={false}
+            placeholder="Filter channels (e.g. @SunnyV2, gossip)…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="utility-input utility-input-with-icon"
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')} className="utility-input-clear" aria-label="Clear filter">
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Channel Table */}
-      <div
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-md)',
-          overflow: 'hidden'
-        }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '220px 180px 1fr 100px',
-            padding: '12px 18px',
-            background: 'var(--bg-subtle)',
-            borderBottom: '1px solid var(--border)',
-            fontSize: '12px',
-            fontWeight: '700',
-            color: 'var(--text-muted)',
-            textTransform: 'uppercase'
-          }}
-        >
+      <div className="utility-data-table">
+        <div className="utility-data-head">
           <div>Handle</div>
           <div>Category</div>
           <div>Why It Is Flagged</div>
           <div style={{ textAlign: 'right' }}>Action</div>
         </div>
 
-        <div style={{ maxHeight: '520px', overflowY: 'auto' }}>
+        <div className="utility-data-scroll">
           {filteredChannels.length === 0 ? (
-            <div style={{ padding: '36px', textAlign: 'center', color: 'var(--text-muted)' }}>
+            <div style={{ padding: '32px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
               No channels match your filter.
             </div>
           ) : (
             filteredChannels.map(item => (
-              <div
-                key={item.handle}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '220px 180px 1fr 100px',
-                  padding: '12px 18px',
-                  borderBottom: '1px solid var(--border)',
-                  fontSize: '13px',
-                  alignItems: 'center'
-                }}
-              >
-                <div style={{ fontFamily: 'var(--site-mono)', fontWeight: '600', color: 'var(--text)' }}>
-                  {item.handle}
-                </div>
+              <div key={item.handle} className="utility-data-row">
+                <div className="utility-data-mono">{item.handle}</div>
                 <div>
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      background: 'var(--bg-subtle)',
-                      border: '1px solid var(--border)',
-                      color: 'var(--text-muted)',
-                      textTransform: 'capitalize'
-                    }}
-                  >
+                  <span className="utility-tag" style={{ textTransform: 'capitalize' }}>
                     {item.category}
                   </span>
                 </div>
-                <div style={{ color: 'var(--text-muted)', fontSize: '13px' }}>
-                  {item.note}
-                </div>
+                <div style={{ color: 'var(--text-secondary)' }}>{item.note}</div>
                 <div style={{ textAlign: 'right' }}>
                   <button
+                    type="button"
                     onClick={() => handleCopySingle(item.handle)}
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid var(--border)',
-                      borderRadius: '4px',
-                      padding: '4px 8px',
-                      fontSize: '11px',
-                      color: copiedSingle === item.handle ? 'var(--accent)' : 'var(--text-muted)',
-                      cursor: 'pointer'
-                    }}
+                    className="utility-copy-mini"
+                    aria-label={`Copy ${item.handle}`}
                   >
-                    {copiedSingle === item.handle ? '✓ Copied' : 'Copy'}
+                    {copiedSingle === item.handle ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                    <span>{copiedSingle === item.handle ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
               </div>

@@ -33,7 +33,7 @@ export default function HeroShowcase() {
           </div>
         </div>
         <div className="hero-scene-tag hero-scene-tag-shorts">
-          <span className="hero-scene-check">✓</span><span>Shorts, out of sight.</span>
+          <span className="hero-scene-check" aria-hidden="true">✓</span><span>Shorts, out of sight.</span>
         </div>
         <div className="hero-extension-frame">
           <div className="hero-extension-label"><span /> Your focus controls</div>

@@ -7633,6 +7633,59 @@ body.is-trial-user .badge-pro-micro {
   border-color: var(--accent);
 }
 
+.stats-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.stats-progress-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--surface-inset);
+  border: 0.5px solid var(--rule-hairline);
+  min-width: 0;
+}
+
+.stats-progress-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-progress-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-progress-sub {
+  font-size: 10px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-trend-badge.is-positive {
+  color: #16a34a;
+}
+
+.stats-trend-badge.is-negative {
+  color: #d97706;
+}
+
 /* Hardcore Commitment & Friction Phrase Unlock */
 .iyt-friction-modal-card {
   max-width: 360px !important;
@@ -7780,8 +7833,64 @@ body.is-trial-user .badge-pro-micro {
   margin-inline-start: 0;
 }
 
-body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
-  opacity: 0.55;
+body:not(.is-pro-user) #stats-fs-meter-box,
+body:not(.is-pro-user) #stats-channel-tagger,
+body:not(.is-pro-user) #stats-channels-list {
+  display: none !important;
+}
+
+body.is-pro-user #stats-channels-pro-gate {
+  display: none !important;
+}
+
+.stats-channels-pro-gate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-inset);
+  border: 0.5px solid var(--rule-hairline);
+}
+
+.stats-pro-gate-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.stats-pro-gate-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-pro-gate-copy strong {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-primary);
+}
+
+.stats-pro-gate-copy span {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--ink-secondary);
+}
+
+.stats-pro-gate-btn {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 .daily-limit-main-row {
@@ -8178,10 +8287,6 @@ body:not(.is-pro-user) #stats-channels-card .stats-ch-tags {
   background: rgba(239, 68, 68, 0.14);
   border-color: rgba(239, 68, 68, 0.45);
   color: #DC2626;
-}
-
-body:not(.is-pro-user) #stats-channel-tagger .btn-tagger {
-  opacity: 0.72;
 }
 
 .stats-tagged-channels {

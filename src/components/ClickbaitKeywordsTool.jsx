@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
+import { AlertTriangle, Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
 
 const KEYWORD_CATEGORIES = [
@@ -152,251 +153,133 @@ export default function ClickbaitKeywordsTool() {
   }
 
   return (
-    <div style={{ margin: '30px 0' }}>
-      {/* Live Title Tester */}
-      <div
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-md)',
-          padding: '24px',
-          marginBottom: '30px'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-          <div>
-            <span style={{ fontSize: '12px', fontWeight: '700', textTransform: 'uppercase', color: 'var(--accent)', letterSpacing: '0.05em' }}>
-              Interactive Sandbox
-            </span>
-            <h3 style={{ margin: '4px 0 0', fontSize: '18px', fontWeight: '700' }}>
-              Live Clickbait Headline Tester
-            </h3>
-          </div>
-          <div
-            style={{
-              padding: '6px 14px',
-              borderRadius: '20px',
-              fontWeight: '800',
-              fontSize: '13px',
-              background: clickbaitScore > 50 ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)',
-              color: clickbaitScore > 50 ? '#ef4444' : '#22c55e',
-              border: `1px solid ${clickbaitScore > 50 ? 'rgba(239, 68, 68, 0.3)' : 'rgba(34, 197, 94, 0.3)'}`
-            }}
+    <div style={{ margin: '18px 0 28px' }}>
+      <div className="utility-panel" style={{ marginBottom: '22px' }}>
+        <div className="utility-toolbar" style={{ marginBottom: '14px' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700 }}>
+            Live Clickbait Headline Tester
+          </h2>
+          <span
+            className={`utility-tag ${clickbaitScore > 50 ? 'utility-tag-danger' : 'utility-tag-success'}`}
+            style={{ fontVariantNumeric: 'tabular-nums' }}
           >
             Clickbait Score: {clickbaitScore}/100
-          </div>
+          </span>
         </div>
 
+        <label htmlFor="clickbait-title-input" className="sr-only">
+          Video title to test
+        </label>
         <input
+          id="clickbait-title-input"
           type="text"
           value={testTitle}
           onChange={(e) => setTestTitle(e.target.value)}
-          placeholder="Paste any YouTube video title to check..."
-          style={{
-            width: '100%',
-            background: 'var(--bg)',
-            border: '1px solid var(--border)',
-            borderRadius: '6px',
-            padding: '12px 16px',
-            fontSize: '14px',
-            color: 'var(--text)',
-            marginBottom: '14px'
-          }}
+          placeholder="Paste any YouTube video title to check…"
+          className="utility-input"
+          style={{ marginBottom: '14px' }}
         />
 
         {matchedTriggers.length > 0 ? (
           <div style={{ marginBottom: '14px' }}>
-            <span style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
-              Detected Trigger Phrases:
+            <span className="utility-field-label" style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+              Detected Trigger Phrases
             </span>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
               {matchedTriggers.map(item => (
-                <span
-                  key={item.word}
-                  style={{
-                    background: 'rgba(249, 115, 22, 0.15)',
-                    color: '#f97316',
-                    border: '1px solid rgba(249, 115, 22, 0.3)',
-                    padding: '3px 10px',
-                    borderRadius: '4px',
-                    fontSize: '12px',
-                    fontWeight: '700'
-                  }}
-                >
-                  ⚠ {item.word} ({item.note})
+                <span key={item.word} className="utility-tag utility-tag-danger">
+                  <AlertTriangle size={12} aria-hidden="true" />
+                  <span>{item.word} ({item.note})</span>
                 </span>
               ))}
             </div>
           </div>
         ) : (
-          <p style={{ fontSize: '13px', color: '#22c55e', margin: '0 0 14px' }}>
-            ✓ No known psychological clickbait keywords detected.
+          <p style={{ fontSize: '13.5px', color: 'var(--accent-emerald)', margin: '0 0 12px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Check size={15} aria-hidden="true" />
+            <span>No known clickbait keywords detected.</span>
           </p>
         )}
 
-        <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
-          <strong>Sanitized Title Preview:</strong> <span style={{ color: 'var(--text)' }}>{cleanTitle || 'No title entered'}</span>
+        <div style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>
+          <strong>Sanitized Title Preview:</strong>{' '}
+          <span style={{ color: 'var(--text-primary)' }}>{cleanTitle || 'No title entered'}</span>
         </div>
       </div>
 
-      {/* Action Bar */}
-      <div
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--border)',
-          borderRadius: 'var(--radius-md)',
-          padding: '24px',
-          marginBottom: '30px',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px'
-        }}
-      >
+      <div className="utility-panel utility-action-bar">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span
-              style={{
-                display: 'inline-block',
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#f97316'
-              }}
-            />
-            <span style={{ fontSize: '13px', fontWeight: '700', color: '#f97316', textTransform: 'uppercase' }}>
-              61 Keywords in Filter Pack
-            </span>
-          </div>
-          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-muted)' }}>
+          <span className="utility-tag utility-tag-sage" style={{ marginBottom: '8px' }}>
+            61 Keywords in Filter Pack
+          </span>
+          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
             Intentional YT hides or dims matching cards across recommendations, sidebars, and search feeds.
           </p>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-          <button
-            onClick={handleCopyAll}
-            className="btn btn-outline"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            {copiedWords ? '✓ Copied All Words' : 'Copy All Keywords'}
+        <div className="utility-action-row" style={{ flex: '0 0 auto' }}>
+          <button type="button" onClick={handleCopyAll} className="btn btn-secondary">
+            {copiedWords ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+            <span>{copiedWords ? 'Copied All Words' : 'Copy All Keywords'}</span>
           </button>
-          <button
-            onClick={handleDownloadJson}
-            className="btn btn-outline"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            Download .JSON
+          <button type="button" onClick={handleDownloadJson} className="btn btn-secondary">
+            <Download size={14} aria-hidden="true" />
+            <span>Download .JSON</span>
           </button>
-          <Link
-            href={`/setup#s=${clickbaitPack.code}`}
-            className="btn btn-primary"
-            style={{ fontSize: '13px', padding: '8px 16px' }}
-          >
-            1-Click Extension Setup →
+          <Link href={`/setup#s=${clickbaitPack.code}`} className="btn btn-primary">
+            <span>1-Click Extension Setup</span>
+            <ExternalLink size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '12px',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: '20px'
-        }}
-      >
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+      <div className="utility-toolbar">
+        <div className="utility-chips">
           {KEYWORD_CATEGORIES.map(cat => (
             <button
               key={cat.id}
+              type="button"
               onClick={() => setSelectedCat(cat.id)}
-              style={{
-                background: selectedCat === cat.id ? 'var(--text)' : 'var(--surface)',
-                color: selectedCat === cat.id ? 'var(--bg)' : 'var(--text-muted)',
-                border: '1px solid var(--border)',
-                borderRadius: '6px',
-                padding: '6px 12px',
-                fontSize: '12px',
-                fontWeight: '600',
-                cursor: 'pointer'
-              }}
+              className={`utility-chip${selectedCat === cat.id ? ' is-active' : ''}`}
+              aria-pressed={selectedCat === cat.id}
             >
               {cat.label}
             </button>
           ))}
         </div>
 
-        <input
-          type="text"
-          placeholder="Filter keywords (e.g. EXPOSED, 3AM)..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={{
-            background: 'var(--surface)',
-            border: '1px solid var(--border)',
-            borderRadius: '6px',
-            padding: '7px 14px',
-            fontSize: '13px',
-            color: 'var(--text)',
-            minWidth: '260px'
-          }}
-        />
+        <div className="utility-search-wrap" style={{ maxWidth: '300px' }}>
+          <label htmlFor="clickbait-keyword-search" className="sr-only">
+            Filter keywords
+          </label>
+          <Search size={15} className="utility-search-icon" aria-hidden="true" />
+          <input
+            id="clickbait-keyword-search"
+            type="text"
+            spellCheck={false}
+            placeholder="Filter keywords (e.g. EXPOSED, 3AM)…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="utility-input utility-input-with-icon"
+          />
+          {search && (
+            <button type="button" onClick={() => setSearch('')} className="utility-input-clear" aria-label="Clear filter">
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Keywords Grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-          gap: '14px'
-        }}
-      >
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px' }}>
         {filteredWords.map(item => (
-          <div
-            key={item.word}
-            style={{
-              background: 'var(--surface)',
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-md)',
-              padding: '16px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-              <span
-                style={{
-                  fontFamily: 'var(--site-mono)',
-                  fontWeight: '700',
-                  fontSize: '13px',
-                  color: 'var(--text)'
-                }}
-              >
-                &ldquo;{item.word}&rdquo;
-              </span>
-              <span
-                style={{
-                  fontSize: '10px',
-                  padding: '2px 6px',
-                  borderRadius: '4px',
-                  background: 'var(--bg-subtle)',
-                  color: 'var(--text-muted)',
-                  border: '1px solid var(--border)',
-                  textTransform: 'uppercase'
-                }}
-              >
+          <div key={item.word} className="utility-panel" style={{ padding: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', marginBottom: '6px' }}>
+              <span className="utility-data-mono">&ldquo;{item.word}&rdquo;</span>
+              <span className="utility-tag" style={{ textTransform: 'uppercase', fontSize: '10px' }}>
                 {item.category}
               </span>
             </div>
-            <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-              {item.note}
-            </div>
+            <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{item.note}</div>
           </div>
         ))}
       </div>

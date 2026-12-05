@@ -5,7 +5,7 @@ date: "2026-09-28"
 modified: "2026-10-24"
 author: "Manas"
 description: "Set a daily watch budget with a free YouTube time limit extension for Chrome, Firefox, and Edge. Learn how playback tracking and Focus Lock work."
-image: "/screenshots/product-limits.webp"
+image: "/screenshots/cover-daily-time-limit.png"
 ---
 
 # How to set a daily YouTube watch limit
@@ -26,7 +26,7 @@ Pick a budget that fits what you plan to watch. A 45-minute limit might suit a f
 
 ![Intentional YT Focus tab with Daily limit enabled and Stop after set to 45 minutes](/screenshots/product-limits.webp "Example settings: a 45-minute daily budget with a separate 30-minute break reminder")
 
-The two controls in this screenshot do different jobs. **Break reminder** nudges you to take a break; **Daily limit** actually pauses the video. If you want playback to stop, make sure you've enabled the daily limit.
+The two controls in this screenshot do different jobs. **Break reminder** nudges you to take a break; **Daily limit** pauses the video. If you want playback to stop, make sure you've enabled the daily limit.
 
 ## What does the timer count?
 
@@ -36,7 +36,7 @@ You can still disable or uninstall the extension through your browser. The limit
 
 ### Playback speed and multiple tabs
 
-The budget measures time spent playing, rather than the video's full running time. A 20-minute video watched at 2× speed uses about 10 minutes of your budget, assuming uninterrupted playback. Jumping forward in the video does not spend the skipped minutes. Buffering and detected YouTube ad playback are excluded.
+The budget measures time spent playing, not the video's full running time. A 20-minute video watched at 2× speed uses about 10 minutes of your budget, assuming uninterrupted playback. Jumping forward in the video does not spend the skipped minutes. Buffering and detected YouTube ad playback are excluded.
 
 Playback from multiple tabs is added together. Two videos playing for five minutes each can use about ten minutes of your daily budget, even if they play at the same time. Pause other YouTube tabs when checking the timer or trying to stay within a budget.
 
@@ -69,7 +69,7 @@ Do this before turning on Focus Lock so you can easily raise the limit afterward
 | What happens | What to check |
 | --- | --- |
 | The video pauses immediately | Today's accumulated watch time may already exceed the budget you selected |
-| The counter does not advance | Confirm the video is playing rather than paused, buffering, or showing an ad; check the main switch and reload after an extension update |
+| The counter does not advance | Confirm the video is playing and not paused, buffering, or showing an ad; check the main switch and reload after an extension update |
 | Watch time rises faster than expected | Pause any other YouTube tabs that are also playing |
 | Playback continues beyond the budget | Check that Daily limit is on, protections are not snoozed, and you have not dismissed today's limit or chosen Finish this video |
 | The budget differs in another browser | Settings and counters belong to each browser profile; configure the other profile separately |

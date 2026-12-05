@@ -2347,10 +2347,11 @@ test('first-run zero setup blocking and 3-bullet pro paywall UX', async () => {
   const optionsHtml = source('ui/options.html');
 
   for (const [name, html] of [['popup.html', popupHtml], ['options.html', optionsHtml]]) {
-    assert.ok(html.includes('class="pro-pitch-bullets"'), `${name} has 3-bullet pitch list`);
-    assert.ok(html.includes('data-i18n="pro_intent_title"'), `${name} has Bullet 1: Mindful Intent Gate`);
-    assert.ok(html.includes('data-i18n="pro_commitment_title"'), `${name} has Bullet 2: Hardcore & Strict Commitment`);
-    assert.ok(html.includes('data-i18n="pro_video_title"'), `${name} has Bullet 3: One-Video Sessions & Breaks`);
+    assert.ok(html.includes('class="pro-pitch-bullets"'), `${name} has Pro pillar pitch list`);
+    assert.ok(html.includes('data-i18n="pro_intent_title"'), `${name} has Pillar 1: Mindful Intent Gate`);
+    assert.ok(html.includes('data-i18n="pro_video_title"'), `${name} has Pillar 2: One-Video Sessions & Breaks`);
+    assert.ok(html.includes('Study Mode Suite'), `${name} has Pillar 3: Study Mode Suite`);
+    assert.ok(html.includes('Deep Insights &amp; Calm Themes'), `${name} has Pillar 4: Deep Insights & Calm Themes`);
     assert.ok(html.includes('data-i18n="pro_free_features"'), `${name} has reassuring free-tier reminder`);
     assert.ok(html.includes('id="link-buy-pro"'), `${name} has 1-click buy button`);
     assert.ok(html.includes('href="https://www.intentionalyt.me/pro"'), `${name} links to pro page`);
@@ -2979,7 +2980,11 @@ test('options.html stays in sync with popup.html and popup lazy tab rendering de
     browser: {
       storage: {
         local: {
-          async get(key) { storageGets.push(key); return {}; },
+          async get(key) {
+            if (Array.isArray(key)) storageGets.push(...key);
+            else storageGets.push(key);
+            return {};
+          },
           async set() {}
         },
         onChanged: { addListener() {} }
@@ -3531,13 +3536,16 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
     'pro-member-workspace', 'pro-upgrade-section', 'pro-modal-subtitle',
     'pro-member-provider', 'pro-member-protections', 'pro-member-today',
     'pro-member-streak', 'pro-status-intent', 'pro-status-study',
-    'pro-status-lock', 'pro-status-analytics', 'pro-member-key-meta',
+    'pro-status-appearance', 'pro-status-analytics', 'pro-member-key-meta',
     'pro-member-device-meta', 'btn-dismiss-pro-modal',
     'pro-active-banner', 'pro-active-title', 'pro-personal-proof',
     'pro-active-masked-key', 'pro-license-entry-wrap', 'btn-deactivate-license',
     'pro-modal-status-pill', 'pro-buy-btn-title', 'pro-buy-btn-sub',
     'pro-trial-trust-text', 'pro-anchor-heading', 'pro-anchor-sub',
-    'btn-chart-tab-hours', 'btn-export-csv', 'btn-export-json', 'kpi-focus-card'
+    'btn-chart-tab-days', 'btn-chart-tab-hours', 'btn-chart-tab-progress',
+    'stats-view-days', 'stats-view-hours', 'stats-view-progress',
+    'stats-kpi-focus-score', 'stats-kpi-focus-sub',
+    'btn-export-csv', 'btn-export-json', 'kpi-focus-card'
   ]) mkEl(id);
 
   const bodyEl = mkEl('__body');
@@ -3547,6 +3555,7 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
     document: { body: bodyEl },
     _s: {
       blockShorts: true,
+      appearancePreset: 'paper',
       intentGate: { enabled: true, durationSeconds: 5, recheckMinutes: 20 },
       exemptStudyChannels: true,
       leisureLimitMinutes: 20,
@@ -3554,6 +3563,7 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
       focusLock: { enabled: true, unlockType: 'phrase' },
       stats: { todayWatchSeconds: 180 }
     },
+    resolveEffectiveAppearance: (p, pro = true) => (pro && ['paper', 'graphite', 'zen'].includes(p) ? p : 'default'),
     _SHIELD_BOOL_KEYS: ['blockShorts'],
     fmtTime: s => `${Math.round(s / 60)} min`,
     t: k => k,
@@ -3597,7 +3607,7 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   assert.equal(nodes.get('pro-upgrade-section').style.display, 'none');
   assert.equal(nodes.get('pro-status-intent').textContent, '5s · 20m');
   assert.equal(nodes.get('pro-status-study').textContent, '20m leisure');
-  assert.equal(nodes.get('pro-status-lock').textContent, 'Phrase Lock');
+  assert.equal(nodes.get('pro-status-appearance').textContent, 'Warm Paper');
   assert.equal(nodes.get('pro-member-key-meta').textContent, 'Key ••••-••••-428C');
   assert.equal(nodes.get('btn-dismiss-pro-modal').textContent, 'Done');
 
@@ -3613,7 +3623,11 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   assert.equal(nodes.get('pro-upgrade-section').style.display, 'flex');
   assert.equal(nodes.get('pro-personal-proof').style.display, 'flex');
   assert.equal(nodes.get('btn-chart-tab-hours').classList.contains('is-pro-locked'), true);
+  assert.equal(nodes.get('btn-chart-tab-progress').classList.contains('is-pro-locked'), true);
   assert.equal(nodes.get('btn-export-csv').classList.contains('is-pro-locked'), true);
+  assert.equal(nodes.get('stats-kpi-focus-score').textContent, 'Pro');
+  assert.ok(source('ui/popup.html').includes('id="stats-channels-pro-gate"'));
+  assert.ok(source('styles/popup.css').includes('body:not(.is-pro-user) #stats-fs-meter-box'));
 });
 
 test('exemptStudyChannels lets Pro Study-tagged channels bypass daily limit without counting leisure time & respects Focus Lock', async () => {
@@ -4486,15 +4500,14 @@ test('expired trial cleanly downgrades leisure cap, study_allowlist, and strict/
   assert.equal(env.policy.studyAllowlistActive(proConfigured, insideWindow, false), false, 'Expired trial disables study_allowlist schedule');
   assert.equal(env.policy.effective(proConfigured, insideWindow, false).filterMode, 'blocklist', 'Expired trial preserves user filterMode');
   assert.equal(env.policy.effectiveUnlockType(proConfigured, true), 'strict');
-  assert.equal(env.policy.effectiveUnlockType(proConfigured, false), 'pin', 'Expired trial downgrades strict lock back to 4-digit PIN');
+  assert.equal(env.policy.effectiveUnlockType(proConfigured, false), 'strict', 'Focus Lock unlock methods remain Free Forever after trial ends');
 
-  // Weakening checks allow cleaning up inactive Pro controls & switching strict -> pin cleanly
-  assert.equal(env.policy.weakens(proConfigured, { ...proConfigured, focusLock: { ...proConfigured.focusLock, unlockType: 'pin' } }, 'nested', false), false);
+  // Weakening checks allow cleaning up inactive Pro controls cleanly
   assert.equal(env.policy.weakens(proConfigured, { ...proConfigured, intentGate: { ...proConfigured.intentGate, enabled: false } }, 'nested', false), false);
 
-  // 2. StorageManager.execute enforces PIN-only unlock when isPro() returns false even if strict/phrase was saved
+  // 2. StorageManager.execute honors strict Focus Lock for free users too, and allows phrase unlock without Pro
   const pinHash = crypto.createHash('sha256').update('1234').digest('hex');
-  const expiredState = {
+  const strictState = {
     settings: {
       ...defaults,
       dailyLimit: { enabled: true, limitMinutes: 60, warningEnabled: true, resetHour: 4 },
@@ -4504,12 +4517,26 @@ test('expired trial cleanly downgrades leisure cap, study_allowlist, and strict/
       focusLock: { ...defaults.focusLock, enabled: true, pin: pinHash, unlockType: 'strict', cooldownMinutes: 5 }
     }
   };
-  const expiredStore = store(expiredState);
-  const queued = await expiredStore.manager.execute(
-    { op: 'queueUnlock', command: { op: 'nested', parentKey: 'focusLock', childKey: 'enabled', value: false }, pin: '1234' },
+  const strictStore = store(strictState);
+  await assert.rejects(
+    () => strictStore.manager.execute(
+      { op: 'queueUnlock', command: { op: 'nested', parentKey: 'focusLock', childKey: 'enabled', value: false }, pin: '1234' },
+      { isPro: async () => false }
+    ),
+    err => err.code === 'STRICT_COMMITMENT'
+  );
+
+  const phraseStore = store({
+    settings: {
+      ...defaults,
+      focusLock: { ...defaults.focusLock, enabled: true, pin: null, unlockType: 'phrase', phraseType: 'reflective', cooldownMinutes: 5 }
+    }
+  });
+  const queued = await phraseStore.manager.execute(
+    { op: 'queueUnlock', command: { op: 'nested', parentKey: 'focusLock', childKey: 'enabled', value: false }, phrase: phraseStore.manager.getFrictionPhrase(defaults.focusLock) },
     { isPro: async () => false }
   );
-  assert.ok(queued.focusLock.pendingUnlock, 'Expired trial allows normal 4-digit PIN unlock queue without STRICT_COMMITMENT block');
+  assert.ok(queued.focusLock.pendingUnlock, 'Free users can unlock using Friction Phrase without Pro');
 
   // 3. Popup/options HTML hygiene, single Pro pill, privacy URL, resetHour UI, and removed dead modal
   const en = JSON.parse(source('_locales/en/messages.json'));
@@ -4599,6 +4626,90 @@ test('manual Study channel tagging, cooldown replacement, and Free Schedule Prof
   await schedCtx.toggleScheduleProfile('work');
   assert.equal(schedCtx._s.scheduledBlocking.enabled, true);
   assert.equal(schedCtx._s.scheduledBlocking.schedules[0].id, 'profile_deep_work');
+});
+
+test('Pro progress report computes weekly delta & 30-day totals, and YouTube calm appearance syncs on html', async () => {
+  // 1. Analytics progress report
+  const dDaysAgo = n => {
+    const d = new Date(Date.now() - 4 * 3600000);
+    d.setDate(d.getDate() - n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const analyticsData = {
+    channels: {
+      '@study': { name: 'Study', tag: 'study', seconds: 1200 },
+      '@chill': { name: 'Chill', tag: 'leisure', seconds: 600 }
+    },
+    dailyHistory: {
+      [dDaysAgo(0)]: { totalSeconds: 900, channels: { '@study': 600, '@chill': 300 } },
+      [dDaysAgo(2)]: { totalSeconds: 900, channels: { '@study': 600, '@chill': 300 } },
+      [dDaysAgo(8)]: { totalSeconds: 3600, channels: { '@chill': 3600 } }
+    },
+    streaks: { focusStreak: 2, lastFocusDay: dDaysAgo(0), longestStreak: 2 }
+  };
+  const aCtx = vm.createContext({
+    console, Promise,
+    browser: { storage: { local: { get: async k => ({ [k]: analyticsData }), set: async () => {} } }, runtime: { id: 'ext' } },
+    StorageManager: {}
+  });
+  vm.runInContext(source('utils/analytics.js'), aCtx);
+  const report = await aCtx.IYT_Analytics.getProgressReport(4);
+  assert.equal(report.thisWeekSeconds, 1800);
+  assert.equal(report.lastWeekSeconds, 3600);
+  assert.equal(report.weekDeltaPct, -50);
+  assert.equal(report.thisWeekStudySeconds, 1200);
+  assert.equal(report.thisWeekLeisureSeconds, 600);
+  assert.equal(report.monthTotalSeconds, 5400);
+  assert.equal(report.monthDaysTracked, 3);
+
+  // 2. YouTube calm theme attribute on html via blocker.js applyAllClasses
+  const blockerSrc = source('content/blocker.js');
+  const attrs = new Map();
+  const classes = new Set();
+  const htmlEl = {
+    classList: {
+      add: c => classes.add(c),
+      remove: c => classes.delete(c),
+      contains: c => classes.has(c),
+      toggle: (c, f) => (f ? classes.add(c) : classes.delete(c))
+    },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    removeAttribute: k => attrs.delete(k)
+  };
+  const bCtx = vm.createContext({
+    console, Date, JSON, WeakMap, Set, Array, Object,
+    CLASS_MAP: { blockShorts: 'iyt-no-shorts' },
+    html: htmlEl,
+    _settings: null,
+    _isPro: true,
+    _isApplyingClasses: false,
+    _pendingClassSettings: null,
+    _lastAppliedPreferences: null,
+    _feedNudges: new WeakMap(),
+    IYT_Policy: { effective: s => s, schedules: () => [], studyAllowlistActive: () => false },
+    isEffectiveActive: s => s.extensionEnabled !== false,
+    isStudyAllowlistScheduleActive: () => false,
+    updateHomePageState() {},
+    pauseBlockedShortsVideos() {},
+    unlimitHomeFeed() {},
+    scheduleHomeFeedLimit() {},
+    updateCalmEmptyNotice() {},
+    scanAllCards() {},
+    scheduleFullFilterScan() {},
+    configureDomObserver() {},
+    restoreOriginalThumbnails() {},
+    document: { getElementById: () => null, querySelectorAll: () => [] }
+  });
+  vm.runInContext(blockerSrc.slice(blockerSrc.indexOf('function applyAllClasses('), blockerSrc.indexOf('// Ensure YouTube\'s internal SPA router')), bCtx);
+
+  bCtx.applyAllClasses({ extensionEnabled: true, appearancePreset: 'paper', stats: {} });
+  assert.equal(attrs.get('data-iyt-appearance'), 'paper', 'Sets data-iyt-appearance for Pro user');
+  bCtx._isPro = false;
+  bCtx.applyAllClasses({ extensionEnabled: true, appearancePreset: 'paper', stats: {} });
+  assert.equal(attrs.has('data-iyt-appearance'), false, 'Removes data-iyt-appearance for Free user');
+  bCtx._isPro = true;
+  bCtx.applyAllClasses({ extensionEnabled: false, appearancePreset: 'zen', stats: {} });
+  assert.equal(attrs.has('data-iyt-appearance'), false, 'Removes data-iyt-appearance when extension is paused');
 });
 
 

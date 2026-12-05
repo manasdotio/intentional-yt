@@ -11,16 +11,14 @@ globalThis.IYT_Policy = {
     }
     return base;
   },
-  effectiveUnlockType(s, isPro = true) {
-    const unlockType = s?.focusLock?.unlockType || 'pin';
-    if (isPro === false && unlockType !== 'pin') return 'pin';
-    return unlockType;
+  effectiveUnlockType(s) {
+    return s?.focusLock?.unlockType || 'pin';
   },
-  _focusLockActive(s, isPro = true) {
+  _focusLockActive(s) {
     const lock = s?.focusLock;
     if (!lock?.enabled) return false;
-    const unlockType = this.effectiveUnlockType(s, isPro);
-    return Boolean(lock.pin || (isPro !== false && ['phrase', 'strict'].includes(unlockType)));
+    const unlockType = this.effectiveUnlockType(s);
+    return Boolean(lock.pin || ['phrase', 'strict'].includes(unlockType));
   },
   scheduleActive(s, now = new Date()) {
     if (!s.enabled) return false;

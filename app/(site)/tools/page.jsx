@@ -34,43 +34,43 @@ export default function ToolsPage() {
         '@type': 'ListItem',
         position: 1,
         name: 'Brainrot & Drama Channel Purge (75+ Channels)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/youtube-drama-blocklist`
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Clickbait & Ragebait Keyword Filter (60+ Keywords)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/youtube-clickbait-keywords`
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: 'Computer Science & Engineering Allowlist (45+ Channels)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/study-allowlist`
       },
       {
         '@type': 'ListItem',
         position: 4,
         name: 'STEM & University Academic Allowlist (45+ Channels)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/study-allowlist`
       },
       {
         '@type': 'ListItem',
         position: 5,
         name: 'Calm Kids & Safe Viewing Shield (35+ Channels & 25+ Keywords)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/calm-kids-youtube-shield`
       },
       {
         '@type': 'ListItem',
         position: 6,
         name: 'Cable News & Political Ragebait Shield (30+ Channels)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/cable-news-political-filter`
       },
       {
         '@type': 'ListItem',
         position: 7,
         name: 'Newspaper Mode (15-Video Cap)',
-        url: `${SITE_URL}/tools`
+        url: `${SITE_URL}/tools/youtube-newspaper-mode`
       }
     ]
   }

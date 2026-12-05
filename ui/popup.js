@@ -26,9 +26,9 @@ let dismissSettingHelp = () => {};
 
 const VALID_APPEARANCE_PRESETS = ['default', 'paper', 'graphite', 'zen'];
 const APPEARANCE_PRESET_DESCRIPTIONS = {
-  default: 'Crisp neutral surface palette across Light & Dark',
-  paper: 'Warm archival stationery that eases eye strain',
-  graphite: 'Cool anodized slate with refined steel accents',
+  default: 'Crisp neutral surface palette across popup & YouTube',
+  paper: 'Warm archival stationery across popup & YouTube',
+  graphite: 'Cool anodized slate across popup & YouTube',
   zen: 'Pure achromatic surface with zero color distraction'
 };
 let _currentIsPro = false;
@@ -807,8 +807,8 @@ function showPinModal(type, settingLabel = '', options = {}) {
 
     const promptTextEl = $('verify-prompt-text');
     if (promptTextEl) {
-      promptTextEl.textContent = (!_currentIsPro && rawUnlockType !== 'pin')
-        ? 'Using your backup 4-digit PIN (Typing Phrase / Strict Lock requires Pro) to begin the cooldown delay:'
+      promptTextEl.textContent = (requiresPhrase && !requiresPin)
+        ? 'Type your commitment phrase to begin the cooldown delay:'
         : (t('focus_lock_verify_prompt') || 'Enter your 4-digit PIN to begin the cooldown delay:');
     }
 
@@ -1728,17 +1728,11 @@ function renderFocusTab(s) {
   $('focus-lock-config-wrap').style.display = focusLockEnabled ? 'block' : 'none';
   $('select-focusLockCooldown').value = String(s.focusLock?.cooldownMinutes || 10);
 
-  const rawUnlockType = s.focusLock?.unlockType || 'pin';
   const unlockType = typeof IYT_Policy !== 'undefined' && typeof IYT_Policy.effectiveUnlockType === 'function'
     ? IYT_Policy.effectiveUnlockType(s, _currentIsPro)
-    : rawUnlockType;
+    : (s.focusLock?.unlockType || 'pin');
   const unlockTypeSel = $('select-focusLockUnlockType');
   if (unlockTypeSel) unlockTypeSel.value = unlockType;
-
-  const lockProPausedNote = $('focus-lock-pro-paused-note');
-  if (lockProPausedNote) {
-    lockProPausedNote.style.display = (!_currentIsPro && rawUnlockType !== 'pin') ? 'block' : 'none';
-  }
 
   const strictNoticeRow = $('row-focusLockStrictNotice');
   if (strictNoticeRow) strictNoticeRow.style.display = unlockType === 'strict' ? 'flex' : 'none';
@@ -1891,9 +1885,29 @@ async function renderProState() {
     }
 
     // Visual lock state on Pro analytics buttons/cards for non-Pro users
-    for (const lockedId of ['btn-chart-tab-hours', 'btn-export-csv', 'btn-export-json', 'kpi-focus-card']) {
+    for (const lockedId of ['btn-chart-tab-hours', 'btn-chart-tab-progress', 'btn-export-csv', 'btn-export-json', 'kpi-focus-card']) {
       const el = $(lockedId);
       if (el?.classList) el.classList.toggle('is-pro-locked', !isPro);
+    }
+    if (!isPro) {
+      if ($('btn-chart-tab-hours')?.classList?.contains('is-active') || $('btn-chart-tab-progress')?.classList?.contains('is-active')) {
+        $('btn-chart-tab-days')?.classList?.add('is-active');
+        $('btn-chart-tab-days')?.setAttribute?.('aria-selected', 'true');
+        for (const tabId of ['btn-chart-tab-hours', 'btn-chart-tab-progress']) {
+          $(tabId)?.classList?.remove('is-active');
+          $(tabId)?.setAttribute?.('aria-selected', 'false');
+        }
+        const viewDays = $('stats-view-days');
+        const viewHours = $('stats-view-hours');
+        const viewProgress = $('stats-view-progress');
+        if (viewDays) viewDays.style.display = 'block';
+        if (viewHours) viewHours.style.display = 'none';
+        if (viewProgress) viewProgress.style.display = 'none';
+      }
+      const kpiScoreEl = $('stats-kpi-focus-score');
+      const kpiSubEl = $('stats-kpi-focus-sub');
+      if (kpiScoreEl) kpiScoreEl.textContent = 'Pro';
+      if (kpiSubEl) kpiSubEl.textContent = 'Unlock Study Insights';
     }
 
     // 1. Header Pro Pill (Mini badge)
@@ -2003,7 +2017,7 @@ async function renderProState() {
         anchorSub.textContent = 'Click Verify License Online below (or reconnect to the internet) to restore Lifetime Pro access.';
       } else if (lic.trialExpired && !isPro) {
         anchorHeading.textContent = 'Your 7-day Pro trial has ended';
-        anchorSub.textContent = `${activeProtections} core rules remain active forever. Upgrade once to unlock Intent Gate, Study exemptions & Analytics.`;
+        anchorSub.textContent = `${activeProtections} core rules & Focus Lock remain free forever. Upgrade once for Intent Gate, 1-Video Lock, Study Suite, Deep Insights & Calm Themes.`;
       } else if (isPro) {
         anchorHeading.textContent = 'All Pro guardrails & insights unlocked';
         anchorSub.textContent = `${activeProtections} protections active · ${fmtTime(todaySecs)} tracked today.`;
@@ -2082,21 +2096,12 @@ async function renderProState() {
         }
       }
 
-      const statusLock = $('pro-status-lock');
-      if (statusLock) {
-        const unlockType = _s?.focusLock?.unlockType || 'pin';
-        const lockOn = Boolean(_s?.focusLock?.enabled);
-        statusLock.classList?.remove('is-on', 'is-accent');
-        if (lockOn && unlockType === 'strict') {
-          statusLock.textContent = 'Strict Lock';
-          statusLock.classList?.add('is-on');
-        } else if (lockOn && (unlockType === 'phrase' || unlockType === 'both')) {
-          statusLock.textContent = unlockType === 'both' ? 'Double Vault' : 'Phrase Lock';
-          statusLock.classList?.add('is-on');
-        } else {
-          statusLock.textContent = lockOn ? 'PIN Lock' : 'Ready';
-          if (lockOn) statusLock.classList?.add('is-on');
-        }
+      const statusAppearance = $('pro-status-appearance');
+      if (statusAppearance) {
+        const presetNames = { default: 'Default', paper: 'Warm Paper', graphite: 'Graphite', zen: 'Zen' };
+        const presetKey = resolveEffectiveAppearance(_s?.appearancePreset || 'default', true);
+        statusAppearance.textContent = presetNames[presetKey] || 'Default';
+        statusAppearance.classList?.toggle('is-on', presetKey !== 'default');
       }
 
       const statusAnalytics = $('pro-status-analytics');
@@ -2586,6 +2591,23 @@ async function renderStatsAnalytics(todaySecs, settings) {
     const bestEl = $('stats-streak-best');
     if (bestEl) bestEl.textContent = `Best: ${longest}d`;
 
+    if (!_currentIsPro) {
+      const kpiScoreEl = $('stats-kpi-focus-score');
+      const kpiSubEl = $('stats-kpi-focus-sub');
+      if (kpiScoreEl) kpiScoreEl.textContent = 'Pro';
+      if (kpiSubEl) kpiSubEl.textContent = 'Unlock Study Insights';
+      $('stats-channels-list')?.querySelectorAll('.stats-channel-row').forEach(el => el.remove());
+      const taggedWrap = $('stats-tagged-channels');
+      if (taggedWrap) {
+        if (typeof taggedWrap.replaceChildren === 'function') taggedWrap.replaceChildren();
+        else taggedWrap.textContent = '';
+        taggedWrap.hidden = true;
+      }
+      const heatmapChart = $('stats-heatmap-chart');
+      if (heatmapChart) heatmapChart.innerHTML = '';
+      return;
+    }
+
     // ── Learning share: Study / (Study + Leisure), tagged watch time only ──
     try {
       const fsData = await IYT_Analytics.getFocusScore(1, todayStr, resetHour);
@@ -2652,6 +2674,43 @@ async function renderStatsAnalytics(todaySecs, settings) {
           btnHeatmapSchedule.dataset.start = hourlyData.peakWindow.startStr;
           btnHeatmapSchedule.dataset.end = hourlyData.peakWindow.endStr;
         }
+      }
+    } catch (_) {}
+
+    // ── Weekly & 30-Day Progress Report (Pro) ────────────────────────────
+    try {
+      if (typeof IYT_Analytics.getProgressReport === 'function') {
+        const rep = await IYT_Analytics.getProgressReport(resetHour);
+        const fmtDur = (secs) => {
+          const m = Math.round((secs || 0) / 60);
+          return m >= 60 ? `${(m / 60).toFixed(1)}h` : `${m}m`;
+        };
+        const deltaBadge = $('stats-progress-delta-badge');
+        const weekVal = $('stats-progress-week-val');
+        const weekSub = $('stats-progress-week-sub');
+        const studyVal = $('stats-progress-study-val');
+        const studySub = $('stats-progress-study-sub');
+        const monthVal = $('stats-progress-month-val');
+        const monthSub = $('stats-progress-month-sub');
+
+        if (weekVal) weekVal.textContent = fmtDur(rep.thisWeekSeconds);
+        if (weekSub) weekSub.textContent = `Last week: ${fmtDur(rep.lastWeekSeconds)}`;
+        if (deltaBadge) {
+          deltaBadge.classList.remove('is-positive', 'is-negative');
+          if (rep.weekDeltaPct === null) {
+            deltaBadge.textContent = 'First week';
+          } else if (rep.weekDeltaPct <= 0) {
+            deltaBadge.textContent = `${rep.weekDeltaPct}% vs last wk`;
+            deltaBadge.classList.add('is-positive');
+          } else {
+            deltaBadge.textContent = `+${rep.weekDeltaPct}% vs last wk`;
+            deltaBadge.classList.add('is-negative');
+          }
+        }
+        if (studyVal) studyVal.textContent = `${fmtDur(rep.thisWeekStudySeconds)} · ${fmtDur(rep.thisWeekLeisureSeconds)}`;
+        if (studySub) studySub.textContent = `${fmtDur(rep.thisWeekUnassignedSeconds)} untagged`;
+        if (monthVal) monthVal.textContent = fmtDur(rep.monthTotalSeconds);
+        if (monthSub) monthSub.textContent = `${rep.monthDailyAvgMinutes}m/day (${rep.monthDaysTracked}d)`;
       }
     } catch (_) {}
 
@@ -3775,21 +3834,12 @@ function bindAll() {
     });
   });
 
-  // Focus Lock unlock method selector
+  // Focus Lock unlock method selector (all unlock methods Free Forever)
   $('select-focusLockUnlockType')?.addEventListener('change', async e => {
     const val = e.target.value;
     const prevEffective = typeof IYT_Policy !== 'undefined' && typeof IYT_Policy.effectiveUnlockType === 'function'
       ? IYT_Policy.effectiveUnlockType(_s, _currentIsPro)
       : (_s?.focusLock?.unlockType || 'pin');
-    if (val !== 'pin') {
-      const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
-      if (!isPro) {
-        e.target.value = prevEffective;
-        showToast('Friction Phrase Unlocks require Pro');
-        openProModal();
-        return;
-      }
-    }
     await updateNestedSafely('focusLock', 'unlockType', val, () => {
       e.target.value = prevEffective;
     });
@@ -4166,35 +4216,30 @@ function bindAll() {
     }
   });
 
-  // Chart Segmented Switcher (7 Days vs Peak Hours PRO)
-  $('btn-chart-tab-days')?.addEventListener('click', () => {
-    $('btn-chart-tab-days')?.classList.add('is-active');
-    $('btn-chart-tab-days')?.setAttribute('aria-selected', 'true');
-    $('btn-chart-tab-hours')?.classList.remove('is-active');
-    $('btn-chart-tab-hours')?.setAttribute('aria-selected', 'false');
-
-    const viewDays = $('stats-view-days');
-    const viewHours = $('stats-view-hours');
-    if (viewDays) viewDays.style.display = 'block';
-    if (viewHours) viewHours.style.display = 'none';
-  });
-
-  $('btn-chart-tab-hours')?.addEventListener('click', async () => {
-    const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
-    if (!isPro) {
-      openProModal();
-      return;
+  // Chart Segmented Switcher (7 Days vs Peak Hours PRO vs Progress PRO)
+  const STATS_CHART_TABS = [
+    { btnId: 'btn-chart-tab-days', viewId: 'stats-view-days', pro: false },
+    { btnId: 'btn-chart-tab-hours', viewId: 'stats-view-hours', pro: true },
+    { btnId: 'btn-chart-tab-progress', viewId: 'stats-view-progress', pro: true }
+  ];
+  const activateStatsChartTab = async (targetBtnId) => {
+    const target = STATS_CHART_TABS.find(tab => tab.btnId === targetBtnId);
+    if (!target) return;
+    if (target.pro) {
+      const isPro = typeof IYT_Licensing !== 'undefined' ? await IYT_Licensing.isPro() : false;
+      if (!isPro) { openProModal(); return; }
     }
-    $('btn-chart-tab-hours')?.classList.add('is-active');
-    $('btn-chart-tab-hours')?.setAttribute('aria-selected', 'true');
-    $('btn-chart-tab-days')?.classList.remove('is-active');
-    $('btn-chart-tab-days')?.setAttribute('aria-selected', 'false');
-
-    const viewDays = $('stats-view-days');
-    const viewHours = $('stats-view-hours');
-    if (viewDays) viewDays.style.display = 'none';
-    if (viewHours) viewHours.style.display = 'block';
-  });
+    for (const tab of STATS_CHART_TABS) {
+      const active = tab.btnId === targetBtnId;
+      $(tab.btnId)?.classList.toggle('is-active', active);
+      $(tab.btnId)?.setAttribute('aria-selected', String(active));
+      const view = $(tab.viewId);
+      if (view) view.style.display = active ? 'block' : 'none';
+    }
+  };
+  for (const tab of STATS_CHART_TABS) {
+    $(tab.btnId)?.addEventListener('click', () => { activateStatsChartTab(tab.btnId).catch(() => {}); });
+  }
 
   // KPI Focus Score card click -> scroll to Focus Meter or open Pro Modal if not pro
   $('kpi-focus-card')?.addEventListener('click', async () => {
@@ -4711,17 +4756,21 @@ function bindAll() {
         switchTab('stats');
         return;
       }
+      if (targetKey === 'appearance') {
+        switchTab('settings').then(() => {
+          $('row-appearance-presets')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }).catch(() => {});
+        return;
+      }
       switchTab('focus').then(() => {
         const cardMap = {
           intent: 'card-focus-intent',
-          'study-limit': 'card-focus-time',
-          commitment: 'card-focus-lock'
+          'study-limit': 'card-focus-time'
         };
         const targetIdMap = {
           intent: 'card-focus-intent',
           'study-limit': 'row-limit-exempt-study',
-          'one-video': 'btn-video-session-start',
-          commitment: 'card-focus-lock'
+          'one-video': 'btn-video-session-start'
         };
         const card = cardMap[targetKey] ? $(cardMap[targetKey]) : null;
         if (card?.classList.contains('collapsed')) {

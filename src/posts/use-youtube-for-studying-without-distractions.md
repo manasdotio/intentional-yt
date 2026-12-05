@@ -5,7 +5,7 @@ date: "2026-10-24"
 modified: "2026-10-28"
 author: "Manas"
 description: "Keep YouTube lectures, search, and course playlists while hiding Shorts and recommendations. A practical study setup for Chrome, Firefox, and Edge."
-image: "/screenshots/product-overview.webp"
+image: "/screenshots/cover-study-setup.png"
 ---
 
 # How to use YouTube for studying without blocking it completely

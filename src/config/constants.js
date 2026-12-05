@@ -16,7 +16,7 @@ export const APP_CONFIG = {
   shortName: 'Intentional YT',
   version: '2.7.0',
   versionShort: 'v2.7.0',
-  description: 'Intentional YT is a free browser extension for Chrome, Firefox, and Edge that hides YouTube Shorts, home-feed recommendations, and suggested videos. Set a daily watch-time limit while keeping search and subscriptions available.',
+  description: 'Hide YouTube Shorts and algorithmic feeds, cap your home feed to 15 videos, and set a daily watch limit.',
   chromeWebStoreUrl: 'https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg',
   edgeAddonUrl: 'https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb',
   firefoxAddonUrl: 'https://addons.mozilla.org/en-US/firefox/addon/intentional-yt/',

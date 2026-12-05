@@ -2,10 +2,10 @@
 title: "How to Block YouTube During Work Hours"
 slug: "block-youtube-during-work-hours"
 date: "2026-10-28"
-modified: "2026-10-28"
+modified: "2026-12-05"
 author: "Manas"
 description: "Schedule YouTube blocking for work or study. Choose the days and hours, then block the site or turn on all protections in Chrome, Firefox, or Edge."
-image: "/screenshots/scheduled-blocking-setup.webp"
+image: "/screenshots/cover-work-hours-schedule.png"
 ---
 
 # How to schedule YouTube blocking for work or study
@@ -63,4 +63,4 @@ No. A schedule applies to the desktop browser profile where you installed Intent
 
 Use the switch on a schedule card to pause that rule. Use the main **Scheduled Blocking** switch to pause all rules. Your saved schedules stay in place.
 
-For a study setup that keeps search and course playlists available, see [how to use YouTube for studying without blocking it completely](/blog/use-youtube-for-studying-without-distractions).
+For a study setup that keeps search and course playlists available, see [how to use YouTube for studying without blocking it completely](/blog/use-youtube-for-studying-without-distractions). You can also [compare Intentional YT with Unhook and UnTrap](/blog/intentional-yt-vs-unhook-vs-untrap) or import ready-made filter packs from the [Tools Library](/tools).

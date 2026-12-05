@@ -1909,10 +1909,10 @@
     "message": "Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (when both lists are empty, nothing is blocked). Direct video links still work."
   },
   "membership_free_description": {
-    "message": "Get one-video sessions, learning breakdown, Study schedules, busiest hours & exports."
+    "message": "Get Intent Gate, One-Video sessions, Study Mode Suite, deep insights & Calm YouTube Themes."
   },
   "membership_pro_description": {
-    "message": "Lifetime Pro: one-video sessions, learning breakdown, Study schedules, busiest hours & exports. Local privacy."
+    "message": "Lifetime Pro: Intent Gate, One-Video sessions, Study Mode Suite, deep insights & Calm YouTube Themes. Local privacy."
   },
   "pro_video_title": {
     "message": "One-video sessions"
@@ -1945,7 +1945,7 @@
     "message": "Leisure"
   },
   "pro_free_features": {
-    "message": "Still free: watch history, streaks, Focus Lock, channel/keyword allowlist, custom schedules and settings backup."
+    "message": "Still 100% free: Core blockers, all Focus Lock modes (PIN, Phrase & Strict), custom schedules, daily limits, 7-day trends & settings backup."
   },
   "toggle_intent_gate": {
     "message": "Mindful Intent Gate",
