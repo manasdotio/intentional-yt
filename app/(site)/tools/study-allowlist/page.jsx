@@ -61,7 +61,7 @@ export default function StudyAllowlistPage() {
         name: 'What happens when I enable Allowlist Mode in Intentional YT?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Allowlist mode reverses normal blocking rules. Instead of hiding specific creators, the extension checks every video card against your approved list. Videos from non-approved channels are either dimmed with 30% opacity or removed entirely, leaving only verified educational content visible.'
+          text: 'Allowlist mode reverses normal blocking rules. Instead of hiding specific creators, the extension checks every video card against your approved list. Videos from non-approved channels are hidden automatically, leaving only verified educational content visible.'
         }
       },
       {
@@ -126,16 +126,16 @@ export default function StudyAllowlistPage() {
           An allowlist flips the equation. Instead of deciding what to ban, you declare the small set of educational creators you actually need. Every other channel on YouTube is automatically filtered out. Your home feed becomes a calm bulletin board of academic lectures and technical tutorials.
         </p>
 
-        <h2>Configuring Dim versus Hide mode</h2>
+        <h2>How Allowlist Mode keeps search &amp; feeds focused</h2>
         <p>
-          Intentional YT offers two options for non-approved channels in Allowlist Mode:
+          When Allowlist Mode is active, Intentional YT hides any video card outside your approved channels and topic keywords directly from the DOM:
         </p>
         <ul>
           <li>
-            <strong>Dim Mode (Recommended for research):</strong> Reduces non-approved videos to 30% opacity. The titles and thumbnails become visual background noise, but you can still click them if a specific niche tutorial is truly necessary for your work.
+            <strong>Channel &amp; keyword matches stay visible:</strong> Lectures, tutorials, and topic matches appear cleanly without algorithmic clutter around them.
           </li>
           <li>
-            <strong>Hide Mode (Strict focus):</strong> Completely collapses non-approved video cards from the DOM. If a channel is not in your allowlist, it ceases to exist in your browser viewport.
+            <strong>Direct links still open:</strong> Opening a specific course link or playlist directly still works even if the channel is not listed yet.
           </li>
         </ul>
 

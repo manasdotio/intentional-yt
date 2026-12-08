@@ -1615,15 +1615,15 @@ test('custom homeRedirect navigates / to Subscriptions, Watch Later, or History 
   assert.equal(spaReplaced, '/playlist?list=WL', 'SPA navigation to / triggers redirect to watchLater');
 });
 
-test('allowlist and dim mode validation, policies and card evaluation', async () => {
+test('allowlist hide-only validation, legacy dim migration, policies and card evaluation', async () => {
   const env = store();
   const defaults = env.manager.getDefaultSettings();
   assert.equal(defaults.filterMode, 'blocklist');
-  assert.equal(defaults.allowlistAction, 'dim');
+  assert.equal(defaults.allowlistAction, 'hide');
   assert.equal(JSON.stringify(defaults.channelAllowlist), JSON.stringify([]));
   assert.equal(JSON.stringify(defaults.keywordAllowlist), JSON.stringify([]));
 
-  // Validation
+  // Validation & legacy 'dim' migration
   defaults.channelAllowlist = [' @veritasium ', '@veritasium', '@3blue1brown'];
   defaults.keywordAllowlist = [' calculus ', 'physics'];
   defaults.filterMode = 'allowlist';
@@ -1632,7 +1632,7 @@ test('allowlist and dim mode validation, policies and card evaluation', async ()
   assert.equal(JSON.stringify(validated.channelAllowlist), JSON.stringify(['@veritasium', '@3blue1brown']));
   assert.equal(JSON.stringify(validated.keywordAllowlist), JSON.stringify(['calculus', 'physics']));
   assert.equal(validated.filterMode, 'allowlist');
-  assert.equal(validated.allowlistAction, 'dim');
+  assert.equal(validated.allowlistAction, 'hide', 'legacy dim migrates cleanly to hide');
 
   assert.throws(() => env.validate({ ...defaults, filterMode: 'invalid' }), /Invalid setting: filterMode/);
   assert.throws(() => env.validate({ ...defaults, allowlistAction: 'invalid' }), /Invalid setting: allowlistAction/);
@@ -1640,17 +1640,21 @@ test('allowlist and dim mode validation, policies and card evaluation', async ()
   // Focus Lock weakening protection
   const lockedState = {
     ...defaults,
+    allowlistAction: 'hide',
     focusLock: { enabled: true, pin: 'a'.repeat(64), cooldownMinutes: 10, lockedSettings: [], pendingUnlock: null }
   };
   assert.equal(env.policy.weakens(lockedState, { ...lockedState, filterMode: 'blocklist' }, 'update'), true);
-  assert.equal(env.policy.weakens({ ...lockedState, allowlistAction: 'hide' }, { ...lockedState, allowlistAction: 'dim' }, 'update'), true);
 
-  // Blocker CSS rules
+  // Blocker CSS & popup/options UI omit dimming completely
   const css = source('styles/blocker.css');
-  assert.ok(css.includes('[data-iyt-dimmed="true"]'));
-  assert.ok(css.includes('opacity: 0.18 !important;'));
-  assert.ok(css.includes('filter: grayscale(100%) !important;'));
+  assert.equal(css.includes('[data-iyt-dimmed="true"]'), false);
+  assert.ok(css.includes('[data-iyt-filtered="true"]'));
   assert.ok(css.includes('.iyt-quick-allow-btn'));
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    assert.equal(html.includes('btn-action-dim'), false, `${file} removes dim button`);
+    assert.equal(html.includes('allowlist-action-container'), false, `${file} removes dim/hide switcher`);
+  }
 });
 
 test('card channel info caches extraction and avoids querying arbitrary non-channel a[href]', () => {
@@ -3955,7 +3959,7 @@ test('study_allowlist schedule enforces allowlist+hide with Study channels durin
   const valid = env.validate({
     ...defaults,
     filterMode: 'blocklist',
-    allowlistAction: 'dim',
+    allowlistAction: 'hide',
     scheduledBlocking: { enabled: true, schedules: [schedule] }
   });
   assert.equal(valid.scheduledBlocking.schedules[0].mode, 'study_allowlist');
@@ -3971,7 +3975,7 @@ test('study_allowlist schedule enforces allowlist+hide with Study channels durin
   assert.equal(effInside.filterMode, 'allowlist', 'Switches to allowlist during study_allowlist window');
   assert.equal(effInside.allowlistAction, 'hide', 'Hides non-study videos during study_allowlist window');
   assert.equal(effOutside.filterMode, 'blocklist', 'Relaxes back to user filterMode outside window');
-  assert.equal(effOutside.allowlistAction, 'dim', 'Relaxes back to user allowlistAction outside window');
+  assert.equal(effOutside.allowlistAction, 'hide', 'Keeps hide allowlistAction outside window');
 
   // Focus Lock protects enabled study_allowlist schedule
   const lockedSched = {
@@ -4037,9 +4041,7 @@ test('study_allowlist schedule enforces allowlist+hide with Study channels durin
     getCardTitle: c => c.querySelectorAll('video-title')[0].textContent,
     matchesKeyword: () => false,
     hideCard: c => hidden.set(c, 'hide'),
-    dimCard: c => hidden.set(c, 'dim'),
     unhideCard: c => hidden.delete(c),
-    undimCard: c => hidden.delete(c),
     injectQuickBlockButton() {}
   });
   vm.runInContext(helperCode, bCtx);
@@ -4110,7 +4112,7 @@ test('UX simplification clarifies modes, unlocks Focus Lock in Simple mode, and 
     IYT_Policy: { studyAllowlistActive: () => studySchedActive },
     getListSettingKey: k => `channel${k}`,
     renderBlocklist() {},
-    _s: { filterMode: 'blocklist', allowlistAction: 'dim', channelBlocklist: [], keywordBlocklist: [] }
+    _s: { filterMode: 'blocklist', allowlistAction: 'hide', channelBlocklist: [], keywordBlocklist: [] }
   });
   vm.runInContext(filterFn, fCtx);
 

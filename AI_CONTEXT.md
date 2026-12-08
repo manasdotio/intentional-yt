@@ -127,7 +127,7 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
 
 ### 9. Channel & Keyword Filtering (Filters Tab)
 - **Filter Modes**: Toggle between **Blocklist** and **Allowlist** modes.
-- **Free Allowlist**: Video cards matching a channel OR keyword stay visible; other cards are either **Dimmed** (`✦ Dim`) or **Hidden** (`Hide`). If both lists are empty, all cards are shown. Filtering applies to video cards and does not prevent direct video URL navigation.
+- **Free Allowlist**: Video cards matching a channel OR keyword stay visible; all other cards are hidden. If both lists are empty, all cards are shown. Filtering applies to video cards and does not prevent direct video URL navigation.
 - `channelBlocklist` & `channelAllowlist`: Case-insensitive channel name or `@handle` client-side DOM matching across home feed, search results, and sidebar recommendations.
 - `keywordBlocklist` & `keywordAllowlist`: Matches keywords in video titles and card description snippets. Matching ignores case; short entries (<=3 chars) use word boundaries, longer entries use substring matching. Full descriptions are not fetched.
 - `enableQuickBlock`: Solid, high-contrast 1-click Block button displayed next to channel names on video cards for instant blocking without popup interaction.

@@ -91,7 +91,9 @@ globalThis.IYT_validate = function (input, portable = false) {
   if (!['default','paper','graphite','zen'].includes(result.appearancePreset)) fail('appearancePreset');
   if (!['none','subscriptions','watchLater','history'].includes(result.homeRedirect)) fail('homeRedirect');
   if (!['blocklist','allowlist'].includes(result.filterMode)) fail('filterMode');
-  if (!['dim','hide'].includes(result.allowlistAction)) fail('allowlistAction');
+  // Migrate legacy 'dim' allowlist configs/backups cleanly to 'hide'.
+  if (result.allowlistAction === 'dim') result.allowlistAction = 'hide';
+  if (result.allowlistAction !== 'hide') fail('allowlistAction');
   if (!['auto','id','cs','de','el','en','es','fr','it','nl','pl','pt_BR','ro','sv','vi','tr','ru','uk','he','ar','hi','bn','th','ja','zh_CN','zh_TW','ko'].includes(result.userLanguage)) fail('userLanguage');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(result.stats.lastStatsReset)) fail('stats.lastStatsReset');
   if (portable) {

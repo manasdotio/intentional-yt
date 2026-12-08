@@ -65,7 +65,7 @@ class StorageManager {
       channelAllowlist: [],
       keywordAllowlist: [],
       filterMode: 'blocklist',
-      allowlistAction: 'dim',
+      allowlistAction: 'hide',
       enableQuickBlock: true,
 
       softReminder: { enabled: false, intervalMinutes: 30 },
@@ -522,7 +522,7 @@ class StorageManager {
       neutralThumbnails: Boolean(s.neutralThumbnails),
       grayscaleMode: Boolean(s.grayscaleMode),
       filterMode: ['blocklist', 'allowlist'].includes(s.filterMode) ? s.filterMode : 'blocklist',
-      allowlistAction: ['dim', 'hide'].includes(s.allowlistAction) ? s.allowlistAction : 'dim',
+      allowlistAction: 'hide',
       channelBlocklist: Array.isArray(s.channelBlocklist) ? [...s.channelBlocklist] : [],
       keywordBlocklist: Array.isArray(s.keywordBlocklist) ? [...s.keywordBlocklist] : [],
       channelAllowlist: Array.isArray(s.channelAllowlist) ? [...s.channelAllowlist] : [],

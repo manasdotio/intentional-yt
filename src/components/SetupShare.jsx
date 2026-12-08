@@ -89,7 +89,7 @@ export default function SetupShare() {
     { label: 'Hide Video Thumbnails', active: s.hideThumbnails },
     { label: 'Neutral Video Thumbnails (Anti-Clickbait)', active: s.neutralThumbnails },
     { label: 'Desaturate to Grayscale', active: s.grayscaleMode },
-    { label: `Allowlist Mode (${s.allowlistAction === 'dim' ? 'Dim non-approved' : 'Hide non-approved'})`, active: s.filterMode === 'allowlist' }
+    { label: 'Allowlist Mode (Hide non-approved)', active: s.filterMode === 'allowlist' }
   ].filter(r => r.active)
 
   return (

@@ -143,7 +143,7 @@ const RAW_PACKS = [
     badgeColor: '#3b82f6',
     icon: '💻',
     guideUrl: '/tools/study-allowlist',
-    description: 'A study sanctuary covering 45+ accredited university lectures, software architecture channels, and coding educators. Algorithmic noise is dimmed.',
+    description: 'A study sanctuary covering 45+ accredited university lectures, software architecture channels, and coding educators. Algorithmic noise is hidden.',
     channels: [
       '@3blue1brown', '@mitocw', '@cs50', '@Computerphile', '@Numberphile',
       '@standupmaths', '@BenEater', '@SebastianLague', '@statquest', '@LexFridman',
@@ -157,7 +157,7 @@ const RAW_PACKS = [
     ],
     keywords: [],
     rules: [
-      'Allowlist mode (Dim non-approved)',
+      'Allowlist mode (Hide non-approved)',
       '45 Premier coding & CS channels',
       'Limit home feed (15-video cap)',
       'Hide Shorts',
@@ -166,7 +166,7 @@ const RAW_PACKS = [
     ],
     settings: {
       filterMode: 'allowlist',
-      allowlistAction: 'dim',
+      allowlistAction: 'hide',
       limitHomeFeed: true,
       blockShorts: true,
       fullWindowPlayer: true,
@@ -207,7 +207,7 @@ const RAW_PACKS = [
     ],
     keywords: [],
     rules: [
-      'Allowlist mode (Dim non-approved)',
+      'Allowlist mode (Hide non-approved)',
       '48 Mathematics & STEM channels',
       'Limit home feed to 15 calm videos',
       'Hide Shorts shelves',
@@ -216,7 +216,7 @@ const RAW_PACKS = [
     ],
     settings: {
       filterMode: 'allowlist',
-      allowlistAction: 'dim',
+      allowlistAction: 'hide',
       limitHomeFeed: true,
       blockShorts: true,
       blockRecommended: true,

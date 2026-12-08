@@ -852,43 +852,6 @@ yt-lockup-view-model[data-iyt-filtered="true"],
 }
 
 /* ═══════════════════════════════════════════════════════════
-   ALLOWLIST DIMMING MODE (Gentle desaturation & de-stimulation)
-═══════════════════════════════════════════════════════════ */
-ytd-rich-item-renderer[data-iyt-dimmed="true"],
-ytd-video-renderer[data-iyt-dimmed="true"],
-ytd-compact-video-renderer[data-iyt-dimmed="true"],
-ytd-grid-video-renderer[data-iyt-dimmed="true"],
-ytd-channel-renderer[data-iyt-dimmed="true"],
-ytd-playlist-renderer[data-iyt-dimmed="true"],
-ytd-radio-renderer[data-iyt-dimmed="true"],
-ytd-compact-radio-renderer[data-iyt-dimmed="true"],
-ytd-grid-radio-renderer[data-iyt-dimmed="true"],
-ytm-radio-renderer[data-iyt-dimmed="true"],
-ytm-compact-radio-renderer[data-iyt-dimmed="true"],
-yt-lockup-view-model[data-iyt-dimmed="true"],
-[data-iyt-dimmed="true"] {
-  opacity: 0.18 !important;
-  filter: grayscale(100%) !important;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-}
-
-ytd-rich-item-renderer[data-iyt-dimmed="true"]:hover,
-ytd-rich-item-renderer[data-iyt-dimmed="true"]:focus-within,
-ytd-video-renderer[data-iyt-dimmed="true"]:hover,
-ytd-video-renderer[data-iyt-dimmed="true"]:focus-within,
-ytd-compact-video-renderer[data-iyt-dimmed="true"]:hover,
-ytd-compact-video-renderer[data-iyt-dimmed="true"]:focus-within,
-ytd-grid-video-renderer[data-iyt-dimmed="true"]:hover,
-ytd-grid-video-renderer[data-iyt-dimmed="true"]:focus-within,
-yt-lockup-view-model[data-iyt-dimmed="true"]:hover,
-yt-lockup-view-model[data-iyt-dimmed="true"]:focus-within,
-[data-iyt-dimmed="true"]:hover,
-[data-iyt-dimmed="true"]:focus-within {
-  opacity: 0.88 !important;
-  filter: grayscale(0%) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════
    1-CLICK QUICK BLOCK BUTTON (in-feed channel block)
 ═══════════════════════════════════════════════════════════ */
 .iyt-quick-block-btn {

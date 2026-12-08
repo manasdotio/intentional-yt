@@ -1156,14 +1156,13 @@ async function handleClearBlocklist(type) {
 function renderFilterMode() {
   _dirtyTabs.delete('blocklists');
   const isAllow = _s?.filterMode === 'allowlist';
-  const action = _s?.allowlistAction || 'dim';
   const proActive = typeof _currentIsPro === 'boolean' ? _currentIsPro : true;
   const studySchedActive = typeof IYT_Policy !== 'undefined' && typeof IYT_Policy.studyAllowlistActive === 'function' && IYT_Policy.studyAllowlistActive(_s, new Date(), proActive);
 
   const explanationEl = $('filter-mode-explanation');
   if (explanationEl) {
     explanationEl.textContent = isAllow
-      ? (t('allowlist_explanation') || 'Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (if both lists are empty, all videos stay visible). Direct video links still work.')
+      ? (t('allowlist_explanation') || 'Only videos matching a channel or keyword below stay visible. Other videos are hidden (if both lists are empty, all videos stay visible). Direct video links still work.')
       : 'Videos matching any channel or keyword below are hidden from feeds and search. Everything else stays visible.';
   }
   const studyNoteEl = $('study-allowlist-schedule-note');
@@ -1178,19 +1177,6 @@ function renderFilterMode() {
     btnBlock.setAttribute('aria-checked', !isAllow ? 'true' : 'false');
     btnAllow.classList.toggle('active', isAllow);
     btnAllow.setAttribute('aria-checked', isAllow ? 'true' : 'false');
-  }
-
-  const actionContainer = $('allowlist-action-container');
-  if (actionContainer) {
-    actionContainer.style.display = isAllow ? 'flex' : 'none';
-  }
-  const btnDim = $('btn-action-dim');
-  const btnHide = $('btn-action-hide');
-  if (btnDim && btnHide) {
-    btnDim.classList.toggle('active', action === 'dim');
-    btnDim.setAttribute('aria-checked', action === 'dim' ? 'true' : 'false');
-    btnHide.classList.toggle('active', action === 'hide');
-    btnHide.setAttribute('aria-checked', action === 'hide' ? 'true' : 'false');
   }
 
   const channelTitle = $('channel-filter-title');
@@ -4886,30 +4872,6 @@ function bindAll() {
       broadcastSettingsToTabs(_s);
       renderFilterMode();
       showToast(t('toast_mode_allowlist') || 'Switched to Allowlist mode');
-    } catch (err) {
-      if (err?.code === 'LOCKED') showToast(err.message);
-    }
-  });
-
-  $('btn-action-dim')?.addEventListener('click', async () => {
-    if (_s?.allowlistAction === 'dim') return;
-    try {
-      _s = await StorageManager.updateSetting('allowlistAction', 'dim');
-      broadcastSettingsToTabs(_s);
-      renderFilterMode();
-      showToast(t('toast_action_dim') || 'Unlisted videos will be dimmed');
-    } catch (err) {
-      if (err?.code === 'LOCKED') showToast(err.message);
-    }
-  });
-
-  $('btn-action-hide')?.addEventListener('click', async () => {
-    if (_s?.allowlistAction === 'hide') return;
-    try {
-      _s = await StorageManager.updateSetting('allowlistAction', 'hide');
-      broadcastSettingsToTabs(_s);
-      renderFilterMode();
-      showToast(t('toast_action_hide') || 'Unlisted videos will be hidden');
     } catch (err) {
       if (err?.code === 'LOCKED') showToast(err.message);
     }

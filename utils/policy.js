@@ -122,7 +122,6 @@ globalThis.IYT_Policy = {
     if (old.limitHomeFeed && !next.limitHomeFeed && !next.blockHomeFeed) return true;
     if (next.limitHomeFeed && old.blockHomeFeed) return true;
     if (old.filterMode === 'allowlist' && next.filterMode !== 'allowlist') return true;
-    if (old.allowlistAction === 'hide' && next.allowlistAction === 'dim') return true;
     if ((next.snoozeUntil || 0) > (old.snoozeUntil || 0)) return true;
     for (const key of ['channelBlocklist','keywordBlocklist']) if (old[key].some(x => !next[key].includes(x))) return true;
     for (const key of ['dailyLimit','softReminder','scheduledBlocking']) if (old[key]?.enabled && !next[key]?.enabled) return true;

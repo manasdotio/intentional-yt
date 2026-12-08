@@ -1498,18 +1498,6 @@
     "message": "Allowlist",
     "description": "Label for filter mode that allows only listed channels and keywords"
   },
-  "allowlist_action_title": {
-    "message": "Non-matching videos:",
-    "description": "Label for choosing action on videos that are not in the allowlist"
-  },
-  "allowlist_action_dim": {
-    "message": "✦ Fade out (Dim)",
-    "description": "Option to dim and desaturate unlisted videos"
-  },
-  "allowlist_action_hide": {
-    "message": "Hide completely",
-    "description": "Option to completely hide unlisted videos"
-  },
   "section_channel_allowlist": {
     "message": "Channel Allowlist",
     "description": "Title for channel allowlist section"
@@ -1557,14 +1545,6 @@
   "toast_mode_allowlist": {
     "message": "Switched to Allowlist mode",
     "description": "Toast message when switching to allowlist mode"
-  },
-  "toast_action_dim": {
-    "message": "Unlisted videos will be dimmed",
-    "description": "Toast message when setting allowlist action to dim"
-  },
-  "toast_action_hide": {
-    "message": "Unlisted videos will be hidden",
-    "description": "Toast message when setting allowlist action to hide"
   },
   "mode_simple": {
     "message": "Simple",
@@ -1906,7 +1886,7 @@
     "message": "Prefill a custom schedule from this viewing window"
   },
   "allowlist_explanation": {
-    "message": "Only videos matching a channel or keyword below stay clear. Other videos are faded out or hidden (when both lists are empty, nothing is blocked). Direct video links still work."
+    "message": "Only videos matching a channel or keyword below stay visible. Other videos are hidden (when both lists are empty, nothing is blocked). Direct video links still work."
   },
   "membership_free_description": {
     "message": "Get Intent Gate, One-Video sessions, Study Mode Suite, deep insights & Calm YouTube Themes."

@@ -738,30 +738,8 @@ function matchesKeyword(title, keywordBlocklist) {
   return false;
 }
 
-function dimCard(card) {
-  if (!card || card.nodeType !== 1) return;
-  unhideCard(card);
-  card.setAttribute('data-iyt-dimmed', 'true');
-  const richItem = card.closest ? card.closest('ytd-rich-item-renderer') : null;
-  if (richItem && richItem !== card) {
-    richItem.setAttribute('data-iyt-dimmed', 'true');
-  }
-}
-
-function undimCard(card) {
-  if (!card || card.nodeType !== 1) return;
-  if (card.getAttribute('data-iyt-dimmed') === 'true') {
-    card.removeAttribute('data-iyt-dimmed');
-  }
-  const richItem = card.closest ? card.closest('ytd-rich-item-renderer') : null;
-  if (richItem && richItem !== card && richItem.getAttribute('data-iyt-dimmed') === 'true') {
-    richItem.removeAttribute('data-iyt-dimmed');
-  }
-}
-
 function hideCard(card) {
   if (!card || card.nodeType !== 1) return;
-  undimCard(card);
   card.setAttribute('data-iyt-filtered', 'true');
   card.style.setProperty('display', 'none', 'important');
 
@@ -965,7 +943,6 @@ async function handleQuickAllowChannel(card, displayName, channelInfo) {
     _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier), new Date(), _isPro);
   }
 
-  undimCard(card);
   unhideCard(card);
   scanAllCards(document);
   showQuickAllowToast(displayName, identifier, card);
@@ -1090,7 +1067,6 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
   if (isAllowlist) {
     if (!studyScheduleActive && channelAllowlist.length === 0 && keywordAllowlist.length === 0) {
       unhideCard(card);
-      undimCard(card);
       return;
     }
 
@@ -1104,13 +1080,8 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
 
     if (isAllowedChannel || isAllowedKeyword) {
       unhideCard(card);
-      undimCard(card);
     } else {
-      if (_settings?.allowlistAction === 'hide') {
-        hideCard(card);
-      } else {
-        dimCard(card);
-      }
+      hideCard(card);
     }
 
     if (_settings?.enableQuickBlock !== false && isEffectiveActive(_settings)) {
@@ -1131,7 +1102,6 @@ function evaluateCard(card, channelBlocklist, keywordBlocklist, pageChannelInfo)
     hideCard(card);
   } else {
     unhideCard(card);
-    undimCard(card);
     if (_settings?.enableQuickBlock !== false && isEffectiveActive(_settings)) {
       injectQuickBlockButton(card, channelInfo);
     }
@@ -1201,9 +1171,6 @@ function scanAllCards(root = document) {
     document.querySelectorAll('[data-iyt-filtered="true"]').forEach(el => {
       unhideCard(el);
     });
-    document.querySelectorAll('[data-iyt-dimmed="true"]').forEach(el => {
-      undimCard(el);
-    });
     removeAllQuickBlockButtons();
     restoreOriginalThumbnails(document);
     updateCalmEmptyNotice();
@@ -1221,9 +1188,6 @@ function scanAllCards(root = document) {
   if (!studyScheduleActive && channelList.length === 0 && keywordList.length === 0) {
     document.querySelectorAll('[data-iyt-filtered="true"]').forEach(el => {
       unhideCard(el);
-    });
-    document.querySelectorAll('[data-iyt-dimmed="true"]').forEach(el => {
-      undimCard(el);
     });
     if (!enableQuickBlock || isAllowlist) {
       removeAllQuickBlockButtons();
@@ -1444,7 +1408,6 @@ function applyAllClasses(settings) {
       extensionEnabled: Boolean(settings.extensionEnabled),
       snoozeUntil: settings.snoozeUntil || null,
       filterMode: settings.filterMode,
-      allowlistAction: settings.allowlistAction,
       enableQuickBlock: settings.enableQuickBlock !== false,
       neutralThumbnails: Boolean(settings.neutralThumbnails),
       blockHomeFeed: Boolean(settings.blockHomeFeed),
