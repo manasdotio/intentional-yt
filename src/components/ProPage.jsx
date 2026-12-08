@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ArrowLeft, ArrowRight, Check, ExternalLink } from 'lucide-react'
-import { APP_CONFIG, getDodoCheckoutUrl } from '../config/constants'
+import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT, getDodoCheckoutUrl } from '../config/constants'
 
 const FREE_FEATURES = [
   'Zero-flash Shorts, Home feed & recommendations blocking',
@@ -34,7 +34,7 @@ const PRO_FEATURES = [
 ]
 
 const dodoCheckoutUrl = getDodoCheckoutUrl()
-const IS_LIVE_CHECKOUT = Boolean(dodoCheckoutUrl) && APP_CONFIG.dodoEnvironment === 'live_mode'
+const IS_LIVE_CHECKOUT = IS_LIVE_PRO_CHECKOUT
 
 export default function ProPage() {
   return (
@@ -47,14 +47,18 @@ export default function ProPage() {
         <span aria-hidden="true">/</span>
         <Link href="/tools">Free Focus Tools</Link>
         <span aria-hidden="true">/</span>
-        <span aria-current="page">Lifetime Pro</span>
+        <span aria-current="page">{IS_LIVE_CHECKOUT ? 'Lifetime Pro' : 'Pro Preview'}</span>
       </nav>
 
       <header className="utility-panel-tinted" style={{ marginBottom: '20px' }}>
         <div className="utility-header" style={{ marginBottom: '18px' }}>
-          <h1 className="utility-title">Lifetime Pro ($14.99 once)</h1>
+          <h1 className="utility-title">
+            {IS_LIVE_CHECKOUT ? 'Lifetime Pro ($14.99 once)' : 'Open Pro Preview — Free in Beta'}
+          </h1>
           <p className="utility-lead">
-            Every install includes a 7-day local Pro trial. Core blockers stay free forever.
+            {IS_LIVE_CHECKOUT
+              ? 'Every install includes a 7-day local Pro trial. Core blockers stay free forever.'
+              : 'All upcoming Pro tools are unlocked free while we test and gather feedback. Core blockers stay free forever.'}
           </p>
         </div>
 
@@ -95,15 +99,21 @@ export default function ProPage() {
                 className="btn btn-primary"
                 style={{ flex: '0 0 auto' }}
               >
-                <span>Start Free 7-Day Trial</span>
+                <span>Install Extension (Pro Preview Included)</span>
                 <ExternalLink size={14} aria-hidden="true" />
               </a>
-              <span className="utility-tag utility-tag-sage" style={{ flex: '0 0 auto', minHeight: '38px', padding: '0 14px', fontSize: '12.5px' }}>
-                Lifetime checkout opening soon
-              </span>
+              <a
+                href={APP_CONFIG.feedbackFormUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                style={{ flex: '0 0 auto' }}
+              >
+                Share Beta Feedback ↗
+              </a>
             </div>
             <p className="utility-field-hint" style={{ marginTop: '10px', color: 'var(--text-secondary)' }}>
-              7-day local Pro trial starts on install — no card or account required.
+              Unlocked automatically on install — no card, license key, or account required during beta.
             </p>
           </>
         )}
@@ -115,12 +125,12 @@ export default function ProPage() {
           <span className="utility-quick-val">Free forever</span>
         </div>
         <div className="utility-quick-item">
-          <span className="utility-quick-label">Pro Price</span>
-          <span className="utility-quick-val">$14.99 once</span>
+          <span className="utility-quick-label">{IS_LIVE_CHECKOUT ? 'Pro Price' : 'Beta Access'}</span>
+          <span className="utility-quick-val">{IS_LIVE_CHECKOUT ? '$14.99 once' : 'Free in Preview'}</span>
         </div>
         <div className="utility-quick-item">
-          <span className="utility-quick-label">Free Trial</span>
-          <span className="utility-quick-val">7 days local</span>
+          <span className="utility-quick-label">{IS_LIVE_CHECKOUT ? 'Free Trial' : 'Account Needed'}</span>
+          <span className="utility-quick-val">{IS_LIVE_CHECKOUT ? '7 days local' : 'None'}</span>
         </div>
         <div className="utility-quick-item">
           <span className="utility-quick-label">Tracking</span>
@@ -143,7 +153,9 @@ export default function ProPage() {
         </div>
 
         <div className="utility-pro-card is-featured">
-          <div className="utility-tag utility-tag-sage" style={{ marginBottom: '12px' }}>Lifetime Pro ($14.99 once)</div>
+          <div className="utility-tag utility-tag-sage" style={{ marginBottom: '12px' }}>
+            {IS_LIVE_CHECKOUT ? 'Lifetime Pro ($14.99 once)' : 'Pro Preview (Free Beta)'}
+          </div>
           <h2 id="pro-features-heading" style={{ fontSize: '1.15rem', margin: '0 0 16px' }}>
             Study Mode, Deep Insights &amp; Calm Themes
           </h2>
@@ -165,13 +177,21 @@ export default function ProPage() {
 
       <section aria-labelledby="activate-steps-heading" className="utility-panel-subtle utility-prose" style={{ marginTop: 0, maxWidth: 'none' }}>
         <h2 id="activate-steps-heading" style={{ fontSize: '1.1rem', margin: '0 0 12px' }}>
-          How to activate your license key
+          {IS_LIVE_CHECKOUT ? 'How to activate your license key' : 'How Open Pro Preview works'}
         </h2>
-        <ol style={{ marginBottom: 0 }}>
-          <li>Install Intentional YT (your 7-day local Pro trial starts automatically).</li>
-          <li>Open the popup and click the top <strong>Pro / Trial / Upgrade</strong> pill.</li>
-          <li>Paste your Dodo Payments license key and click <strong>Activate</strong> (30-day offline grace).</li>
-        </ol>
+        {IS_LIVE_CHECKOUT ? (
+          <ol style={{ marginBottom: 0 }}>
+            <li>Install Intentional YT (your 7-day local Pro trial starts automatically).</li>
+            <li>Open the popup and click the top <strong>Pro / Trial / Upgrade</strong> pill.</li>
+            <li>Paste your Dodo Payments license key and click <strong>Activate</strong> (30-day offline grace).</li>
+          </ol>
+        ) : (
+          <ol style={{ marginBottom: 0 }}>
+            <li>Install or update Intentional YT — all upcoming Pro guardrails are unlocked automatically.</li>
+            <li>Click the top <strong>BETA</strong> pill in the popup to jump straight into Intent Gate, 1-Video Lock, Study Mode, Deep Insights, or Calm Themes.</li>
+            <li>Core blockers stay free forever, and no license key or network connection is needed during the beta preview.</li>
+          </ol>
+        )}
       </section>
 
       <div style={{ marginTop: '20px' }}>

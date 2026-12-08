@@ -45,11 +45,11 @@ const RELEASES = [
     version: 'v2.7.0',
     date: 'December 2026',
     tag: 'Current Release',
-    summary: 'Popup redesign for instant navigation, 1-click Schedule Profiles, Mindful Intent Gate, Study-Exempt daily limits, and refined post-trial fallback.',
+    summary: 'Popup redesign for instant navigation, 1-click Schedule Profiles, storage & RAM optimizations, plus Open Pro Preview unlocking Mindful Intent Gate and Study Mode tools free in beta.',
     changes: [
       'Added 1-click Schedule Profiles (Deep Work, Evening Wind-Down, Night Lockdown)',
-      'Added Study Allowlist mode and Study-Exempt daily watch timer',
-      'Added Mindful Intent Gate breathing pause and cross-tab session limit',
+      'Optimized local storage writes, background RAM, and card scanning performance',
+      'Unlocked upcoming Pro tools free in Open Pro Preview (Mindful Intent Gate, 1-Video Lock, Study Mode Suite, Deep Insights & Calm Themes)',
       'Separated Simple vs. Advanced controls and upgraded local Watch Stats'
     ]
   },

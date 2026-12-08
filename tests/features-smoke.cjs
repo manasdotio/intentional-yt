@@ -225,7 +225,8 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await yt.waitForSelector('#iyt-limit-overlay', { state: 'detached' });
     console.log('PASS: late Study channel identification via yt-page-data-updated lifts daily-limit block automatically');
 
-    // 7. Post-trial expiration downgrades leisure cap, study_allowlist & Focus/Stats UI cleanly
+    // 7. Open Preview stays unlocked cleanly OR post-trial expiration downgrades cleanly
+    const isPreviewOpen = await worker.evaluate(async () => typeof IYT_Licensing?.isPreviewOpen === 'function' && IYT_Licensing.isPreviewOpen());
     await worker.evaluate(async () => {
       await browser.storage.local.remove('proLicense');
       await browser.storage.local.set({ proTrial: { startedAt: 1, expiresAt: 2 } });
@@ -259,16 +260,26 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       });
     });
     await popup.reload();
-    await popup.waitForFunction(() => document.getElementById('hd-pro-text')?.textContent === 'UPGRADE');
-    await popup.locator('#tab-btn-focus').click();
-    assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), false, 'Expired trial unchecks Study exemption UI');
-    assert.equal(await popup.locator('#row-leisure-cap').isVisible(), false, 'Expired trial hides leisure cap row');
-    assert.equal(await popup.locator('#toggle-intentGateEnabled').isChecked(), false, 'Expired trial unchecks Intent Gate toggle');
-    assert.equal(await popup.locator('#select-focusLockUnlockType').inputValue(), 'strict', 'Expired trial preserves Free Forever Strict Focus Lock unlock method');
-    assert.equal(await popup.locator('#row-focusLockStrictNotice').isVisible(), true, 'Expired trial continues showing Strict Lock info notice');
-    assert.match(await popup.locator('.schedule-mode-badge').first().textContent(), /Paused/i, 'Expired trial marks study_allowlist schedule as paused');
-    assert.match(await popup.locator('#stats-limit-label').textContent(), /60m/, 'Watch bar falls back to 60m Daily Limit after trial expiry');
-    console.log('PASS: post-trial downgrade falls back UI & enforcement to Free Forever cleanly');
+    if (isPreviewOpen) {
+      await popup.waitForFunction(() => document.getElementById('hd-pro-text')?.textContent === 'BETA');
+      await popup.locator('#tab-btn-focus').click();
+      assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), true, 'Open Preview keeps Study exemption active');
+      assert.equal(await popup.locator('#row-leisure-cap').isVisible(), true, 'Open Preview keeps leisure cap row visible');
+      assert.equal(await popup.locator('#toggle-intentGateEnabled').isChecked(), true, 'Open Preview keeps Intent Gate active');
+      assert.match(await popup.locator('#stats-limit-label').textContent(), /15m/, 'Open Preview keeps 15m leisure limit');
+      console.log('PASS: Open Pro Preview keeps Pro tools unlocked regardless of proTrial storage');
+    } else {
+      await popup.waitForFunction(() => document.getElementById('hd-pro-text')?.textContent === 'UPGRADE');
+      await popup.locator('#tab-btn-focus').click();
+      assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), false, 'Expired trial unchecks Study exemption UI');
+      assert.equal(await popup.locator('#row-leisure-cap').isVisible(), false, 'Expired trial hides leisure cap row');
+      assert.equal(await popup.locator('#toggle-intentGateEnabled').isChecked(), false, 'Expired trial unchecks Intent Gate toggle');
+      assert.equal(await popup.locator('#select-focusLockUnlockType').inputValue(), 'strict', 'Expired trial preserves Free Forever Strict Focus Lock unlock method');
+      assert.equal(await popup.locator('#row-focusLockStrictNotice').isVisible(), true, 'Expired trial continues showing Strict Lock info notice');
+      assert.match(await popup.locator('.schedule-mode-badge').first().textContent(), /Paused/i, 'Expired trial marks study_allowlist schedule as paused');
+      assert.match(await popup.locator('#stats-limit-label').textContent(), /60m/, 'Watch bar falls back to 60m Daily Limit after trial expiry');
+      console.log('PASS: post-trial downgrade falls back UI & enforcement to Free Forever cleanly');
+    }
 
     // 8. Always-enabled Reset Hour, Free Schedule Presets & Stats Manual Tagger at 320px/540px
     await worker.evaluate(async () => {

@@ -2,8 +2,8 @@
 
 ## Ready in Repository
 - [x] WebExtension Manifest V3 configured in `manifest.json` with Gecko ID (`intentional-yt@intentional-yt.local`).
-- [x] No remote code loading, analytics, or telemetry. The only external API request is optional user-initiated Pro license key verification against `https://live.dodopayments.com/licenses/*`.
-- [x] Firefox `data_collection_permissions` declares `"required": ["authenticationInfo"]` for user-entered Pro license key tokens.
+- [x] No remote code loading, analytics, or telemetry. While `PRO_PREVIEW_OPEN` is enabled in `utils/licensing.js`, zero external network requests are made. (When paid licensing launches later, optional user-initiated Pro license verification uses `https://live.dodopayments.com/licenses/*`.)
+- [x] Firefox `data_collection_permissions` declares `"required": ["none"]` during Open Pro Preview (flip to `["authenticationInfo"]` when Dodo license key activation is enabled).
 - [x] No eval or inline script execution.
 - [x] Complete local storage privacy policy in `PRIVACY.md` (publicly accessible at https://raw.githubusercontent.com/manasdotio/intentional-yt/main/PRIVACY.md).
 - [x] Full icon set provided in `icons/` (16, 32, 48, 128, 512px).
@@ -24,7 +24,7 @@
    - **Category**: Privacy & Security / Photos, Music & Videos / Productivity.
    - **Reviewer notes**:
      - *Only executes on `youtube.com` and `m.youtube.com`, explicitly excluding `music.youtube.com`.*
-     - *All user settings and daily watch-time metrics are stored strictly in `browser.storage.local` with zero telemetry. Only user-entered Pro license keys are sent to `https://live.dodopayments.com/licenses/*` for activation, 24-hour validation, or deactivation.*
+     - *All user settings and daily watch-time metrics are stored strictly in `browser.storage.local` with zero telemetry and zero external network requests during Open Pro Preview.*
 
 ## License transition
 

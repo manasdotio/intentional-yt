@@ -8,9 +8,9 @@ Intentional YT stores settings, channel and keyword filters, schedules, Focus Lo
 
 ## Optional Pro licensing & payments
 
-Free users and users on the automatic 7-day local trial never trigger any external network requests from the extension.
+During the current Open Pro Preview, all Pro guardrails are unlocked locally with zero external network requests or license key checks.
 
-Purchases of Intentional YT Lifetime Pro are processed by Dodo Payments (Merchant of Record), which handles payment processing, tax calculation, and license email delivery under its own privacy policy. Only if you choose to enter a Pro license key in the extension does Intentional YT send your license key, instance ID, and a generic browser label (`Chrome`, `Edge`, or `Firefox`) to `https://live.dodopayments.com/licenses/*` to activate, periodically re-validate (at most once every 24 hours, with a 30-day offline grace period), or deactivate that device slot. No YouTube browsing activity, watch-time totals, or extension settings are ever included.
+When optional paid licensing launches later, free users and users on the automatic 7-day local trial will continue to trigger zero external network requests from the extension. Purchases of Intentional YT Lifetime Pro will be processed by Dodo Payments (Merchant of Record), which handles payment processing, tax calculation, and license email delivery under its own privacy policy, and only user-entered Pro license keys (plus instance ID and a generic browser label: `Chrome`, `Edge`, or `Firefox`) would be sent to `https://live.dodopayments.com/licenses/*`. No YouTube browsing activity, watch-time totals, or extension settings ever leave your device.
 
 ## What the extension reads
 

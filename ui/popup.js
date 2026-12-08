@@ -1864,6 +1864,7 @@ async function renderProState() {
     const lic = await IYT_Licensing.getLicense();
     const isPro = Boolean(lic.isPro);
     const isTrial = Boolean(lic.isTrial);
+    const isPreview = Boolean(lic.isPreview);
     const isMember = isPro && !isTrial;
     const daysLeft = Number.isFinite(lic.daysLeft) ? lic.daysLeft : 7;
 
@@ -1873,7 +1874,7 @@ async function renderProState() {
       renderAll(_s, { skipPro: true });
     }
 
-    if (!skipValidate && lic.provider === 'dodopayments' && typeof IYT_Licensing.validate === 'function') {
+    if (!skipValidate && !isPreview && lic.provider === 'dodopayments' && typeof IYT_Licensing.validate === 'function') {
       IYT_Licensing.validate().then((res) => {
         if (res && res.revoked) renderProState({ skipValidate: true }).catch(() => {});
       }).catch(() => {});
@@ -1882,6 +1883,7 @@ async function renderProState() {
     if (typeof document !== 'undefined' && document.body?.classList) {
       document.body.classList.toggle('is-pro-user', isPro);
       document.body.classList.toggle('is-trial-user', isTrial);
+      document.body.classList.toggle('is-preview-user', isPreview);
     }
 
     // Visual lock state on Pro analytics buttons/cards for non-Pro users
@@ -1916,9 +1918,13 @@ async function renderProState() {
     if (headerPill) {
       headerPill.classList.toggle('is-pro', isPro);
       headerPill.classList.toggle('is-trial', isTrial);
+      headerPill.classList.toggle('is-preview', isPreview);
       if (isTrial) {
         headerPill.title = `Intentional YT 7-Day Pro Trial (${daysLeft}d left) · Core blockers stay Free Forever`;
         if (headerText) headerText.textContent = `TRIAL · ${daysLeft}D`;
+      } else if (isPreview) {
+        headerPill.title = 'Open Pro Preview · Upcoming Pro tools unlocked free while in beta';
+        if (headerText) headerText.textContent = 'BETA';
       } else if (isPro) {
         headerPill.title = 'Intentional YT Lifetime Pro Active';
         if (headerText) headerText.textContent = 'PRO';
@@ -1934,9 +1940,13 @@ async function renderProState() {
     if (sidebarBtn) {
       sidebarBtn.classList.toggle('is-pro', isPro);
       sidebarBtn.classList.toggle('is-trial', isTrial);
+      sidebarBtn.classList.toggle('is-preview', isPreview);
       if (isTrial) {
         sidebarBtn.title = `Intentional YT 7-Day Free Trial (${daysLeft}d left)`;
         if (sidebarText) sidebarText.textContent = `Trial (${daysLeft}d)`;
+      } else if (isPreview) {
+        sidebarBtn.title = 'Open Pro Preview Active';
+        if (sidebarText) sidebarText.textContent = 'Beta';
       } else if (isPro) {
         sidebarBtn.title = 'Intentional YT Lifetime Pro Active';
         if (sidebarText) sidebarText.textContent = 'Pro';
@@ -1955,8 +1965,11 @@ async function renderProState() {
     if (settingsBadge) {
       settingsBadge.classList.toggle('is-pro', isPro);
       settingsBadge.classList.toggle('is-trial', isTrial);
+      settingsBadge.classList.toggle('is-preview', isPreview);
       if (isTrial) {
         settingsBadge.textContent = `7-Day Trial (${daysLeft}d left)`;
+      } else if (isPreview) {
+        settingsBadge.textContent = 'Free Beta';
       } else if (isPro) {
         settingsBadge.textContent = 'Lifetime';
       } else {
@@ -1966,6 +1979,8 @@ async function renderProState() {
     if (settingsSub) {
       if (isTrial) {
         settingsSub.textContent = 'All Pro features active on this device · Zero card required · Falls back to Free Forever after trial';
+      } else if (isPreview) {
+        settingsSub.textContent = 'All upcoming Pro guardrails unlocked free during Open Preview · 100% local';
       } else if (isPro) {
         settingsSub.textContent = last4
           ? `Lifetime license active on this device · Key ••••-${last4} · 100% local`
@@ -1975,13 +1990,16 @@ async function renderProState() {
       }
     }
 
-    // 4. Pro Modal State: Member Workspace (Paid Lifetime) vs Upgrade Sheet (Trial / Free)
+    // 4. Pro Modal State: Member Workspace (Paid Lifetime / Open Preview) vs Upgrade Sheet (Trial / Free)
     const modal = $('modal-pro-license');
     const memberWorkspace = $('pro-member-workspace');
     const upgradeSection = $('pro-upgrade-section');
     const modalSubtitle = $('pro-modal-subtitle');
     const dismissBtn = $('btn-dismiss-pro-modal');
-    if (modal?.classList) modal.classList.toggle('is-member-view', isMember);
+    if (modal?.classList) {
+      modal.classList.toggle('is-member-view', isMember);
+      modal.classList.toggle('is-preview-view', isPreview);
+    }
     if (memberWorkspace) memberWorkspace.style.display = isMember ? 'flex' : 'none';
     if (upgradeSection) upgradeSection.style.display = isMember ? 'none' : 'flex';
     if (dismissBtn) dismissBtn.textContent = isMember ? 'Done' : 'Close';
@@ -2032,29 +2050,41 @@ async function renderProState() {
     }
 
     if (modalStatusPill) {
-      modalStatusPill.textContent = isTrial ? `${daysLeft}-DAY TRIAL ACTIVE` : (isPro ? 'LIFETIME' : 'LIFETIME ACCESS');
+      modalStatusPill.textContent = isTrial
+        ? `${daysLeft}-DAY TRIAL ACTIVE`
+        : (isPreview ? 'BETA PREVIEW' : (isPro ? 'LIFETIME' : 'LIFETIME ACCESS'));
       modalStatusPill.classList.toggle('is-trial', isTrial);
-      modalStatusPill.classList.toggle('is-member', isMember);
+      modalStatusPill.classList.toggle('is-preview', isPreview);
+      modalStatusPill.classList.toggle('is-member', isMember && !isPreview);
     }
 
     if (modalSubtitle) {
       if (isTrial) modalSubtitle.textContent = '7-day trial · All guardrails & study insights unlocked';
+      else if (isPreview) modalSubtitle.textContent = 'Free beta access · Help test upcoming Pro guardrails locally';
       else if (isMember) modalSubtitle.textContent = 'All Pro guardrails unlocked · 100% local on this device';
       else modalSubtitle.textContent = 'One-time upgrade · Focus guardrails & study insights';
     }
 
     if (isMember) {
+      const memberStateLabel = $('pro-member-state-label');
       const providerEl = $('pro-member-provider');
       const protectionsEl = $('pro-member-protections');
       const todayEl = $('pro-member-today');
       const streakEl = $('pro-member-streak');
       const keyMetaEl = $('pro-member-key-meta');
       const deviceMetaEl = $('pro-member-device-meta');
+      const feedbackSepEl = $('pro-preview-feedback-sep');
+      const feedbackLinkEl = $('pro-preview-feedback-link');
 
+      if (memberStateLabel) {
+        memberStateLabel.textContent = isPreview ? 'Open Pro Preview Active' : 'Lifetime License Active';
+      }
       if (providerEl) {
-        providerEl.textContent = lic.provider === 'dodopayments'
-          ? 'Verified · 30d grace'
-          : (lic.provider === 'dev' ? 'Developer License' : 'Offline License');
+        providerEl.textContent = isPreview
+          ? 'Free Beta'
+          : (lic.provider === 'dodopayments'
+            ? 'Verified · 30d grace'
+            : (lic.provider === 'dev' ? 'Developer License' : 'Offline License'));
       }
       if (protectionsEl) protectionsEl.textContent = `${activeProtections} active`;
       if (todayEl) todayEl.textContent = fmtTime(todaySecs);
@@ -2112,18 +2142,26 @@ async function renderProState() {
       }
 
       if (keyMetaEl) {
-        keyMetaEl.textContent = last4 ? `Key ••••-••••-${last4}` : 'Local License';
+        keyMetaEl.textContent = isPreview
+          ? 'Open Preview (No key needed)'
+          : (last4 ? `Key ••••-••••-${last4}` : 'Local License');
       }
       if (deviceMetaEl) {
-        const parts = [];
-        if (lic.provider === 'dodopayments') parts.push('Chrome/Edge/Firefox slot');
-        if (Number.isFinite(lic.activatedAt) && typeof Intl !== 'undefined') {
-          try {
-            parts.push('Since ' + new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(lic.activatedAt)));
-          } catch (_) {}
+        if (isPreview) {
+          deviceMetaEl.textContent = '100% local · Pricing launches later';
+        } else {
+          const parts = [];
+          if (lic.provider === 'dodopayments') parts.push('Chrome/Edge/Firefox slot');
+          if (Number.isFinite(lic.activatedAt) && typeof Intl !== 'undefined') {
+            try {
+              parts.push('Since ' + new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(lic.activatedAt)));
+            } catch (_) {}
+          }
+          deviceMetaEl.textContent = parts.length ? parts.join(' · ') : '100% local on this device';
         }
-        deviceMetaEl.textContent = parts.length ? parts.join(' · ') : '100% local on this device';
       }
+      if (feedbackSepEl) feedbackSepEl.style.display = isPreview ? 'inline' : 'none';
+      if (feedbackLinkEl) feedbackLinkEl.style.display = isPreview ? 'inline' : 'none';
 
       if (typeof browser !== 'undefined' && browser?.storage?.local?.get) {
         browser.storage.local.get('analytics').then((stored) => {
@@ -2156,6 +2194,10 @@ async function renderProState() {
       if (entryWrap) entryWrap.style.display = 'flex';
       if (buyBtnTitle) buyBtnTitle.textContent = 'Lock In Lifetime Pro';
       if (buyBtnSub) buyBtnSub.textContent = 'One-time payment · Own forever · Instant activation';
+      if (deactivateBtn) deactivateBtn.style.display = 'none';
+    } else if (isPreview) {
+      if (activeBanner) activeBanner.style.display = 'none';
+      if (entryWrap) entryWrap.style.display = 'none';
       if (deactivateBtn) deactivateBtn.style.display = 'none';
     } else if (isPro) {
       if (activeBanner) {

@@ -2368,9 +2368,46 @@ test('first-run zero setup blocking and 3-bullet pro paywall UX', async () => {
   assert.ok(popupJs.includes('.badge-pro-micro'), 'popup.js handles delegated clicks on pro badges');
 });
 
+test('open Pro preview unlocks Pro without starting proTrial or calling external APIs', async () => {
+  let networkCalls = 0;
+  const env = store();
+  env.context.fetch = async () => {
+    networkCalls++;
+    throw new Error('Must not make network requests during Open Preview');
+  };
+  vm.runInContext(source('utils/licensing.js'), env.context);
+  const licensing = env.context.IYT_Licensing;
+
+  assert.equal(licensing.isPreviewOpen(), true, 'PRO_PREVIEW_OPEN is enabled');
+  const lic = await licensing.getLicense();
+  assert.equal(lic.isPro, true, 'Pro features are unlocked in preview');
+  assert.equal(lic.isTrial, false, 'preview does not start a countdown trial');
+  assert.equal(lic.isPreview, true, 'license marks isPreview=true');
+  assert.equal(lic.provider, 'preview', 'provider is preview');
+  assert.equal(env.state.proTrial, undefined, 'does not persist or consume proTrial');
+  assert.equal(await licensing.isPro(), true, 'isPro() returns true');
+
+  const valRes = await licensing.validate({ force: true });
+  assert.equal(valRes.valid, true);
+  assert.equal(valRes.skipped, true);
+  assert.equal(valRes.preview, true);
+
+  await assert.rejects(() => licensing.activate('550e8400-e29b-41d4-a716-446655440000'), /Open Preview/);
+  assert.equal(networkCalls, 0, 'zero external fetch calls during Open Preview');
+
+  const manifest = JSON.parse(source('manifest.json'));
+  assert.deepEqual(manifest.browser_specific_settings.gecko.data_collection_permissions.required, ['none']);
+
+  for (const file of ['ui/popup.html', 'ui/options.html', 'ui/welcome.html']) {
+    const html = source(file);
+    assert.ok(html.includes('Open Preview'), `${file} communicates Open Preview`);
+  }
+});
+
 test('automatic 7-day pro trial (reverse trial) and lifetime licensing engine', async () => {
   const env = store();
-  vm.runInContext(source('utils/licensing.js'), env.context);
+  const paidModeSrc = source('utils/licensing.js').replace('const PRO_PREVIEW_OPEN = true;', 'const PRO_PREVIEW_OPEN = false;');
+  vm.runInContext(paidModeSrc, env.context);
   const licensing = env.context.IYT_Licensing;
 
   // 1. Fresh Install: Automatic 7-day Pro trial is initialized
@@ -3415,7 +3452,8 @@ test('licensing rejects trivial fake keys, validates Dodo API + grace + legacy I
   }
 
   const env = store();
-  vm.runInContext(source('utils/licensing.js'), env.context);
+  const paidModeSrc = source('utils/licensing.js').replace('const PRO_PREVIEW_OPEN = true;', 'const PRO_PREVIEW_OPEN = false;');
+  vm.runInContext(paidModeSrc, env.context);
   const lic = env.context.IYT_Licensing;
 
   for (const fakeKey of ['12345678', 'aaaaaaaa', 'free-pro', 'IYT-ABCD-EFGH-0000', 'short']) {
@@ -3454,7 +3492,7 @@ test('licensing rejects trivial fake keys, validates Dodo API + grace + legacy I
     if (handler instanceof Error) throw handler;
     return { ok: handler.ok, status: handler.status, async json() { return handler.data; } };
   };
-  vm.runInContext(source('utils/licensing.js'), dodoEnv.context);
+  vm.runInContext(paidModeSrc, dodoEnv.context);
   const dodoLic = dodoEnv.context.IYT_Licensing;
 
   await dodoLic.setEnvironment('test_mode');
@@ -3539,10 +3577,11 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
     'btn-header-pro', 'hd-pro-text', 'btn-sidebar-pro', 'sidebar-pro-text',
     'settings-pro-badge', 'settings-pro-sub', 'modal-pro-license',
     'pro-member-workspace', 'pro-upgrade-section', 'pro-modal-subtitle',
-    'pro-member-provider', 'pro-member-protections', 'pro-member-today',
+    'pro-member-state-label', 'pro-member-provider', 'pro-member-protections', 'pro-member-today',
     'pro-member-streak', 'pro-status-intent', 'pro-status-study',
     'pro-status-appearance', 'pro-status-analytics', 'pro-member-key-meta',
-    'pro-member-device-meta', 'btn-dismiss-pro-modal',
+    'pro-member-device-meta', 'pro-preview-feedback-sep', 'pro-preview-feedback-link',
+    'btn-dismiss-pro-modal',
     'pro-active-banner', 'pro-active-title', 'pro-personal-proof',
     'pro-active-masked-key', 'pro-license-entry-wrap', 'btn-deactivate-license',
     'pro-modal-status-pill', 'pro-buy-btn-title', 'pro-buy-btn-sub',
@@ -3633,6 +3672,34 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   assert.equal(nodes.get('stats-kpi-focus-score').textContent, 'Pro');
   assert.ok(source('ui/popup.html').includes('id="stats-channels-pro-gate"'));
   assert.ok(source('styles/popup.css').includes('body:not(.is-pro-user) #stats-fs-meter-box'));
+
+  // 4. Open Pro Preview state (Free Beta workspace, BETA badge, micro badges stay visible, no deactivate/buy UI)
+  currentLicense = {
+    isPro: true,
+    isTrial: false,
+    isPreview: true,
+    trialExpired: false,
+    provider: 'preview',
+    plan: 'preview',
+    licenseKey: null
+  };
+  await ctx.renderProState();
+  assert.equal(nodes.get('hd-pro-text').textContent, 'BETA');
+  assert.equal(nodes.get('settings-pro-badge').textContent, 'Free Beta');
+  assert.equal(nodes.get('pro-modal-status-pill').textContent, 'BETA PREVIEW');
+  assert.equal(nodes.get('pro-member-state-label').textContent, 'Open Pro Preview Active');
+  assert.equal(nodes.get('pro-member-provider').textContent, 'Free Beta');
+  assert.equal(nodes.get('pro-member-key-meta').textContent, 'Open Preview (No key needed)');
+  assert.equal(bodyEl.classList.contains('is-pro-user'), true);
+  assert.equal(bodyEl.classList.contains('is-preview-user'), true);
+  assert.equal(bodyEl.classList.contains('is-trial-user'), false);
+  assert.equal(nodes.get('modal-pro-license').classList.contains('is-member-view'), true);
+  assert.equal(nodes.get('modal-pro-license').classList.contains('is-preview-view'), true);
+  assert.equal(nodes.get('pro-member-workspace').style.display, 'flex');
+  assert.equal(nodes.get('pro-upgrade-section').style.display, 'none');
+  assert.equal(nodes.get('btn-deactivate-license').style.display, 'none');
+  assert.equal(nodes.get('pro-preview-feedback-link').style.display, 'inline');
+  assert.ok(source('styles/popup.css').includes('body.is-pro-user:not(.is-trial-user):not(.is-preview-user) .badge-pro-micro'));
 });
 
 test('exemptStudyChannels lets Pro Study-tagged channels bypass daily limit without counting leisure time & respects Focus Lock', async () => {

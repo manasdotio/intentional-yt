@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useTheme } from '../context/ThemeContext'
-import { APP_CONFIG } from '../config/constants'
+import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 import { InstallButton, InstallOptions } from './InstallActions'
 
 export default function Navbar() {
@@ -65,7 +65,7 @@ export default function Navbar() {
           <Link href="/#demo" className="nav-link">Demo</Link>
           <Link href="/#features" className="nav-link">Features</Link>
           <Link href="/tools" className="nav-link">Free Tools</Link>
-          <Link href="/pro" className="nav-link">Pro</Link>
+          <Link href="/pro" className="nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Pro' : 'Pro Beta'}</Link>
           <Link href="/blog" className="nav-link">Blog</Link>
           <Link href="/#faq" className="nav-link">FAQ</Link>
         </div>
@@ -172,7 +172,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <span className="mobile-nav-icon">✨</span>
-                <span className="mobile-nav-text">Lifetime Pro ($14.99)</span>
+                <span className="mobile-nav-text">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Preview (Free Beta)'}</span>
               </Link>
               <Link 
                 href="/blog" 

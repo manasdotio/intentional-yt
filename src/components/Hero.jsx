@@ -2,7 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import { InstallButton, InstallOptions } from './InstallActions'
 import HeroShowcase from './HeroShowcase'
-import { APP_CONFIG } from '../config/constants'
+import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 
 export default function Hero() {
   return (
@@ -41,7 +41,7 @@ export default function Hero() {
             <span>0% telemetry</span>
           </li>
           <li className="hero-scan-chip">
-            <Link href="/pro">Optional Pro ($14.99 once)</Link>
+            <Link href="/pro">{IS_LIVE_PRO_CHECKOUT ? 'Optional Pro ($14.99 once)' : 'Pro Preview (Free Beta)'}</Link>
           </li>
         </ul>
       </div>

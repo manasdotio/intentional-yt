@@ -1,4 +1,4 @@
-import { APP_CONFIG } from '@/src/config/constants'
+import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT } from '@/src/config/constants'
 import { SITE_URL } from '@/src/config/seo'
 import { faqItems } from '@/src/components/Faq'
 import { getAllPosts } from '@/src/utils/blog'
@@ -26,7 +26,9 @@ Developer: manasdotio
 ## Product and pricing
 
 - [Product, interactive demo, features, and FAQ](${SITE_URL}/): Free Forever core browser extension with local settings and no account required.
-- [Intentional YT Lifetime Pro](${SITE_URL}/pro): Optional one-time $14.99 upgrade via Dodo Payments (automatic 7-day local trial included, no card required) unlocking Mindful Intent Gate, Study-exempt daily limit & Study allowlist schedules, One-Video focus sessions, Strict/Phrase Focus Lock unlocks, and Busiest Hours / CSV & JSON analytics export.
+- [Intentional YT Pro](${SITE_URL}/pro): ${IS_LIVE_PRO_CHECKOUT
+  ? 'Optional one-time $14.99 upgrade via Dodo Payments (automatic 7-day local trial included, no card required) unlocking Mindful Intent Gate, Study-exempt daily limit & Study allowlist schedules, One-Video focus sessions, Strict/Phrase Focus Lock unlocks, and Busiest Hours / CSV & JSON analytics export.'
+  : 'Open Pro Preview (currently unlocked free during beta with zero external network requests) featuring Mindful Intent Gate, Study-exempt daily limit & Study allowlist schedules, One-Video focus sessions, Deep Insights & CSV/JSON export, and Calm YouTube Themes.'}
 - [Curated YouTube Blocklists and Focus Tools](${SITE_URL}/tools): 1-click importable channel blocklists, clickbait keyword filters, study allowlists, and focus calculator.
 - [YouTube Drama and Brainrot Channel Blocklist](${SITE_URL}/tools/youtube-drama-blocklist): 80+ curated drama, reaction, and ragebait channels to purge from search and recommendations.
 - [YouTube Clickbait and Ragebait Keyword Filter List](${SITE_URL}/tools/youtube-clickbait-keywords): 60+ psychological trigger words to filter sensationalist titles.

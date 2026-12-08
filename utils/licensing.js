@@ -1,11 +1,14 @@
 /**
  * licensing.js — Intentional YT Pro Licensing Engine
- * Handles Dodo Payments license key activation, validation (with 30-day offline grace),
- * deactivation, reverse 7-day local trial in browser.storage.local['proTrial'],
+ * Supports an Open Pro Preview toggle (PRO_PREVIEW_OPEN) to unlock Pro guardrails
+ * free with zero external requests before pricing launches, plus Dodo Payments
+ * license key activation, validation (with 30-day offline grace), deactivation,
+ * reverse 7-day local trial in browser.storage.local['proTrial'],
  * and legacy/dev offline license support.
  *
- * Privacy: Only user-entered Pro license keys are transmitted to Dodo Payments
- * (live.dodopayments.com) for activation, periodic validation, or deactivation.
+ * Privacy: While PRO_PREVIEW_OPEN is true, zero license network requests occur.
+ * When paid licensing is enabled, only user-entered Pro license keys are sent to
+ * Dodo Payments (live.dodopayments.com) for activation, validation, or deactivation.
  */
 
 'use strict';
@@ -13,6 +16,8 @@
 var browser = globalThis.browser || globalThis.chrome;
 
 const IYT_Licensing = (() => {
+  // Set to false when Dodo Payments checkout and 7-day reverse trial launch.
+  const PRO_PREVIEW_OPEN = true;
   const STORAGE_KEY = 'proLicense';
   const TRIAL_KEY = 'proTrial';
   const ENV_STORAGE_KEY = 'dodoLicenseEnv';
@@ -112,6 +117,25 @@ const IYT_Licensing = (() => {
 
   /** Get current license & trial info from storage */
   async function getLicense() {
+    if (PRO_PREVIEW_OPEN) {
+      return {
+        isPro: true,
+        isTrial: false,
+        isPreview: true,
+        trialExpired: false,
+        graceExpired: false,
+        daysLeft: null,
+        trialEndsAt: null,
+        licenseKey: null,
+        instanceId: null,
+        provider: 'preview',
+        environment: null,
+        plan: 'preview',
+        activatedAt: null,
+        lastValidatedAt: null
+      };
+    }
+
     try {
       const stored = await browser.storage.local.get([STORAGE_KEY, TRIAL_KEY]);
       const now = Date.now();
@@ -127,6 +151,7 @@ const IYT_Licensing = (() => {
             return {
               isPro: false,
               isTrial: false,
+              isPreview: false,
               trialExpired: true,
               graceExpired: true,
               daysLeft: 0,
@@ -145,6 +170,7 @@ const IYT_Licensing = (() => {
         return {
           isPro: true,
           isTrial: false,
+          isPreview: false,
           trialExpired: false,
           graceExpired: false,
           daysLeft: null,
@@ -177,6 +203,7 @@ const IYT_Licensing = (() => {
         return {
           isPro: true,
           isTrial: true,
+          isPreview: false,
           trialExpired: false,
           graceExpired: false,
           daysLeft,
@@ -195,6 +222,7 @@ const IYT_Licensing = (() => {
       return {
         isPro: false,
         isTrial: false,
+        isPreview: false,
         trialExpired: true,
         graceExpired: false,
         daysLeft: 0,
@@ -212,6 +240,7 @@ const IYT_Licensing = (() => {
     return {
       isPro: false,
       isTrial: false,
+      isPreview: false,
       trialExpired: false,
       graceExpired: false,
       daysLeft: 0,
@@ -228,8 +257,13 @@ const IYT_Licensing = (() => {
 
   /** Quick boolean check */
   async function isPro() {
+    if (PRO_PREVIEW_OPEN) return true;
     const lic = await getLicense();
     return Boolean(lic.isPro);
+  }
+
+  function isPreviewOpen() {
+    return PRO_PREVIEW_OPEN;
   }
 
   /**
@@ -238,6 +272,9 @@ const IYT_Licensing = (() => {
    * and offline developer/reviewer test keys.
    */
   async function activate(rawKey) {
+    if (PRO_PREVIEW_OPEN) {
+      throw new Error('All Pro features are unlocked free during Open Preview — no license key required.');
+    }
     if (!rawKey || typeof rawKey !== 'string') {
       throw new Error('Please enter a valid license key.');
     }
@@ -339,6 +376,9 @@ const IYT_Licensing = (() => {
    * and preserves a 30-day offline grace period on network failures.
    */
   async function validate({ force = false } = {}) {
+    if (PRO_PREVIEW_OPEN) {
+      return { valid: true, skipped: true, preview: true };
+    }
     if (_validateInFlight) return _validateInFlight;
 
     _validateInFlight = (async () => {
@@ -395,6 +435,9 @@ const IYT_Licensing = (() => {
 
   /** Deactivate license (freeing the Dodo Payments device slot when online) */
   async function deactivate({ forceLocal = false } = {}) {
+    if (PRO_PREVIEW_OPEN) {
+      return { success: true, preview: true };
+    }
     let lic = null;
     try {
       const stored = await browser.storage.local.get(STORAGE_KEY);
@@ -424,6 +467,7 @@ const IYT_Licensing = (() => {
   return {
     getLicense,
     isPro,
+    isPreviewOpen,
     activate,
     validate,
     deactivate,

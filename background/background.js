@@ -108,6 +108,10 @@ browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
 async function ensureLicenseAlarm() {
   try {
     if (!browser.alarms?.get || !browser.alarms?.create) return;
+    if (typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPreviewOpen === 'function' && IYT_Licensing.isPreviewOpen()) {
+      await browser.alarms.clear?.(LICENSE_CHECK);
+      return;
+    }
     const existing = await browser.alarms.get(LICENSE_CHECK);
     if (!existing) await browser.alarms.create(LICENSE_CHECK, { periodInMinutes: 720 });
   } catch (_) {}
@@ -116,7 +120,9 @@ ensureLicenseAlarm();
 
 browser.alarms.onAlarm.addListener(alarm => {
   if (alarm?.name === LICENSE_CHECK) {
-    if (typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.validate === 'function') {
+    if (typeof IYT_Licensing !== 'undefined'
+        && !(typeof IYT_Licensing.isPreviewOpen === 'function' && IYT_Licensing.isPreviewOpen())
+        && typeof IYT_Licensing.validate === 'function') {
       IYT_Licensing.validate().catch(() => {});
     }
     return;

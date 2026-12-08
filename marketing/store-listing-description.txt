@@ -22,7 +22,7 @@ SOURCE AVAILABLE
 Source can be inspected under the project license. Redistribution, sale and competing derivatives of newly covered material require permission. Earlier MIT permissions remain unchanged.
 
 PRIVATE AND LOCAL
-No account is required. Extension settings, blocklists, and watch-time counters stay in your browser with zero telemetry or usage tracking. Core distraction blockers are free forever; every install includes an automatic 7-day local Pro trial (no card required), and optional Lifetime Pro license keys are verified via Dodo Payments.
+No account is required. Extension settings, blocklists, and watch-time counters stay in your browser with zero telemetry or usage tracking. Core distraction blockers are free forever, and upcoming Pro guardrails are unlocked free during the current Open Pro Preview with zero external network requests.
 
 COMMON QUESTIONS
 

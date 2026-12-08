@@ -32,7 +32,7 @@ Traditional YouTube blockers either rely on rigid "all-or-nothing" blockers or s
 12. **Pro Analytics & Learning Dashboard**: 3-KPI Overview Grid (Focus Streak, Daily Average, Learning Share), Segmented Activity Trends (7-Day Playback chart vs. 24-Hour Busiest Viewing Hours heatmap with 1-click schedule prefill), Channel Focus card with Study/Leisure tagging, and 1-click CSV/JSON export.
 13. **Modern 6-Tab Popup & Full-Screen Options**: Clean sidebar navigation (**Block**, **Filters**, **Focus**, **Stats**, **Settings**, **About**), live search across all toggles, persistent 42px bottom watch bar, and a dedicated full-screen options tab.
 14. **100% Local Privacy (0% Telemetry)**: Zero remote analytics, zero tracking pixels, zero external network requests. All preferences and playback metrics stay strictly sandboxed in `browser.storage.local`.
-15. **Automatic 7-Day Reverse Trial**: New installations receive full Pro access for 7 days with zero signup required, falling back gracefully to Free Forever with 100% of core blocking intact.
+15. **Open Pro Preview (Beta)**: While pricing is disabled (`PRO_PREVIEW_OPEN = true`), upcoming Pro guardrails are unlocked free for testing and feedback with zero external network requests. Core distraction blocking remains Free Forever.
 
 ---
 
@@ -122,7 +122,7 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
   - *Focus Streaks*: Tracks consecutive days where watch time stayed below the daily limit (or under 30 minutes if no limit is configured).
 - **Study Schedules**: Time-windowed Study Allowlist mode keeping Study-tagged channels visible while hiding distractions.
 - **Data Export**: 1-click export of complete watch history to CSV or JSON.
-- **Reverse Trial Engine**: 7-day automatic Pro trial starts upon first run without payment details or registration. Once expired, the extension reverts to Free Forever with zero interruption to core distraction-blocking features.
+- **Open Preview / Trial Engine**: During Open Pro Preview (`PRO_PREVIEW_OPEN = true`), Pro features are unlocked free with zero external requests and without consuming users' future 7-day reverse trial. When pricing launches later (`PRO_PREVIEW_OPEN = false`), new installs receive a 7-day automatic trial before reverting gracefully to Free Forever.
 - **Features That Are Always Free**: Watch history, Focus streaks, Focus Lock (PIN mode), Channel/Keyword blocklists and allowlists, custom schedules, 1-click Schedule Profiles (Deep Work, Evening Wind-Down, Night Lockdown), and JSON settings backup/restore.
 
 ### 9. Channel & Keyword Filtering (Filters Tab)

@@ -2,7 +2,7 @@
 
 import React from 'react'
 import Link from 'next/link'
-import { APP_CONFIG } from '../config/constants'
+import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 
 export default function Footer() {
   const currentYear = new Date().getFullYear()
@@ -34,7 +34,7 @@ export default function Footer() {
             <li><Link href="/#demo" className="footer-nav-link">Interactive Demo</Link></li>
             <li><Link href="/#features" className="footer-nav-link">Core Features</Link></li>
             <li><Link href="/tools" className="footer-nav-link">Free Curated Blocklists</Link></li>
-            <li><Link href="/pro" className="footer-nav-link">Lifetime Pro ($14.99)</Link></li>
+            <li><Link href="/pro" className="footer-nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Preview (Free Beta)'}</Link></li>
             <li><Link href="/blog/intentional-yt-vs-unhook-vs-untrap" className="footer-nav-link">Compare extensions</Link></li>
             <li><Link href="/#setup" className="footer-nav-link">How to set it up</Link></li>
             <li><Link href="/#faq" className="footer-nav-link">FAQ</Link></li>

@@ -38,6 +38,9 @@ export const APP_CONFIG = {
   }
 }
 
+export const IS_LIVE_PRO_CHECKOUT =
+  Boolean(dodoCheckoutBaseUrl) && dodoEnvironment === 'live_mode'
+
 export function getDodoCheckoutUrl() {
   if (!APP_CONFIG.dodoCheckoutBaseUrl) return ''
   try {

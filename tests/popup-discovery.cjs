@@ -107,24 +107,39 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.locator('#tab-btn-block').click();
     console.log('PASS invalid channel links never save; correction, valid channel links and duplicate handling work');
 
-    // Discoverable for free users; the start control opens the paid-feature explanation.
-    const trialSnapshot = await popup.evaluate(async () => {
-      const prev = await browser.storage.local.get('proTrial');
-      await browser.storage.local.set({ proTrial: { startedAt: Date.now() - 8 * 86400000, expiresAt: Date.now() - 86400000 } });
-      return prev;
-    });
+    // Discoverable for free users (or shows Beta Preview modal when Open Preview is active).
+    const isPreviewOpen = await popup.evaluate(() => typeof IYT_Licensing?.isPreviewOpen === 'function' && IYT_Licensing.isPreviewOpen());
+    if (isPreviewOpen) {
+      await popup.locator('#btn-header-pro').click();
+      await popup.locator('#modal-pro-license').waitFor({ state: 'visible' });
+      assert.equal(await popup.locator('#pro-member-workspace').isVisible(), true, 'Open Preview shows guardrail workspace');
+      await popup.locator('#btn-close-pro-modal').click();
+      await popup.locator('#modal-pro-license').waitFor({ state: 'hidden' });
+    } else {
+      const trialSnapshot = await popup.evaluate(async () => {
+        const prev = await browser.storage.local.get('proTrial');
+        await browser.storage.local.set({ proTrial: { startedAt: Date.now() - 8 * 86400000, expiresAt: Date.now() - 86400000 } });
+        return prev;
+      });
+      const videoBaselinePreview = await popup.evaluate(() => StorageManager.getSettings());
+      await popup.locator('#tab-btn-focus').click();
+      await popup.evaluate(() => {
+        const card=document.getElementById('btn-video-session-start').closest('.focus-section-card');
+        card.classList.remove('collapsed');card.querySelector('.focus-card-header')?.setAttribute('aria-expanded','true');
+      });
+      await popup.locator('#btn-video-session-start').press('Enter');
+      await popup.locator('#modal-pro-license').waitFor({state:'visible'});
+      await popup.locator('#input-license-key').press('Escape');
+      await popup.locator('#modal-pro-license').waitFor({state:'hidden'});
+      await popup.evaluate(prev => browser.storage.local.set(prev), trialSnapshot);
+      assert.deepEqual(await popup.evaluate(() => StorageManager.getSettings()),videoBaselinePreview,'free discovery never changes protections');
+    }
     const videoBaseline=await popup.evaluate(() => StorageManager.getSettings());
     await popup.locator('#tab-btn-focus').click();
     await popup.evaluate(() => {
       const card=document.getElementById('btn-video-session-start').closest('.focus-section-card');
       card.classList.remove('collapsed');card.querySelector('.focus-card-header')?.setAttribute('aria-expanded','true');
     });
-    await popup.locator('#btn-video-session-start').press('Enter');
-    await popup.locator('#modal-pro-license').waitFor({state:'visible'});
-    await popup.locator('#input-license-key').press('Escape');
-    await popup.locator('#modal-pro-license').waitFor({state:'hidden'});
-    await popup.evaluate(prev => browser.storage.local.set(prev), trialSnapshot);
-    assert.deepEqual(await popup.evaluate(() => StorageManager.getSettings()),videoBaseline,'free discovery never changes protections');
     for (const [reason,patch] of [
       ['off',{extensionEnabled:false}], ['snooze',{snoozeUntil:Date.now()+60000}],
       ['budget',{dailyLimit:{enabled:true,limitMinutes:1},stats:{...videoBaseline.stats,todayWatchSeconds:60}}],
