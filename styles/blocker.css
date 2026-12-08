@@ -676,6 +676,7 @@ html.iyt-no-thumbnails ytd-thumbnail .yt-core-image,
 html.iyt-no-thumbnails yt-thumbnail-view-model .yt-core-image,
 html.iyt-no-thumbnails .yt-thumbnail-view-model__image,
 html.iyt-no-thumbnails a.yt-lockup-view-model__content-image img,
+html.iyt-no-thumbnails .ytLockupViewModelContentImage img,
 html.iyt-no-thumbnails .ytp-cued-thumbnail-overlay-image {
   opacity: 0 !important;
   visibility: hidden !important;
@@ -697,7 +698,8 @@ html.iyt-no-thumbnails ytd-playlist-thumbnail,
 html.iyt-no-thumbnails yt-thumbnail-view-model,
 html.iyt-no-thumbnails #thumbnail,
 html.iyt-no-thumbnails a#thumbnail,
-html.iyt-no-thumbnails a.yt-lockup-view-model__content-image,
+html.iyt-no-thumbnails a.yt-lockup-view-model__content-image:not(:has(yt-thumbnail-view-model)),
+html.iyt-no-thumbnails .ytLockupViewModelContentImage:not(:has(yt-thumbnail-view-model)),
 html.iyt-no-thumbnails .ytp-cued-thumbnail-overlay {
   background-color: var(--yt-spec-badge-chip-background, #1e2029) !important;
   border-radius: 12px !important;
@@ -707,29 +709,57 @@ html.iyt-no-thumbnails .ytp-cued-thumbnail-overlay {
 }
 /* Keep inner anchor stretched to the 16:9 placeholder without extra descent gaps */
 html.iyt-no-thumbnails ytd-thumbnail a#thumbnail,
-html.iyt-no-thumbnails ytd-thumbnail #thumbnail {
+html.iyt-no-thumbnails ytd-thumbnail #thumbnail,
+html.iyt-no-thumbnails ytd-playlist-thumbnail a#thumbnail,
+html.iyt-no-thumbnails ytd-playlist-thumbnail #thumbnail {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
+}
+/* Normalize playlist stack wrappers so playlist cards match video card 16:9 dimensions */
+html.iyt-no-thumbnails yt-collections-stack,
+html.iyt-no-thumbnails yt-collections-stack > div,
+html.iyt-no-thumbnails yt-collections-stack yt-thumbnail-view-model {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  top: 0 !important;
+}
+html.iyt-no-thumbnails .collections-stack-wiz__collection-stack1,
+html.iyt-no-thumbnails .collections-stack-wiz__collection-stack2,
+html.iyt-no-thumbnails .yt-collections-stack__collection-stack1,
+html.iyt-no-thumbnails .yt-collections-stack__collection-stack2,
+html.iyt-no-thumbnails .ytCollectionsStackCollectionStack1,
+html.iyt-no-thumbnails .ytCollectionsStackCollectionStack2 {
+  display: none !important;
 }
 /* Prevent search result and list video cards from stretching thumbnail placeholders vertically */
 html.iyt-no-thumbnails ytd-video-renderer #dismissible,
 html.iyt-no-thumbnails ytd-compact-video-renderer #dismissible,
 html.iyt-no-thumbnails ytd-playlist-renderer #content,
-html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal {
+html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal,
+html.iyt-no-thumbnails .yt-lockup-view-model--horizontal,
+html.iyt-no-thumbnails .ytLockupViewModelHorizontal {
   align-items: flex-start !important;
 }
 html.iyt-no-thumbnails ytd-video-renderer ytd-thumbnail,
 html.iyt-no-thumbnails ytd-compact-video-renderer ytd-thumbnail,
+html.iyt-no-thumbnails ytd-playlist-renderer #content > a,
 html.iyt-no-thumbnails ytd-playlist-renderer ytd-playlist-thumbnail,
 html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal .yt-lockup-view-model-wiz__content-image,
 html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal a.yt-lockup-view-model__content-image,
-html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal yt-thumbnail-view-model {
+html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal yt-thumbnail-view-model,
+html.iyt-no-thumbnails .yt-lockup-view-model--horizontal .yt-lockup-view-model__content-image,
+html.iyt-no-thumbnails .yt-lockup-view-model--horizontal .ytLockupViewModelContentImage,
+html.iyt-no-thumbnails .yt-lockup-view-model--horizontal yt-thumbnail-view-model,
+html.iyt-no-thumbnails .ytLockupViewModelHorizontal .yt-lockup-view-model__content-image,
+html.iyt-no-thumbnails .ytLockupViewModelHorizontal .ytLockupViewModelContentImage,
+html.iyt-no-thumbnails .ytLockupViewModelHorizontal yt-thumbnail-view-model {
   aspect-ratio: 16 / 9 !important;
   align-self: flex-start !important;
   height: auto !important;
   max-height: 100% !important;
-  max-width: 360px !important;
 }
 /* Preserve 9:16 vertical ratio for Shorts placeholders when present */
 html.iyt-no-thumbnails ytd-reel-item-renderer ytd-thumbnail,
@@ -744,7 +774,8 @@ html.iyt-no-thumbnails .yt-lockup-view-model-wiz--vertical-reel {
 html.iyt-no-thumbnails ytd-thumbnail::after,
 html.iyt-no-thumbnails yt-thumbnail-view-model::after,
 html.iyt-no-thumbnails ytd-playlist-thumbnail::after,
-html.iyt-no-thumbnails a.yt-lockup-view-model__content-image::after {
+html.iyt-no-thumbnails a.yt-lockup-view-model__content-image:not(:has(yt-thumbnail-view-model))::after,
+html.iyt-no-thumbnails .ytLockupViewModelContentImage:not(:has(yt-thumbnail-view-model))::after {
   content: "";
   position: absolute;
   top: 50%;

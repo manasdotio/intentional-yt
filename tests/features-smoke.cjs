@@ -264,8 +264,8 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), false, 'Expired trial unchecks Study exemption UI');
     assert.equal(await popup.locator('#row-leisure-cap').isVisible(), false, 'Expired trial hides leisure cap row');
     assert.equal(await popup.locator('#toggle-intentGateEnabled').isChecked(), false, 'Expired trial unchecks Intent Gate toggle');
-    assert.equal(await popup.locator('#select-focusLockUnlockType').inputValue(), 'pin', 'Expired trial downgrades Focus Lock UI to 4-digit PIN');
-    assert.equal(await popup.locator('#focus-lock-pro-paused-note').isVisible(), true, 'Expired trial explains Strict Lock fallback');
+    assert.equal(await popup.locator('#select-focusLockUnlockType').inputValue(), 'strict', 'Expired trial preserves Free Forever Strict Focus Lock unlock method');
+    assert.equal(await popup.locator('#row-focusLockStrictNotice').isVisible(), true, 'Expired trial continues showing Strict Lock info notice');
     assert.match(await popup.locator('.schedule-mode-badge').first().textContent(), /Paused/i, 'Expired trial marks study_allowlist schedule as paused');
     assert.match(await popup.locator('#stats-limit-label').textContent(), /60m/, 'Watch bar falls back to 60m Daily Limit after trial expiry');
     console.log('PASS: post-trial downgrade falls back UI & enforcement to Free Forever cleanly');

@@ -19,6 +19,7 @@ const I18N = (() => {
   let _messageCatalog = null;    // Parsed messages.json for explicit language override
   let _fallbackCatalog = null;   // Parsed _locales/en/messages.json for missing key fallbacks
   const _catalogCache = new Map();
+  const _inflightCatalogs = new Map();
   let _contextInvalidated = false;
 
   // Supported languages sorted alphabetically by native name
@@ -60,50 +61,81 @@ const I18N = (() => {
     if (_catalogCache.has(lang)) {
       return _catalogCache.get(lang);
     }
+    if (_inflightCatalogs.has(lang)) {
+      return _inflightCatalogs.get(lang);
+    }
     const runtime = globalThis.browser?.runtime || globalThis.chrome?.runtime || (typeof browser !== 'undefined' ? browser?.runtime : null);
     if (!runtime?.sendMessage) {
       _contextInvalidated = true;
       return null;
     }
-    try {
-      const res = await runtime.sendMessage({ type: 'IYT_LOCALE', lang });
-      if (res?.ok && res.catalog) {
-        const json = res.catalog;
-        _catalogCache.set(lang, json);
-        return json;
+    const pending = (async () => {
+      try {
+        const res = await runtime.sendMessage({ type: 'IYT_LOCALE', lang });
+        if (res?.ok && res.catalog) {
+          const json = res.catalog;
+          _catalogCache.set(lang, json);
+          return json;
+        }
+      } catch (err) {
+        const errStr = String(err?.stack || err?.message || err || '');
+        if (/Extension context invalidated|Receiving end does not exist|Could not establish connection|sendMessage/i.test(errStr) || err?.code === 'CONTEXT_INVALIDATED' || (err instanceof TypeError) || err?.name === 'TypeError') {
+          _contextInvalidated = true;
+          return null;
+        }
+        console.warn(`[IYT] Could not fetch catalog for locale "${lang}":`, err);
+      } finally {
+        _inflightCatalogs.delete(lang);
       }
-    } catch (err) {
-      const errStr = String(err?.stack || err?.message || err || '');
-      if (/Extension context invalidated|Receiving end does not exist|Could not establish connection|sendMessage/i.test(errStr) || err?.code === 'CONTEXT_INVALIDATED' || (err instanceof TypeError) || err?.name === 'TypeError') {
-        _contextInvalidated = true;
-        return null;
+      return null;
+    })();
+    _inflightCatalogs.set(lang, pending);
+    return pending;
+  }
+
+  function pruneCatalogCache(activeLang) {
+    for (const key of _catalogCache.keys()) {
+      if (key !== 'en' && key !== activeLang) {
+        _catalogCache.delete(key);
       }
-      console.warn(`[IYT] Could not fetch catalog for locale "${lang}":`, err);
     }
-    return null;
   }
 
   /**
-   * Set active language. If 'auto', clears custom catalogs.
+   * Set active language. If 'auto', releases custom catalogs and relies on native browser.i18n.
    * If explicit code, loads that catalog and ensures English fallback catalog is ready.
    */
   async function setLanguage(lang) {
     if (_contextInvalidated) return;
     try {
       const generation = ++_languageGeneration;
-      _currentLang = (lang && typeof lang === 'string') ? lang : 'auto';
-      if (_currentLang === 'auto') {
+      const nextLang = (lang && typeof lang === 'string') ? lang : 'auto';
+      if (nextLang === 'auto') {
+        _currentLang = 'auto';
         _messageCatalog = null;
-        if (!_fallbackCatalog) _fallbackCatalog = await fetchCatalog('en');
+        _fallbackCatalog = null;
+        _catalogCache.clear();
+        return;
+      }
+      if (nextLang === _currentLang && _messageCatalog && (nextLang === 'en' || _fallbackCatalog)) {
+        return;
+      }
+      _currentLang = nextLang;
+
+      if (nextLang === 'en') {
+        const enCat = await fetchCatalog('en');
+        if (generation !== _languageGeneration || _contextInvalidated) return;
+        pruneCatalogCache('en');
+        _messageCatalog = enCat;
+        _fallbackCatalog = enCat;
         return;
       }
 
-      const [cat, enCat] = await Promise.all([
-        fetchCatalog(_currentLang),
-        _fallbackCatalog ? Promise.resolve(_fallbackCatalog) : fetchCatalog('en')
-      ]);
-
-      if (generation !== _languageGeneration) return;
+      const cat = await fetchCatalog(nextLang);
+      if (generation !== _languageGeneration || _contextInvalidated) return;
+      const enCat = _fallbackCatalog || await fetchCatalog('en');
+      if (generation !== _languageGeneration || _contextInvalidated) return;
+      pruneCatalogCache(nextLang);
       _messageCatalog = cat;
       if (enCat) _fallbackCatalog = enCat;
     } catch (err) {

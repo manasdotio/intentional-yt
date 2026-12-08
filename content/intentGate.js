@@ -1040,7 +1040,13 @@
   }
 
   if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
-    IYT_ContentHub.onUpdate(({ settings, oldSettings, hasSettingsChange, source }) => {
+    IYT_ContentHub.onUpdate(({ settings, oldSettings, hasSettingsChange, changes, source }) => {
+      if (changes?.[INTENT_SESSION_KEY]?.newValue) {
+        handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
+      }
+      if ((changes?.proLicense || changes?.proTrial) && _latestSettings) {
+        checkAndShowGate(_latestSettings);
+      }
       if (!hasSettingsChange || !settings) return;
       const newlyEnabled = settings.intentGate?.enabled && (
         source === 'message' ? !_intentActive : !oldSettings?.intentGate?.enabled
@@ -1048,16 +1054,6 @@
       if (newlyEnabled) clearIntentSessionFlags();
       checkAndShowGate(settings);
     });
-    if (typeof browser !== 'undefined' && browser.storage?.onChanged) {
-      browser.storage.onChanged.addListener((changes) => {
-        if (changes[INTENT_SESSION_KEY]?.newValue) {
-          handleIntentSessionStorageChange(changes[INTENT_SESSION_KEY].newValue);
-        }
-        if ((changes.proLicense || changes.proTrial) && _latestSettings) {
-          checkAndShowGate(_latestSettings);
-        }
-      });
-    }
   } else {
     // Observe storage updates (e.g. if toggled or changed from popup)
     if (typeof browser !== 'undefined' && browser.storage?.onChanged) {

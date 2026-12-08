@@ -69,7 +69,7 @@
 
   if (browser?.storage?.onChanged?.addListener) {
     browser.storage.onChanged.addListener((changes) => {
-      if (!changes.settings && !changes.usage) return;
+      if (!changes.settings && !changes.usage && !changes.proLicense && !changes.proTrial && !changes.analytics && !changes.intentSession) return;
       if (changes.settings?.newValue) {
         const next = { ...changes.settings.newValue };
         if (changes.usage?.newValue?.stats) next.stats = changes.usage.newValue.stats;
@@ -84,6 +84,7 @@
         usage: changes.usage?.newValue || null,
         hasSettingsChange: Boolean(changes.settings?.newValue),
         hasUsageChange: Boolean(changes.usage?.newValue),
+        changes,
         source: 'storage'
       });
     });

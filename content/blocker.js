@@ -40,7 +40,6 @@ const html = document.documentElement;
 let _rawSettings = null;
 let _settings = null;
 let _snoozeTimer = null;
-let _snoozeInterval = null;
 let _studyChannels = [];
 let _studyChannelsSig = '';
 let _cachedBaseAllowlistRef = null;
@@ -160,10 +159,6 @@ function clearSnoozeTimers() {
     clearTimeout(_snoozeTimer);
     _snoozeTimer = null;
   }
-  if (_snoozeInterval) {
-    clearInterval(_snoozeInterval);
-    _snoozeInterval = null;
-  }
 }
 
 function onSnoozeExpired() {
@@ -191,17 +186,15 @@ function scheduleSnoozeWakeup(settings) {
     return;
   }
 
+  // Background alarms and focus/visibility wake checks cover background/sleep expiry.
   const ms = Math.min(2147483647, Math.max(50, settings.snoozeUntil - now));
   _snoozeTimer = setTimeout(() => {
+    if (_settings?.snoozeUntil && Date.now() < _settings.snoozeUntil) {
+      scheduleSnoozeWakeup(_settings);
+      return;
+    }
     onSnoozeExpired();
   }, ms);
-
-  // Fallback interval ensures throttled background tabs or slept devices catch expiration immediately
-  _snoozeInterval = setInterval(() => {
-    if (!_settings?.snoozeUntil || Date.now() >= _settings.snoozeUntil) {
-      onSnoozeExpired();
-    }
-  }, 1000);
 }
 
 function checkSnoozeExpiry() {
@@ -1165,6 +1158,9 @@ function updateCalmEmptyNotice() {
     const path = (typeof window !== 'undefined' && window.location?.pathname) ? window.location.pathname : '';
     const onWatchOrShorts = path.startsWith('/watch') || isShortsRoute(path);
     if (!onWatchOrShorts && typeof document.querySelectorAll === 'function') {
+      if (!existing && typeof document.querySelector === 'function' && !document.querySelector('[data-iyt-filtered="true"]')) {
+        return;
+      }
       const filteredCount = document.querySelectorAll('[data-iyt-filtered="true"]').length;
       if (filteredCount > 0) {
         const allCards = document.querySelectorAll(CARD_CONTAINER_SELECTORS);
@@ -1252,14 +1248,16 @@ function scanAllCards(root = document) {
     return;
   }
   const cards = root.querySelectorAll(CARD_CONTAINER_SELECTORS);
-  const evaluated = new Set();
-  for (let i = 0; i < cards.length; i++) {
-    // Use the same outer card as incremental scans so nested lockups cannot
-    // retain their own hidden state after a card's description changes.
-    const card = getCardContainer(cards[i]);
-    if (!card || evaluated.has(card)) continue;
-    evaluated.add(card);
-    evaluateCard(card, channelList, keywordList, pageChannelInfo);
+  if (cards.length > 0) {
+    const evaluated = new Set();
+    for (let i = 0; i < cards.length; i++) {
+      // Use the same outer card as incremental scans so nested lockups cannot
+      // retain their own hidden state after a card's description changes.
+      const card = getCardContainer(cards[i]);
+      if (!card || evaluated.has(card)) continue;
+      evaluated.add(card);
+      evaluateCard(card, channelList, keywordList, pageChannelInfo);
+    }
   }
   if (isEffectiveActive(_settings) && _settings?.neutralThumbnails) {
     replaceThumbnailsWithNeutralFrames(root);
@@ -1440,10 +1438,22 @@ function applyAllClasses(settings) {
     if (existing) existing.remove();
     updateCalmEmptyNotice();
 
-    // Re-evaluate content blocklists whenever settings classes change
-    const { stats, ...preferences } = settings;
+    // Re-evaluate content blocklists whenever card-affecting preferences change
     const signature = JSON.stringify({
-      ...preferences,
+      active,
+      extensionEnabled: Boolean(settings.extensionEnabled),
+      snoozeUntil: settings.snoozeUntil || null,
+      filterMode: settings.filterMode,
+      allowlistAction: settings.allowlistAction,
+      enableQuickBlock: settings.enableQuickBlock !== false,
+      neutralThumbnails: Boolean(settings.neutralThumbnails),
+      blockHomeFeed: Boolean(settings.blockHomeFeed),
+      limitHomeFeed: Boolean(settings.limitHomeFeed),
+      homeRedirect: settings.homeRedirect,
+      channelBlocklist: settings.channelBlocklist || [],
+      keywordBlocklist: settings.keywordBlocklist || [],
+      channelAllowlist: settings.channelAllowlist || [],
+      keywordAllowlist: settings.keywordAllowlist || [],
       _studyAllowlistActive: isStudyAllowlistScheduleActive(settings)
     });
     if (signature !== _lastAppliedPreferences) {
@@ -1481,6 +1491,24 @@ const THUMBNAIL_IMG_SELECTORS = [
   '.yt-core-image--fill-parent-height',
   'ytd-playlist-thumbnail img'
 ].join(', ');
+
+function onNeutralThumbnailError(event) {
+  const img = event?.currentTarget;
+  if (!img || !img.dataset) return;
+  const videoId = img.dataset.iytVideoId;
+  if (!videoId) return;
+  const src = img.getAttribute('src') || img.src || '';
+  if (!src.includes(`/vi/${videoId}/hq2.jpg`)) return;
+  img.dataset.iytNeutralFailed = videoId;
+  if (img.dataset.iytOrigSrc) {
+    img.src = img.dataset.iytOrigSrc;
+    img.setAttribute('src', img.dataset.iytOrigSrc);
+  }
+  if (img.dataset.iytOrigSrcset) {
+    img.setAttribute('srcset', img.dataset.iytOrigSrcset);
+    img.srcset = img.dataset.iytOrigSrcset;
+  }
+}
 
 function swapImageToNeutralFrame(img) {
   if (!img || img.nodeType !== 1) return;
@@ -1531,24 +1559,16 @@ function swapImageToNeutralFrame(img) {
 
   const parent = img.parentElement;
   if (parent && parent.tagName === 'PICTURE') {
-    parent.querySelectorAll('source').forEach(s => { s.srcset = ''; s.removeAttribute('srcset'); });
-  }
-
-  const onNeutralError = () => {
-    img.removeEventListener('error', onNeutralError);
-    if (img.dataset.iytVideoId === videoId) {
-      img.dataset.iytNeutralFailed = videoId;
-      if (img.dataset.iytOrigSrc) {
-        img.src = img.dataset.iytOrigSrc;
-        img.setAttribute('src', img.dataset.iytOrigSrc);
-      }
-      if (img.dataset.iytOrigSrcset) {
-        img.setAttribute('srcset', img.dataset.iytOrigSrcset);
-        img.srcset = img.dataset.iytOrigSrcset;
+    for (const child of parent.children) {
+      if (child.tagName === 'SOURCE') {
+        child.srcset = '';
+        child.removeAttribute('srcset');
       }
     }
-  };
-  img.addEventListener('error', onNeutralError, { once: true });
+  }
+
+  img.removeEventListener('error', onNeutralThumbnailError);
+  img.addEventListener('error', onNeutralThumbnailError, { once: true });
 }
 
 function replaceThumbnailsWithNeutralFrames(root = document) {
@@ -1725,7 +1745,16 @@ async function applyAllSettings(prefetchedSettings) {
 
 // React instantly when user toggles settings via shared ContentHub or storage event
 if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
-  IYT_ContentHub.onUpdate(({ settings, hasSettingsChange }) => {
+  IYT_ContentHub.onUpdate(({ settings, hasSettingsChange, changes }) => {
+    if ((changes?.proLicense || changes?.proTrial) && typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPro === 'function') {
+      IYT_Licensing.isPro().then(v => {
+        _isPro = Boolean(v);
+        if (_rawSettings) applyResolvedSettings(_rawSettings);
+      }).catch(() => {});
+    }
+    if (changes?.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
+      refreshStudyChannels(true);
+    }
     if (!hasSettingsChange || !settings) return;
     ++_settingsGeneration;
     applyResolvedSettings(settings);
@@ -1744,20 +1773,6 @@ if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
     if (!changes.settings?.newValue) return;
     ++_settingsGeneration;
     applyResolvedSettings(changes.settings.newValue);
-  });
-}
-
-if (typeof IYT_ContentHub !== 'undefined' && browser?.storage?.onChanged?.addListener) {
-  browser.storage.onChanged.addListener((changes) => {
-    if ((changes.proLicense || changes.proTrial) && typeof IYT_Licensing !== 'undefined' && typeof IYT_Licensing.isPro === 'function') {
-      IYT_Licensing.isPro().then(v => {
-        _isPro = Boolean(v);
-        if (_rawSettings) applyResolvedSettings(_rawSettings);
-      }).catch(() => {});
-    }
-    if (changes.analytics?.newValue && isStudyAllowlistScheduleActive(_settings)) {
-      refreshStudyChannels(true);
-    }
   });
 }
 
@@ -1841,7 +1856,7 @@ function initDomObserver() {
       if (typeof updateHomePageState === 'function') updateHomePageState();
     }
     const cards = needsCardObservation();
-    const addedElements = [];
+    let addedElements = null;
     let structureChanged = false;
     for (let i = 0; i < mutations.length; i++) {
       const mutation = mutations[i];
@@ -1864,13 +1879,13 @@ function initDomObserver() {
               const src = img.getAttribute('src') || img.src || '';
               const srcset = img.getAttribute('srcset') || '';
               if (!src.includes('/hq2.jpg') || srcset) {
-                addedElements.push(img);
+                (addedElements ||= []).push(img);
               }
             }
           }
           continue;
         }
-        if (cards && target && getCardContainer(target)) addedElements.push(target);
+        if (cards && target && getCardContainer(target)) (addedElements ||= []).push(target);
         continue;
       }
       let hasTextNode = false;
@@ -1880,17 +1895,17 @@ function initDomObserver() {
       }
       if (added.length === 0 || hasTextNode) {
         const changed = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
-        if (cards && changed && getCardContainer(changed)) addedElements.push(changed);
+        if (cards && changed && getCardContainer(changed)) (addedElements ||= []).push(changed);
       }
       for (let j = 0; j < added.length; j++) {
         if (added[j].nodeType === 1) {
           if (added[j].matches('.iyt-quick-block-btn, .iyt-quick-allow-btn, .iyt-qb-label, .iyt-qa-label') || added[j].closest?.('.iyt-quick-block-btn, .iyt-quick-allow-btn')) continue;
-          addedElements.push(added[j]);
+          (addedElements ||= []).push(added[j]);
           structureChanged = true;
         }
       }
     }
-    if (addedElements.length > 0) {
+    if (addedElements) {
       if (structureChanged && _settings.limitHomeFeed) scheduleHomeFeedLimit();
       if (cards) scheduleFilterScanForNodes(addedElements);
       if (isEffectiveActive(_settings) && _settings?.neutralThumbnails) {

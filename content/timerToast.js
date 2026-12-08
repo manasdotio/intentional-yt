@@ -1204,22 +1204,18 @@ const IYT_Timer = (() => {
     } catch (error) { handleTimerError(error); }
   }
   if (typeof IYT_ContentHub !== 'undefined' && IYT_ContentHub.onUpdate) {
-    IYT_ContentHub.onUpdate(({ settings, hasSettingsChange, hasUsageChange, usage }) => {
+    IYT_ContentHub.onUpdate(({ settings, hasSettingsChange, hasUsageChange, usage, changes }) => {
+      if (changes?.analytics && _settings?.exemptStudyChannels) {
+        _refreshStudyExemption().catch(() => {});
+      }
+      if (changes?.proLicense || changes?.proTrial) {
+        _refreshProStatus().then(() => _refreshStudyExemption()).then(() => {
+          if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
+          else _removeLimitOverlay();
+        }).catch(() => {});
+      }
       handleContentSettingsUpdate({ settings, hasSettingsChange, hasUsageChange, usage });
     });
-    if (browser?.storage?.onChanged?.addListener) {
-      browser.storage.onChanged.addListener((changes) => {
-        if (changes.analytics && _settings?.exemptStudyChannels) {
-          _refreshStudyExemption().catch(() => {});
-        }
-        if (changes.proLicense || changes.proTrial) {
-          _refreshProStatus().then(() => _refreshStudyExemption()).then(() => {
-            if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
-            else _removeLimitOverlay();
-          }).catch(() => {});
-        }
-      });
-    }
   } else {
     browser.storage.onChanged.addListener((changes) => {
       if (changes.analytics && _settings?.exemptStudyChannels) {

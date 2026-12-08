@@ -1902,6 +1902,11 @@ test('hideThumbnails enforces 16:9 aspect ratio and prevents search cards from s
   assert.ok(css.includes('html.iyt-no-thumbnails ytd-video-renderer ytd-thumbnail'), 'CSS targets search video renderer thumbnails');
   assert.ok(css.includes('align-self: flex-start !important'), 'CSS sets align-self: flex-start on search thumbnails');
   assert.ok(css.includes('html.iyt-no-thumbnails .yt-lockup-view-model-wiz--horizontal'), 'CSS targets modern horizontal lockup views');
+  assert.ok(css.includes('html.iyt-no-thumbnails .yt-lockup-view-model--horizontal'), 'CSS targets current horizontal lockup views');
+  assert.ok(css.includes('html.iyt-no-thumbnails .ytLockupViewModelHorizontal'), 'CSS targets camelCase horizontal lockup views');
+  assert.ok(css.includes('html.iyt-no-thumbnails yt-collections-stack'), 'CSS normalizes playlist stack containers');
+  assert.ok(css.includes('a.yt-lockup-view-model__content-image:not(:has(yt-thumbnail-view-model))'), 'CSS avoids double placeholder backgrounds on lockups wrapping yt-thumbnail-view-model');
+  assert.ok(!/html\.iyt-no-thumbnails ytd-video-renderer ytd-thumbnail[\s\S]*?max-width:\s*360px/i.test(css.slice(css.indexOf('HIDE THUMBNAILS'), css.indexOf('NEUTRAL FRAME THUMBNAILS'))), 'CSS does not shrink search video cards below playlist cards with max-width: 360px');
   assert.ok(css.includes('aspect-ratio: 9 / 16 !important'), 'CSS preserves vertical 9:16 ratio for Shorts');
 
   const env = store();
@@ -4710,6 +4715,78 @@ test('Pro progress report computes weekly delta & 30-day totals, and YouTube cal
   bCtx._isPro = true;
   bCtx.applyAllClasses({ extensionEnabled: false, appearancePreset: 'zen', stats: {} });
   assert.equal(attrs.has('data-iyt-appearance'), false, 'Removes data-iyt-appearance when extension is paused');
+});
+
+test('RAM optimizations: I18N skips auto catalog fetches, ContentHub shares storage listener, and watch batches stay bounded', async () => {
+  // 1. I18N skips fetching en in auto mode, coalesces concurrent fetches, and clears cache on auto
+  const localeRequests = [];
+  let resolveFetch;
+  const i18nCtx = vm.createContext({
+    console,
+    Promise,
+    Map,
+    browser: {
+      runtime: {
+        sendMessage: msg => {
+          localeRequests.push(msg.lang);
+          return new Promise(r => { resolveFetch = r; });
+        }
+      },
+      i18n: { getMessage: key => (key === 'native_only' ? 'Native Value' : '') }
+    }
+  });
+  vm.runInContext(source('utils/i18n.js'), i18nCtx);
+  await i18nCtx.I18N.setLanguage('auto');
+  assert.deepEqual(localeRequests, [], 'auto mode does not fetch _locales/en/messages.json');
+  assert.equal(i18nCtx.I18N.getMessage('native_only'), 'Native Value');
+
+  const p1 = i18nCtx.I18N.setLanguage('en');
+  const p2 = i18nCtx.I18N.setLanguage('en');
+  resolveFetch({ ok: true, catalog: { custom_key: { message: 'English Loaded' } } });
+  await Promise.all([p1, p2]);
+  assert.deepEqual(localeRequests, ['en'], 'concurrent explicit language loads coalesce into one request');
+  assert.equal(i18nCtx.I18N.getMessage('custom_key'), 'English Loaded');
+
+  await i18nCtx.I18N.setLanguage('auto');
+  assert.equal(i18nCtx.I18N.getMessage('custom_key', null, 'Cleared'), 'Cleared', 'switching back to auto drops cached catalogs');
+
+  // 2. ContentHub forwards proLicense/analytics/intentSession updates to subscribers
+  const storageListeners = [];
+  const hubCtx = vm.createContext({
+    console,
+    Promise,
+    Set,
+    Error,
+    TypeError,
+    StorageManager: { async getSettings() { return { extensionEnabled: true }; } },
+    browser: {
+      storage: { onChanged: { addListener: fn => storageListeners.push(fn) } },
+      runtime: { onMessage: { addListener() {} } }
+    }
+  });
+  hubCtx.globalThis = hubCtx;
+  vm.runInContext(source('utils/contentHub.js'), hubCtx);
+  const events = [];
+  hubCtx.IYT_ContentHub.onUpdate(ev => events.push(ev));
+  storageListeners[0]({ analytics: { newValue: { channels: {} } } });
+  assert.equal(events.length, 1);
+  assert.equal(events[0].hasSettingsChange, false);
+  assert.ok(events[0].changes.analytics);
+
+  // 3. StorageManager caps usage.batches at 100 entries
+  const env = store();
+  const day = env.manager.getTodayString();
+  for (let i = 0; i < 120; i++) {
+    await env.manager.recordWatch(1, `batch-${i}`, day);
+  }
+  assert.equal(env.state.usage.batches.length, 100, 'usage.batches retains only the latest 100 batch IDs');
+  assert.equal(env.state.usage.batches[0], 'batch-20');
+  assert.equal(env.state.usage.batches[99], 'batch-119');
+
+  // 4. Blocker removes 1s snooze interval and shares one neutral thumbnail error handler
+  const blockerSrc = source('content/blocker.js');
+  assert.equal(blockerSrc.includes('_snoozeInterval'), false, 'blocker does not poll snooze every second');
+  assert.ok(blockerSrc.includes('function onNeutralThumbnailError('), 'blocker shares one error handler across neutral thumbnails');
 });
 
 

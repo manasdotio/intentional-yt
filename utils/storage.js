@@ -304,11 +304,14 @@ class StorageManager {
         return IYT_Analytics._executeLocal(command.action, command.payload);
       }
       const stored = await browser.storage.local.get(['settings','usage','presetUndo']);
+      let checkSettings = stored.settings === undefined;
+      let checkUsage = stored.usage === undefined;
       let settings;
       try { settings = IYT_validate(stored.settings === undefined ? this.getInitialSettings() : stored.settings); }
       catch (error) {
         await browser.storage.local.set({ settingsRecovery: stored.settings });
         settings = this.getDefaultSettings();
+        checkSettings = true;
       }
       const pending = stored.settings?.focusLock?.pendingUnlock;
       // Retire queued preset undo without changing the user's current protections.
@@ -318,15 +321,16 @@ class StorageManager {
       const today = this.getTodayString(resetHour);
       let batches = stored.usage?.batches || [];
       let warningKey = stored.usage?.warningKey || null;
-      if (settings.stats.lastStatsReset !== today) { settings.stats = this.getDefaultSettings().stats; settings.stats.lastStatsReset = today; batches = []; }
-      if (settings.snoozeUntil && settings.snoozeUntil <= Date.now()) settings.snoozeUntil = null;
-      if (settings.focusSessionUntil && settings.focusSessionUntil <= Date.now()) settings.focusSessionUntil = null;
+      if (settings.stats.lastStatsReset !== today) { settings.stats = this.getDefaultSettings().stats; settings.stats.lastStatsReset = today; batches = []; checkUsage = true; }
+      if (settings.snoozeUntil && settings.snoozeUntil <= Date.now()) { settings.snoozeUntil = null; checkSettings = true; }
+      if (settings.focusSessionUntil && settings.focusSessionUntil <= Date.now()) { settings.focusSessionUntil = null; checkSettings = true; }
       const toBreak = (when = Date.now()) => {
         if (settings.videoSession?.phase !== 'watching') return;
         settings.videoSession = { ...settings.videoSession, phase: 'break', completedAt: when, breakUntil: when + 300000 };
+        checkSettings = true;
       };
       if (settings.videoSession?.phase === 'watching' && settings.videoSession.sessionDeadline <= Date.now()) toBreak(settings.videoSession.sessionDeadline);
-      if (settings.videoSession?.phase === 'break' && settings.videoSession.breakUntil <= Date.now()) settings.videoSession = null;
+      if (settings.videoSession?.phase === 'break' && settings.videoSession.breakUntil <= Date.now()) { settings.videoSession = null; checkSettings = true; }
       let _proPromise = null;
       const getPro = () => (_proPromise ??= typeof context.isPro === 'function'
         ? Promise.resolve(context.isPro()).then(Boolean)
@@ -340,10 +344,13 @@ class StorageManager {
           const error = new Error('Focus Lock requires a PIN and cooldown for this change.'); error.code = 'LOCKED'; throw error;
         }
         settings = next;
+        checkSettings = true;
+        if (['resetStats', 'reset', 'import'].includes(action.op)) checkUsage = true;
       };
       if (settings.focusLock.pendingUnlock?.unlocksAt <= Date.now()) {
         const queued = settings.focusLock.pendingUnlock.command;
         settings.focusLock.pendingUnlock = null;
+        checkSettings = true;
         try { await apply(queued, true); }
         catch (error) {
           if (error.code !== 'COMMITMENT') throw error;
@@ -351,11 +358,15 @@ class StorageManager {
         }
       }
       const commit = async () => {
-        const preferences = { ...settings }; delete preferences.stats;
-        const usage = { stats: settings.stats, batches, warningKey };
         const updates = {};
-        if (JSON.stringify(preferences) !== JSON.stringify(stored.settings)) updates.settings = preferences;
-        if (JSON.stringify(usage) !== JSON.stringify(stored.usage)) updates.usage = usage;
+        if (checkSettings) {
+          const preferences = { ...settings }; delete preferences.stats;
+          if (JSON.stringify(preferences) !== JSON.stringify(stored.settings)) updates.settings = preferences;
+        }
+        if (checkUsage) {
+          const usage = { stats: settings.stats, batches, warningKey };
+          if (JSON.stringify(usage) !== JSON.stringify(stored.usage)) updates.usage = usage;
+        }
         if (Object.keys(updates).length) await browser.storage.local.set(updates);
         if (stored.presetUndo !== undefined) await browser.storage.local.remove('presetUndo');
         if (updates.settings && (!settings.intentGate?.enabled || settings.intentGate?.scope !== 'site' || command.op === 'reset')) {
@@ -375,6 +386,7 @@ class StorageManager {
         if (typeof command.videoId !== 'string' || !/^[a-zA-Z0-9_-]{11}$/.test(command.videoId) || typeof command.title !== 'string' || !Number.isFinite(command.duration) || command.duration <= 0 || !Number.isFinite(command.position) || command.position < 0 || command.position >= command.duration || command.live !== false) throw new Error('Invalid video metadata');
         const now = Date.now();
         settings.videoSession = { token: crypto.randomUUID(), phase: 'watching', videoId: command.videoId, title: command.title.replace(/[\u0000-\u001f]/g, '').slice(0, 200), ownerTabId: context.tabId, ownerEpoch: crypto.randomUUID(), startedAt: now, sessionDeadline: now + 86400000, completedAt: null, breakUntil: null };
+        checkSettings = true;
         return commit();
       }
       if (['videoClaim','videoFinish','videoDepart'].includes(command.op)) {
@@ -386,6 +398,7 @@ class StorageManager {
         if (command.op === 'videoClaim') {
           if (context.videoId !== v.videoId || command.videoId !== v.videoId) throw new Error('Invalid video claim');
           settings.videoSession = { ...v, ownerEpoch: crypto.randomUUID() };
+          checkSettings = true;
         } else if (command.ownerEpoch === v.ownerEpoch) {
           if (command.op === 'videoDepart' && (context.videoId !== v.videoId || command.departed === true)) toBreak();
           else if (command.op === 'videoFinish' && command.videoId === v.videoId && command.ended === true) toBreak();
@@ -401,13 +414,16 @@ class StorageManager {
         if (command.token === settings.videoSession?.token) toBreak();
         return commit();
       }
-      if (command.op === 'read' || command.op === 'reconcile') return commit();
+      if (command.op === 'read' || command.op === 'reconcile') {
+        checkSettings = true;
+        return commit();
+      }
       if (command.op === 'claimLimitWarning') {
         const isPro = await getPro();
         const key = `${today}:${IYT_Policy.effectiveLimitMinutes(settings, isPro)}`;
         const minutes = IYT_Policy.limitWarning(settings, Date.now(), isPro);
         const claimed = minutes > 0 && warningKey !== key;
-        if (claimed) warningKey = key;
+        if (claimed) { warningKey = key; checkUsage = true; }
         await commit();
         return { claimed, minutes };
       }
@@ -415,11 +431,12 @@ class StorageManager {
         if (!Number.isFinite(command.seconds) || command.seconds <= 0 || command.seconds > 3600 || typeof command.batchId !== 'string' || command.batchId.length > 100) throw new Error('Invalid watch batch');
         if (command.day === today && !batches.includes(command.batchId)) {
           settings.stats.todayWatchSeconds += command.seconds;
-          batches = [...batches.slice(-999), command.batchId];
+          batches = [...batches.slice(-99), command.batchId];
+          checkUsage = true;
         }
         return commit();
       }
-      if (command.op === 'cancelUnlock') { settings.focusLock.pendingUnlock = null; return commit(); }
+      if (command.op === 'cancelUnlock') { settings.focusLock.pendingUnlock = null; checkSettings = true; return commit(); }
       if (command.op === 'queueUnlock') {
         const isPro = await getPro();
         const lock = settings.focusLock;
@@ -461,6 +478,7 @@ class StorageManager {
         if (IYT_Policy.commitmentWeakens(settings, proposed, command.command.op, isPro)) throw commitmentError();
         const now = Date.now();
         settings.focusLock.pendingUnlock = { command: command.command, requestedAt: now, unlocksAt: now + lock.cooldownMinutes * 60000 };
+        checkSettings = true;
         return commit();
       }
       if (command.op === 'update' && command.updates?.appearancePreset && command.updates.appearancePreset !== 'default') {
