@@ -14,8 +14,8 @@ const dodoCheckoutBaseUrl =
 export const APP_CONFIG = {
   name: 'Intentional YT - Block YouTube Shorts, Recommendations & Set Time Limits',
   shortName: 'Intentional YT',
-  version: '2.7.0',
-  versionShort: 'v2.7.0',
+  version: '3.0.0',
+  versionShort: 'v3.0.0',
   description: 'Hide YouTube Shorts and algorithmic feeds, cap your home feed to 15 videos, and set a daily watch limit.',
   chromeWebStoreUrl: 'https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg',
   edgeAddonUrl: 'https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb',

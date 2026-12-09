@@ -18,7 +18,7 @@ const LAYOUT_LOG = [
         Inline Shorts carousels (<code>ytd-reel-shelf-renderer</code> and <code>grid-shelf-view-model</code>) appear inside Search results and beside watch players.
       </>
     ),
-    status: 'Blocked at document_start in v2.7.0'
+    status: 'Blocked at document_start in v3.0.0'
   },
   {
     date: 'Nov 2026',
@@ -42,7 +42,7 @@ const LAYOUT_LOG = [
 
 const RELEASES = [
   {
-    version: 'v2.7.0',
+    version: 'v3.0.0',
     date: 'December 2026',
     tag: 'Current Release',
     summary: 'Popup redesign for instant navigation, 1-click Schedule Profiles, storage & RAM optimizations, plus Open Pro Preview unlocking Mindful Intent Gate and Study Mode tools free in beta.',

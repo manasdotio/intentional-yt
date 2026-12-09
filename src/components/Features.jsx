@@ -120,7 +120,7 @@ export default function Features() {
             height="1060"
             loading="lazy"
           />
-          <figcaption>Actual v2.7.0 extension interface</figcaption>
+          <figcaption>Actual v3.0.0 extension interface</figcaption>
         </figure>
       </div>
     </section>

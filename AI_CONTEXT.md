@@ -8,7 +8,7 @@ License: current changes are source available under LICENSE, not open source. Hi
 
 ## 📌 Executive Summary
 - **Name**: Intentional YT - Block YouTube Shorts, Recommendations & Set Time Limits
-- **Version**: 2.7.0
+- **Version**: 3.0.0
 - **Tagline**: Take back your focus. Make YouTube an intentional tool, not an endless rabbit hole.
 - **One-Liner**: A privacy-first browser extension (Chrome, Edge, Firefox) and Next.js web application that turns YouTube into a distraction-free, search-first utility by eliminating algorithmic rabbit holes, Shorts carousels, clickbait thumbnails, and infinite feeds.
 
@@ -158,7 +158,7 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
 3. **Focus**: Focus sessions (15m, 25m, 45m, 60m, custom), "Watch only this video" Pro commitment, Mindful Intent Gate (Pro), Watch Time & Limits (Break reminders, Daily limit + 5-min warning), Focus Lock Shield (PIN, Friction Phrase, Double Vault, Strict), and Scheduled Focus Sessions with Schedule Profiles & custom schedule builder.
 4. **Stats**: Today's playback hero card with real-time limit status, 3-KPI overview grid (Focus Streak, Daily Average, Learning Share), Segmented Activity Trends (7-Day chart vs. 24-Hour Busiest Viewing Hours heatmap), Channels & Learning Share card with interactive Study/Leisure tagging, and on-device CSV/JSON export.
 5. **Settings**: Pro Membership status row, General preferences (About navigation, Theme switcher: Auto/Dark/Light, Language selector with 26+ languages, Onboarding Setup Wizard launcher), Data & Backup (JSON export/import, 1-Click "Share My Setup" preset link generator & importer, Reset Defaults confirmation modal).
-6. **About**: Apple-style hero with app icon, version (`v2.7.0`), 100% Local privacy badge; Community & Support (Rate on Web Store, Support on Ko-fi, Feedback & Ideas form); Privacy & Architecture notes (Zero telemetry, Zero npm dependencies); Resources (GitHub repository, Privacy Policy).
+6. **About**: Apple-style hero with app icon, version (`v3.0.0`), 100% Local privacy badge; Community & Support (Rate on Web Store, Support on Ko-fi, Feedback & Ideas form); Privacy & Architecture notes (Zero telemetry, Zero npm dependencies); Resources (GitHub repository, Privacy Policy).
 
 ---
 
