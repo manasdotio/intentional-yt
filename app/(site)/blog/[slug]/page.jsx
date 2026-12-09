@@ -105,7 +105,7 @@ export default async function BlogPostPage({ params }) {
       />
 
       {/* Navigation Breadcrumb */}
-      <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px', flexWrap: 'wrap' }}>
+      <nav aria-label="Breadcrumb" className="blog-breadcrumbs" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '28px', flexWrap: 'wrap' }}>
         <Link 
           href="/blog" 
           className="btn btn-secondary" 

@@ -164,6 +164,9 @@ h1, h2, h3 {
   top: -80px;
   left: 16px;
   z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
   background: var(--accent-primary);
@@ -2362,7 +2365,7 @@ h1, h2, h3 {
 .uninstall-drawer-form { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .uninstall-drawer-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
 .uninstall-quick-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.uninstall-tag-btn { min-height: 36px; padding: 6px 11px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-size: 12.5px; font-weight: 550; }
+.uninstall-tag-btn { min-height: 44px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); font-size: 12.5px; font-weight: 550; }
 .uninstall-tag-btn.active { background: var(--story-wash); border-color: var(--accent-primary); color: var(--story-ink); font-weight: 650; }
 .uninstall-textarea { width: 100%; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px 12px; font-size: 14px; font-family: inherit; color: var(--text-primary); resize: vertical; min-height: 70px; }
 .uninstall-form-actions { flex-wrap: wrap; gap: 12px; display: flex; align-items: center; justify-content: space-between; }
@@ -2373,7 +2376,7 @@ h1, h2, h3 {
 .uninstall-success-title { font-size: 20px; font-weight: 750; color: var(--text-primary); }
 .uninstall-success-desc { font-size: 14.5px; color: var(--text-secondary); max-width: 44ch; }
 .uninstall-reinstall-footer { border-top: 1px solid var(--border); padding-top: 16px; font-size: 13.5px; color: var(--text-muted); text-align: center; }
-.uninstall-reinstall-link { color: var(--accent-primary); font-weight: 650; text-decoration: underline; }
+.uninstall-reinstall-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-primary); font-weight: 650; text-decoration: underline; }
 
 /* Utility Pages (/tools, /tools/*, /pro, /setup, /for/*) */
 .utility-shell { max-width: 1040px; margin: 0 auto; padding: 28px 0 80px; min-width: 0; }
@@ -2388,8 +2391,8 @@ h1, h2, h3 {
 .utility-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; min-width: 0; }
 .utility-panel-tinted { background: var(--story-wash); border: 1px solid var(--border-accent); border-radius: 16px; padding: 24px; min-width: 0; }
 .utility-panel-subtle { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0; }
-.utility-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; overflow-x: auto; }
-.utility-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 15px; border-radius: 10px; border: 1px solid transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.utility-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 24px; }
+.utility-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 15px; border-radius: 10px; border: 1px solid transparent; color: var(--text-secondary); font-size: 14px; font-weight: 600; }
 .utility-tab.is-active { background: var(--accent-primary); color: var(--accent-primary-ink); }
 .utility-tab-count { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 999px; background: var(--bg-subtle); color: var(--text-secondary); }
 .utility-tab.is-active .utility-tab-count { background: rgba(255, 255, 255, 0.2); color: inherit; }
@@ -2434,7 +2437,7 @@ h1, h2, h3 {
 .utility-metric-label { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
 .utility-metric-value { display: block; font-size: clamp(22px, 3vw, 28px); font-weight: 800; line-height: 1.15; color: var(--text-primary); }
 .utility-metric-sub { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
-.utility-range { width: 100%; accent-color: var(--accent-primary); cursor: pointer; }
+.utility-range { width: 100%; min-height: 44px; accent-color: var(--accent-primary); cursor: pointer; }
 .utility-range-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .utility-action-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
 .utility-data-table { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; overflow: hidden; }
@@ -2444,7 +2447,7 @@ h1, h2, h3 {
 .utility-data-row { border-bottom: 1px solid var(--border); font-size: 13.5px; }
 .utility-data-row:last-child { border-bottom: 0; }
 .utility-data-mono { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
-.utility-copy-mini { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+.utility-copy-mini { min-height: 44px; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
 .utility-pro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 24px; }
 .utility-pro-card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 16px; padding: 24px; }
 .utility-pro-card.is-featured { background: var(--story-wash); border-color: var(--border-accent); }
@@ -2506,6 +2509,17 @@ h1, h2, h3 {
 @media (max-width: 780px) {
   .container {
     padding: 0 18px;
+  }
+
+  .hero-mode-btn {
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .blog-breadcrumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 
   .nav-wrap {
@@ -2698,6 +2712,11 @@ h1, h2, h3 {
 @media (max-width: 580px) {
   .container {
     padding: 0 16px;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
   }
 
   .nav {
