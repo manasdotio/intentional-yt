@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, EyeOff, Lock, Play, SlidersHorizontal } from 'lucide-react'
+import { Check, Lock, Play, SlidersHorizontal } from 'lucide-react'
 import { useTheme } from '../context/ThemeContext'
 import { APP_CONFIG } from '../config/constants'
 
@@ -129,16 +129,15 @@ export default function HeroStage() {
                 </div>
 
                 {protectedOn ? (
-                  <div className="hero-clean-chips">
-                    <span className="hero-clean-pill">
-                      <EyeOff size={13} aria-hidden="true" /> Shorts blocked
-                    </span>
-                    <span className="hero-clean-pill">
-                      <EyeOff size={13} aria-hidden="true" /> Up Next hidden
-                    </span>
-                    <span className="hero-clean-pill">
-                      <EyeOff size={13} aria-hidden="true" /> Autoplay disabled
-                    </span>
+                  <div className="hero-cut-ledger" aria-label="Active surface rules">
+                    <div className="hero-cut-row">
+                      <span className="hero-cut-tag is-kept">Kept</span>
+                      <span className="hero-cut-list">Video player · Search bar · Channel credit</span>
+                    </div>
+                    <div className="hero-cut-row">
+                      <span className="hero-cut-tag is-cut">Cut pre-paint</span>
+                      <span className="hero-cut-list">Shorts shelves · Up Next sidebar · Autoplay</span>
+                    </div>
                   </div>
                 ) : (
                   <div className="hero-shorts-strip" aria-label="Algorithmic Shorts row">
