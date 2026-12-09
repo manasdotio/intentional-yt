@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T07:16:00Z",
+  "title": "Design System: Intentional YT",
+  "extensions": {
+    "colorMeta": {
+      "mineral-paper": {
+        "role": "neutral",
+        "displayName": "Mineral Archival Paper",
+        "canonical": "oklch(97.2% 0.004 165)",
+        "tonalRamp": [
+          "#141917",
+          "#2a332f",
+          "#434d48",
+          "#64706a",
+          "#9eb0a7",
+          "#cfd9d4",
+          "#e9efec",
+          "#f5f7f6"
+        ]
+      },
+      "intentional-teal": {
+        "role": "primary",
+        "displayName": "Deep Intentional Teal",
+        "canonical": "oklch(38.5% 0.072 164)",
+        "tonalRamp": [
+          "#081813",
+          "#0f4236",
+          "#145345",
+          "#1d6b59",
+          "#2f8f79",
+          "#4dd4a9",
+          "#a8ebd4",
+          "#e3ede8"
+        ]
+      },
+      "sage-wash": {
+        "role": "secondary",
+        "displayName": "Quiet Sage Wash",
+        "canonical": "oklch(93.1% 0.013 162)",
+        "tonalRamp": [
+          "#0e1815",
+          "#162420",
+          "#223630",
+          "#3c594f",
+          "#6f8f83",
+          "#adc4ba",
+          "#d3e2db",
+          "#e5ece8"
+        ]
+      },
+      "distraction-crimson": {
+        "role": "semantic",
+        "displayName": "Distraction Crimson",
+        "canonical": "oklch(48.8% 0.185 14)",
+        "tonalRamp": [
+          "#3f0915",
+          "#6f1025",
+          "#981632",
+          "#b91c3c",
+          "#dc3b5a",
+          "#fb7185",
+          "#fecdd6",
+          "#fdf2f4"
+        ]
+      },
+      "charcoal-moss": {
+        "role": "neutral",
+        "displayName": "Charcoal Moss Ground",
+        "canonical": "oklch(17.5% 0.008 165)",
+        "tonalRamp": [
+          "#080b0a",
+          "#0e1211",
+          "#151b19",
+          "#18201d",
+          "#1f2925",
+          "#4b5852",
+          "#96a49e",
+          "#f2f5f3"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Hero Heading",
+        "purpose": "Landing H1 only; compact negative tracking for calm 2-3 line wrap."
+      },
+      "headline": {
+        "displayName": "Section Headline",
+        "purpose": "Band titles (Workbench, Architecture & Privacy, Guides, FAQ)."
+      },
+      "title": {
+        "displayName": "Card & Panel Title",
+        "purpose": "Technical proof ledger cards, guide titles, popup notes."
+      },
+      "body": {
+        "displayName": "Editorial Reading Sans",
+        "purpose": "Subtitles, explanations, and long-form guides at 52-70ch."
+      },
+      "label": {
+        "displayName": "Tabular Technical Mono",
+        "purpose": "Playback budgets, player durations, URL chrome, and manifest inspection."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-sheet",
+        "value": "0 20px 44px -14px rgba(20, 25, 23, 0.14)",
+        "purpose": "Borderless modal sheets such as mobile-nav-drawer when elevated over backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "stage-settle-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Authored 240ms transition settling HeroStage between Default YouTube and Intentional YT ON."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet", "value": "1020px" },
+      { "name": "mobile-nav", "value": "780px" },
+      { "name": "compact", "value": "580px" },
+      { "name": "phone-nav-cta", "value": "480px" },
+      { "name": "narrow", "value": "360px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Install Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast Deep Intentional Teal CTA paired with desktop store icon.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Add to Chrome <svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M7 17L17 7M7 7h10v10\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 1px solid transparent; border-radius: 12px; background: var(--accent-primary, #145345); color: var(--accent-primary-ink, #ffffff); font-size: 14px; font-weight: 650; cursor: pointer; transition: background-color 0.15s ease, transform 0.15s ease; } .ds-btn-primary:hover { background: var(--accent-primary-hover, #0f4236); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 3px; }"
+    },
+    {
+      "name": "Secondary Action Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Hairline-bordered paper button used alongside hero actions and workbench resets.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Try live workbench</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); background: var(--surface, #ffffff); color: var(--text-primary, #141917); font-size: 14px; font-weight: 650; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; } .ds-btn-secondary:hover { background: var(--surface-hover, #f7faf8); border-color: var(--accent-primary, #145345); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 3px; }"
+    },
+    {
+      "name": "Sticky Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "Frosted pill navigation bar preserving single-row links and 44px utility actions.",
+      "html": "<header class=\"ds-nav\"><span class=\"ds-brand\">Intentional YT</span><nav class=\"ds-links\"><a href=\"#demo\">Workbench</a><a href=\"#features\">Architecture</a><a href=\"/pro\">Pro Beta</a></nav><button type=\"button\" class=\"ds-nav-cta\">Add to Chrome</button></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 14px 8px 18px; background: var(--surface-glass, rgba(245, 247, 246, 0.9)); backdrop-filter: blur(16px); border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); border-radius: 9999px; color: var(--text-primary, #141917); } .ds-brand { font-weight: 750; font-size: 15px; } .ds-links { display: flex; gap: 18px; } .ds-links a { color: var(--text-secondary, #434d48); font-size: 14px; font-weight: 550; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; } .ds-links a:hover { color: var(--text-primary, #141917); } .ds-nav-cta { min-height: 44px; padding: 8px 14px; border-radius: 9999px; background: var(--surface, #ffffff); border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); font-size: 13.5px; font-weight: 650; color: var(--text-primary, #141917); cursor: pointer; } .ds-nav-cta:hover { border-color: var(--accent-primary, #145345); } .ds-nav-cta:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 3px; }"
+    },
+    {
+      "name": "Hero Protection Switch",
+      "kind": "custom",
+      "refersTo": "chip",
+      "description": "Two-state pill switch pitting Default YouTube noise (crimson) against Intentional YT ON (teal).",
+      "html": "<div class=\"ds-mode-toggle\" role=\"group\"><button type=\"button\" class=\"ds-mode-btn is-default\" aria-pressed=\"false\">Default YouTube</button><button type=\"button\" class=\"ds-mode-btn\" aria-pressed=\"true\">Intentional YT ON</button></div>",
+      "css": ".ds-mode-toggle { display: inline-flex; padding: 3px; border-radius: 9999px; border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); background: var(--surface, #ffffff); gap: 2px; } .ds-mode-btn { min-height: 38px; padding: 6px 12px; border: none; border-radius: 9999px; background: transparent; color: var(--text-secondary, #434d48); font-size: 13px; font-weight: 650; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; } .ds-mode-btn[aria-pressed=\"true\"] { background: var(--accent-primary, #145345); color: var(--accent-primary-ink, #ffffff); } .ds-mode-btn.is-default[aria-pressed=\"true\"] { background: var(--accent-red, #b91c3c); color: #ffffff; } .ds-mode-btn:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 2px; }"
+    },
+    {
+      "name": "Proof Card & Flat Ledger",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Bordered archival card with flat horizontal rule ledger and zero inner nested boxes.",
+      "html": "<article class=\"ds-proof-card\"><h3>Zero-flash CSS &amp; permissions</h3><p>High-specificity CSS runs at document_start before YouTube paints.</p><div class=\"ds-ledger\"><div><span>permissions:</span><span>[&quot;storage&quot;, &quot;alarms&quot;, &quot;contextMenus&quot;]</span></div><div><span>telemetry:</span><span>0% — local storage only</span></div></div></article>",
+      "css": ".ds-proof-card { padding: 24px; border-radius: 16px; border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); background: var(--surface, #ffffff); color: var(--text-primary, #141917); display: flex; flex-direction: column; gap: 12px; } .ds-proof-card h3 { margin: 0; font-size: 19px; line-height: 1.25; } .ds-proof-card p { margin: 0; font-size: 14.5px; color: var(--text-secondary, #434d48); } .ds-ledger { padding: 12px 0; border-top: 1px solid var(--border, rgba(20, 25, 23, 0.1)); border-bottom: 1px solid var(--border, rgba(20, 25, 23, 0.1)); font-family: var(--font-mono, monospace); font-size: 12.5px; line-height: 1.7; } .ds-ledger div { display: flex; flex-wrap: wrap; gap: 8px; } .ds-ledger span:first-child { color: var(--accent-primary, #145345); font-weight: 700; }"
+    },
+    {
+      "name": "Text Filter Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "44px touch-safe input with custom caret tint and focus ring.",
+      "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Channel or @handle (e.g. @learninglab)\" aria-label=\"Block channel or @handle\" />",
+      "css": ".ds-input { min-height: 44px; width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); background: var(--surface, #ffffff); color: var(--text-primary, #141917); font-size: 14px; caret-color: var(--accent-primary, #145345); } .ds-input:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 2px; border-color: var(--accent-primary, #145345); }"
+    },
+    {
+      "name": "Filter Rule Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Dismissible local rule tag shifting border toward crimson on removal hover.",
+      "html": "<button type=\"button\" class=\"ds-chip\">@learninglab <span aria-hidden=\"true\">×</span></button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--border-strong, rgba(20, 25, 23, 0.2)); background: var(--bg-subtle, #e9efec); color: var(--text-primary, #141917); font-size: 13px; font-weight: 600; cursor: pointer; } .ds-chip:hover { border-color: var(--accent-red, #b91c3c); } .ds-chip:focus-visible { outline: 2px solid var(--accent-primary, #145345); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Cutting Bench",
+    "overview": "Intentional YT pairs exposed browser-engineering candor with archival editorial restraint. Every viewport removes visual noise just as cleanly as the extension strips Shorts shelves, infinite feeds, and clickbait clutter from desktop YouTube. Instead of marketing hype, floating blobs, or glowing bento cards, layouts open immediately onto real toggles, tabular data, and native extension captures.\n\nLight mode rests on calm Mineral Archival Paper (`#f5f7f6`) paired with Deep Intentional Teal (`#145345`); dark mode settles into deep Charcoal Moss (`#0e1211`) paired with clean Mint Teal (`#4dd4a9`). Both themes treat browser chrome — scrollbars, text selection tints, carets, and `<meta name=\"theme-color\">` — as first-class surfaces.",
+    "keyCharacteristics": [
+      "Archival paper clarity: quiet off-white and charcoal-moss grounds that reduce glare next to pure `#ffffff` / `#18201d` elevated frames",
+      "Exposed mechanism honesty: manifest permissions, CSS `document_start` mechanics, and Free Forever vs. Open Pro Preview tiers shown flatly without paywall ambiguity",
+      "Strict visual restraint: no uppercase eyebrow kickers above headings, no nested card boxes, and no competing decorative shadows",
+      "Single-focus interactive proof: immediate `Default YouTube` ↔ `Intentional YT ON` inspection before any promotional prose"
+    ],
+    "rules": [
+      {
+        "name": "The Crimson Boundary Rule",
+        "body": "Crimson (`#b91c3c` / `#fb7185`) marks only unblocked YouTube algorithmic noise, input validation errors, or warning states. Never use crimson for decorative highlights or promotional badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Accent Voice Rule",
+        "body": "Only one functional teal hue (`--accent-primary`) drives primary navigation actions, selected tabs, and checked switches; do not introduce secondary indigo, purple, or warm orange brand gradients alongside it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Zero-Eyebrow Rule",
+        "body": "Never place uppercase kickers or micro-eyebrows above `<h2>` or `<h3>` headings. Let the heading weight and scale introduce the section, placing taxonomy metadata in footers instead.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single-Surface Elevation Rule",
+        "body": "Never combine a `1px` border with a soft drop shadow on the same element (\"ghost cards\"). Declare depth with either a crisp hairline border OR an overlay shadow, never both.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Flat-Interior Ledger Rule",
+        "body": "Never nest rounded bordered boxes inside card shells. Partition internal areas (`manifest-ledger`, `tier-split`, `workbench-status-banner`, `workbench-empty`) with horizontal hairline dividers (`border-top` / `border-bottom`) or borderless spacing.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do declare depth once per element (`1px solid var(--border-strong)` on cards/stages OR diffuse shadow alone on overlay modals).",
+      "Do enforce `overflow-x: clip` (never `overflow-x: hidden`) on `html, body` so sticky navigation and sticky FAQ headers remain pinned.",
+      "Do keep typography cleanly balanced (`text-wrap: balance` on headings, `text-wrap: pretty` on descriptions) and enforce `min-height: 44px` across all buttons, tabs, links, and chips.",
+      "Do pair `tabular-nums` (`JetBrains Mono`) on every time budget, video duration, and manifest readout, and theme `::selection`, `caret-color`, `scrollbar-color`, and `#meta-theme-color`.",
+      "Do keep `Default YouTube` vs `Intentional YT ON` and `ui/popup.html` captures aligned with live extension truth (`Open Pro Preview` / `BETA`, `0% telemetry`, `youtube.com` hosts only)."
+    ],
+    "donts": [
+      "Don't place uppercase eyebrow kickers above `<h2>` or `<h3>` headings.",
+      "Don't render nested bordered cards inside `.workbench-shell` or `.proof-card`, one-sided `border-left` accent stripes inside boxes, or `conic-gradient` / decorative ring charts where tabular metrics communicate clearly.",
+      "Don't add `transition: all`, un-reduced transform animations, unverified user counts, `+ TRIAL · 7D` badges while `PRO_PREVIEW_OPEN = true`, or warm yellowish cream (`#f6f4ee`) grounds that clash with sage wash tokens."
+    ]
+  }
+}

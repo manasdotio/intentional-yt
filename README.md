@@ -113,7 +113,7 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 
 ### 🧭 Modern Popup Interface & Automation
 - **Tabbed Experience**: Clean division across **Block**, **Filters** (Channel & Keyword lists + 1-Click Quick Block), **Focus** (Limits, Intent Gate, Schedules, Focus Lock), **Stats** (7-day trend & insights), **Settings**, and **About**.
-- **3 One-Click Presets**: **Balanced**, **Anti-Shorts**, and **Deep Work (Zen)**, with individual controls you can adjust.
+- **4 One-Click Presets**: **Balanced**, **Anti-Shorts**, **15-Video Cap**, and **Deep Work (Zen)**, with individual controls you can adjust.
 - **Quick Search Filter**: Instant real-time filtering across all 20+ toggles with keyboard navigation and aliases.
 - **Focus Lock**: Lock toggles for set durations during study or work sessions to avoid impulsive override.
 - **Automated Scheduling**: Automatically activate focus modes during custom daily or weekday time windows.
@@ -169,18 +169,18 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 </p>
 
 <p align="center">
-  <strong>Clean Search Results</strong><br />
-  <img src="public/screenshots/4.png" alt="Clean Search Results" width="750" style="border-radius: 8px;" />
+  <strong>Clean Search Results &amp; Local Filters</strong><br />
+  <img src="public/screenshots/4.png" alt="Clean Search Results and Local Filters" width="750" style="border-radius: 8px;" />
 </p>
 
 <p align="center">
-  <strong>20+ Granular Focus Controls</strong><br />
-  <img src="public/screenshots/5.png" alt="Extension Popup Controls" width="750" style="border-radius: 8px;" />
+  <strong>26+ Granular Controls &amp; Weekday Schedules</strong><br />
+  <img src="public/screenshots/5.png" alt="Extension Popup Controls and Weekday Schedules" width="750" style="border-radius: 8px;" />
 </p>
 
 <p align="center">
-  <strong>Mindful Watch Time Tracking & Limits</strong><br />
-  <img src="public/screenshots/6.png" alt="Watch Time Tracking and Limits" width="750" style="border-radius: 8px;" />
+  <strong>Daily Watch Limits &amp; PIN Focus Lock</strong><br />
+  <img src="public/screenshots/6.png" alt="Daily Watch Limits and Focus Lock" width="750" style="border-radius: 8px;" />
 </p>
 
 </details>

@@ -4,7 +4,8 @@ import GuideCards from './GuideCards'
 
 const FEATURED_SLUGS = [
   'youtube-recommendation-and-shorts-surfaces-audit',
-  'best-unhook-alternatives-youtube-focus-extensions'
+  'intentional-yt-vs-unhook-vs-untrap',
+  'set-youtube-daily-time-limit'
 ]
 
 export default function Guides() {
@@ -14,15 +15,15 @@ export default function Guides() {
     .filter(Boolean)
 
   return (
-    <section className="visual-guides compact-guides" aria-labelledby="guides-title">
+    <section className="visual-guides" aria-labelledby="guides-title">
       <div className="visual-section-heading">
-        <h2 id="guides-title" className="section-title">Research &amp; comparisons</h2>
-        <Link href="/blog" className="visual-text-link">All guides ↗</Link>
+        <div>
+          <h2 id="guides-title" className="section-title">Research &amp; comparisons</h2>
+        </div>
+        <Link href="/blog" className="visual-text-link">All {all.length} guides ↗</Link>
       </div>
-      <GuideCards posts={posts} />
-      <p id="comparison" className="comparison-shortcut">
-        Comparing options? <Link href="/blog/intentional-yt-vs-unhook-vs-untrap">See Intentional YT vs Unhook vs UnTrap</Link>.
-      </p>
+
+      <GuideCards posts={posts} cleanArt />
     </section>
   )
 }

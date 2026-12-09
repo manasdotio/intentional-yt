@@ -1,11 +1,9 @@
 import { APP_CONFIG } from '@/src/config/constants'
 import { HOME_TITLE, HOME_DESCRIPTION, pageMetadata, serializeJsonLd } from '@/src/config/seo'
-import Guides from '@/src/components/Guides'
 import Hero from '@/src/components/Hero'
-import LazySimulator from '@/src/components/LazySimulator'
-import Features from '@/src/components/Features'
-import BeforeAfter from '@/src/components/BeforeAfter'
-import SetupSteps from '@/src/components/SetupSteps'
+import FocusWorkbench from '@/src/components/FocusWorkbench'
+import TechnicalProof from '@/src/components/TechnicalProof'
+import Guides from '@/src/components/Guides'
 import Faq from '@/src/components/Faq'
 import ClosingCta from '@/src/components/ClosingCta'
 
@@ -70,7 +68,6 @@ const jsonLd = {
       "isPartOf": { "@id": "https://www.intentionalyt.me/#website" },
       "mainEntity": { "@id": "https://www.intentionalyt.me/#software" }
     }
-
   ]
 }
 
@@ -82,10 +79,8 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <Hero />
-      <BeforeAfter />
-      <Features />
-      <LazySimulator />
-      <SetupSteps />
+      <FocusWorkbench />
+      <TechnicalProof />
       <Guides />
       <Faq />
       <ClosingCta />

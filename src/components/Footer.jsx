@@ -7,66 +7,63 @@ import { APP_CONFIG, IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 export default function Footer() {
   const currentYear = new Date().getFullYear()
 
-  const scrollToTop = (e) => {
-    e.preventDefault()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+  const scrollToTop = () => {
+    const reduced = typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
   }
 
   return (
     <footer className="footer">
+      <h2 className="sr-only">Footer navigation</h2>
       <div className="footer-top">
-        {/* Brand / About Column */}
-        <div className="footer-brand-col">
+        <div>
           <div className="footer-brand-title">
-            <img src="/icons/icon.svg" width="24" height="24" alt="Intentional YT Logo" />
+            <img src="/icons/icon.svg" width="24" height="24" alt="" />
             <span>{APP_CONFIG.shortName}</span>
-            <span className="brand-badge" style={{ fontSize: '11px', padding: '1px 6px' }}>{APP_CONFIG.versionShort}</span>
+            <span className="brand-badge">{APP_CONFIG.versionShort}</span>
           </div>
           <p className="footer-brand-desc">
-            A browser extension for watching YouTube without losing your afternoon.
+            A local browser extension for using YouTube deliberately—without Shorts, infinite feeds, or tracking.
           </p>
         </div>
 
-        {/* Product & Features Column */}
         <div>
-          <h4 className="footer-col-title">Navigation</h4>
+          <h3 className="footer-col-title">Product</h3>
           <ul className="footer-nav-list">
-            <li><Link href="/#demo" className="footer-nav-link">Interactive Demo</Link></li>
-            <li><Link href="/#features" className="footer-nav-link">Core Features</Link></li>
-            <li><Link href="/tools" className="footer-nav-link">Free Curated Blocklists</Link></li>
-            <li><Link href="/pro" className="footer-nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Preview (Free Beta)'}</Link></li>
-            <li><Link href="/blog/intentional-yt-vs-unhook-vs-untrap" className="footer-nav-link">Compare extensions</Link></li>
-            <li><Link href="/#setup" className="footer-nav-link">How to set it up</Link></li>
+            <li><Link href="/#demo" className="footer-nav-link">Workbench</Link></li>
+            <li><Link href="/#features" className="footer-nav-link">Architecture</Link></li>
+            <li><Link href="/tools" className="footer-nav-link">Focus Tools</Link></li>
+            <li><Link href="/pro" className="footer-nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Beta (Free)'}</Link></li>
+            <li><Link href="/blog" className="footer-nav-link">Guides &amp; Comparisons</Link></li>
             <li><Link href="/#faq" className="footer-nav-link">FAQ</Link></li>
-            <li><Link href="/blog" className="footer-nav-link">Blog &amp; Articles</Link></li>
-            <li><Link href="/changelog" className="footer-nav-link">Changelog</Link></li>
           </ul>
         </div>
 
-        {/* Installation & Stores */}
         <div>
-          <h4 className="footer-col-title">Installation</h4>
+          <h3 className="footer-col-title">Browsers</h3>
           <ul className="footer-nav-list">
             <li>
-              <a href={APP_CONFIG.chromeWebStoreUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <img src="/icons/chrome.svg" width="14" height="14" alt="Chrome" />
+              <a href={APP_CONFIG.chromeWebStoreUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
+                <img src="/icons/chrome.svg" width="14" height="14" alt="" />
                 <span>Chrome Web Store ↗</span>
               </a>
             </li>
             <li>
-              <a href={APP_CONFIG.edgeAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <img src="/icons/edge.svg" width="14" height="14" alt="Edge" />
+              <a href={APP_CONFIG.edgeAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
+                <img src="/icons/edge.svg" width="14" height="14" alt="" />
                 <span>Edge Add-ons ↗</span>
               </a>
             </li>
             <li>
-              <a href={APP_CONFIG.firefoxAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-                <img src="/icons/firefox.svg" width="14" height="14" alt="Firefox" />
-                <span>Firefox Add-on Store ↗</span>
+              <a href={APP_CONFIG.firefoxAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
+                <img src="/icons/firefox.svg" width="14" height="14" alt="" />
+                <span>Firefox Add-ons ↗</span>
               </a>
             </li>
           </ul>
-          <h4 className="footer-col-title" style={{ marginTop: '20px' }}>Use Cases</h4>
+
+          <h3 className="footer-col-title footer-col-title-spaced">Use Cases</h3>
           <ul className="footer-nav-list">
             <li><Link href="/for/students" className="footer-nav-link">For Students</Link></li>
             <li><Link href="/for/developers" className="footer-nav-link">For Developers</Link></li>
@@ -75,28 +72,47 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Resources */}
         <div>
-          <h4 className="footer-col-title">Resources</h4>
+          <h3 className="footer-col-title">Trust &amp; Source</h3>
           <ul className="footer-nav-list">
             <li><Link href="/privacy" className="footer-nav-link">Privacy Policy</Link></li>
-            <li><a href={APP_CONFIG.feedbackFormUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">Report an Issue ↗</a></li>
-            <li><a href={APP_CONFIG.feedbackFormUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link" style={{ color: 'var(--accent-blue)', fontWeight: 600 }}>Share Feedback &amp; Ideas ↗</a></li>
+            <li>
+              <a
+                href="https://github.com/manasdotio/intentional-yt"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-nav-link"
+              >
+                Source on GitHub ↗
+              </a>
+            </li>
+            <li><Link href="/changelog" className="footer-nav-link">Changelog</Link></li>
+            <li>
+              <a
+                href={APP_CONFIG.feedbackFormUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-nav-link footer-nav-link-accent"
+              >
+                Feedback &amp; Issue Form ↗
+              </a>
+            </li>
             <li><Link href="/uninstall" className="footer-nav-link">Uninstall Feedback</Link></li>
           </ul>
         </div>
       </div>
 
       <div className="footer-bottom">
-        <div>
-          <span>© {currentYear} {APP_CONFIG.shortName || APP_CONFIG.name}</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-          <a href="#" className="footer-back-top" onClick={scrollToTop} aria-label="Scroll back to top">
-            <span>Back to top</span>
-            <span>↑</span>
-          </a>
-        </div>
+        <span>© {currentYear} {APP_CONFIG.shortName} · Zero telemetry · 26 languages</span>
+        <button
+          type="button"
+          className="footer-back-top"
+          onClick={scrollToTop}
+          aria-label="Scroll back to top"
+        >
+          <span>Back to top</span>
+          <span aria-hidden="true">↑</span>
+        </button>
       </div>
     </footer>
   )

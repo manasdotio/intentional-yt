@@ -106,41 +106,39 @@ try {
 const pages = [
   { file: '01-calmer-youtube.png', shot: 'overview', tag: 'LESS DISTRACTION', title: 'A calmer<br><em>YouTube.</em>',
     description: 'Hide Shorts and recommendations.<br>Keep the videos you came for.',
-    benefits: ['Keep search and subscriptions', 'Choose what stays on screen', 'Make room for your day'], accent: '#466953' },
+    benefits: ['Keep search and subscriptions', 'Choose what stays on screen', 'Make room for your day'], accent: '#145345' },
   { file: '02-channel-keyword-filters.png', shot: 'filters', tag: 'CHANNEL & KEYWORD FILTERS', title: 'Your feed.<br><em>Your rules.</em>',
     description: 'Hide video cards by channel name,<br>handle, or title keyword.',
-    benefits: ['Add channels to your blocklist', 'Filter words in video titles', 'Manage your lists in one place'], accent: '#3464bc' },
+    benefits: ['Add channels to your blocklist', 'Filter words in video titles', 'Manage your lists locally'], accent: '#145345' },
   { file: '03-daily-watch-limit.png', shot: 'limits', tag: 'DAILY WATCH LIMITS', title: 'A little less<br><em>“one more.”</em>',
     description: 'Choose a daily playback budget.<br>Get a nudge when it is time for a break.',
-    benefits: ['Set your own daily limit', 'Pause playback at your threshold', 'Add gentle break reminders'], accent: '#716095' },
+    benefits: ['Set your own daily limit', 'Pause playback at your threshold', 'Add gentle break reminders'], accent: '#145345' },
   { file: '04-scheduled-focus.png', shot: 'schedule', tag: 'SCHEDULED BLOCKING', title: 'Make focus<br><em>a habit.</em>',
     description: 'Set aside time for work or study.<br>Let your blocking schedule take over.',
-    benefits: ['Pick your days and hours', 'Apply Strict Focus on a schedule', 'Or block YouTube entirely'], accent: '#466953' },
+    benefits: ['Pick your days and hours', 'Apply Strict Focus on a schedule', 'Or block YouTube entirely'], accent: '#145345' },
   { file: '05-focus-lock.png', shot: 'lock', tag: 'FOCUS LOCK', title: 'A moment<br><em>to reconsider.</em>',
     description: 'Add a PIN and a cooldown before<br>changing protected settings.',
-    benefits: ['Set a four-digit PIN', 'Choose your cooldown delay', 'Give your intention time to stick'], accent: '#b6cdbd', dark: true }
+    benefits: ['Set a four-digit PIN', 'Choose your cooldown delay', 'Give your intention time to stick'], accent: '#4dd4a9', dark: true }
 ]
 const sharedCss = `${fontStyles}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif}
-.art{position:relative;width:1280px;height:800px;overflow:hidden;background:#f8f9fb;color:#162237;--muted:#5d687b;--line:#dbe3e3;--wash:#e7ede8}
-.art.dark{background:#101719;color:#f0f5f3;--muted:#a1b4b3;--line:#354844;--wash:#203a32}
-.wash{position:absolute;width:780px;height:780px;right:-135px;top:55px;border-radius:45% 48% 41% 46%;background:var(--wash);transform:rotate(-12deg)}
-.orbit{position:absolute;width:655px;height:685px;right:-45px;top:73px;border:1px solid var(--line);border-radius:50%;transform:rotate(15deg)}
-.brand{position:absolute;top:43px;left:58px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.5px}
-.brand img{width:39px;height:39px}.brand small{display:block;font-size:9px;color:var(--muted);font-weight:600;letter-spacing:1.6px;margin-top:3px}
-.page-number{position:absolute;right:62px;top:54px;letter-spacing:2px;font-size:11px;color:var(--muted)}
-.copy{position:absolute;left:64px;top:174px;width:470px}
-.eyebrow{font-size:10px;letter-spacing:2px;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:9px}
-.eyebrow:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
-h1{font-size:64px;line-height:1.07;letter-spacing:-3px;margin:23px 0 24px;font-weight:700}
-em{font-family:Georgia,serif;font-style:italic;font-weight:400;color:var(--accent);letter-spacing:-2.3px}
-.description{font-size:18px;line-height:1.75;color:var(--muted);margin:0}
-ul{padding:0;margin:32px 0 0;list-style:none;font-size:13px;line-height:2.7}
-li{display:flex;align-items:center;gap:11px}li:before{content:"✓";display:grid;place-items:center;width:19px;height:19px;background:var(--wash);color:var(--accent);border-radius:50%;font-size:10px}
-.capture{position:absolute;left:585px;top:118px;width:630px;border-radius:17px;border:1px solid var(--line);overflow:hidden;background:white;box-shadow:0 25px 60px -24px #14273b4d}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+.art{position:relative;width:1280px;height:800px;overflow:hidden;background:#f5f7f6;color:#141917;--muted:#434d48;--line:rgba(20,25,23,0.18);--wash:#e5ece8}
+.art.dark{background:#0e1211;color:#f2f5f3;--muted:#b4c0ba;--line:rgba(236,242,239,0.2);--wash:#162420}
+.brand{position:absolute;top:40px;left:58px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-0.02em}
+.brand img{width:38px;height:38px;border-radius:9px}.brand small{display:block;font-size:10px;color:var(--muted);font-weight:600;letter-spacing:0.06em;margin-top:2px}
+.page-number{position:absolute;right:58px;top:48px;letter-spacing:0.12em;font-size:12px;font-weight:600;color:var(--muted)}
+.copy{position:absolute;left:58px;top:164px;width:478px}
+.tag-line{font-size:12px;letter-spacing:0.08em;font-weight:700;color:var(--accent);text-transform:uppercase}
+h1{font-size:56px;line-height:1.06;letter-spacing:-0.032em;margin:12px 0 18px;font-weight:700}
+h1 em{font-style:normal;color:var(--accent)}
+.description{font-size:18px;line-height:1.65;color:var(--muted);margin:0}
+ul{padding:0;margin:28px 0 0;list-style:none;font-size:14.5px;line-height:2.4}
+li{display:flex;align-items:center;gap:11px}li:before{content:"✓";display:grid;place-items:center;width:20px;height:20px;background:var(--wash);color:var(--accent);border-radius:50%;font-size:11px;font-weight:700}
+.capture{position:absolute;left:586px;top:106px;width:636px;border-radius:18px;border:1px solid var(--line);overflow:hidden;background:#ffffff}
+.art.dark .capture{background:#18201d}
 .capture img{width:100%;height:auto;display:block}
-.footer{position:absolute;left:64px;bottom:34px;font-size:10px;color:var(--muted);letter-spacing:.3px}
-.footer b{font-weight:600;color:inherit}.proof{position:absolute;right:68px;bottom:30px;color:var(--muted);font-size:9px;letter-spacing:.25px}
+.footer{position:absolute;left:58px;bottom:34px;font-size:12px;color:var(--muted);letter-spacing:0.02em}
+.footer b{font-weight:700;color:inherit}.proof{position:absolute;right:58px;bottom:34px;color:var(--muted);font-size:12px}
 `
 
 async function saveRgb(page, destination, width, height) {
@@ -162,32 +160,30 @@ try {
   for (const [index, item] of pages.entries()) {
     await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${sharedCss}</style></head><body>
       <main class="art ${item.dark ? 'dark' : ''}" style="--accent:${item.accent}">
-        <div class="wash"></div><div class="orbit"></div>
-        <div class="brand"><img src="${logo}"><span>Intentional YT<small>A LITTLE MORE INTENTION</small></span></div>
+        <div class="brand"><img src="${logo}"><span>Intentional YT<small>MINDFUL YOUTUBE UTILITY</small></span></div>
         <span class="page-number">0${index + 1} / 05</span>
-        <div class="copy"><div class="eyebrow">${item.tag}</div><h1>${item.title}</h1><p class="description">${item.description}</p><ul>${item.benefits.map(text => '<li>' + text + '</li>').join('')}</ul></div>
+        <div class="copy"><div class="tag-line">${item.tag}</div><h1>${item.title}</h1><p class="description">${item.description}</p><ul>${item.benefits.map(text => '<li>' + text + '</li>').join('')}</ul></div>
         <div class="capture"><img src="${dataUri(shots.get(item.shot))}"></div>
-        <div class="footer"><b>Free to use</b> &nbsp;·&nbsp; No account &nbsp;·&nbsp; Settings stay in your browser</div>
-        <div class="proof">Actual extension interface · Example settings</div>
+        <div class="footer"><b>Free core forever</b> &nbsp;·&nbsp; No account &nbsp;·&nbsp; Local browser storage</div>
+        <div class="proof">Actual v3.0.0 BETA interface · Example settings</div>
       </main></body></html>`)
     await page.evaluate(() => document.fonts.ready)
     await saveRgb(page, path.join(output, 'screenshots', item.file), 1280, 800)
   }
   await page.setViewportSize({ width: 440, height: 280 })
   await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${fontStyles}
-    *{box-sizing:border-box}body{margin:0;background:#f6f8f7;color:#142137;font-family:Inter,Arial,sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#141917;font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
     main{position:relative;width:440px;height:280px;overflow:hidden}
-    .wash{position:absolute;left:238px;top:51px;width:320px;height:320px;background:#dfeae2;border-radius:50%}
-    .brand{position:absolute;top:21px;left:22px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.brand img{width:29px;height:29px}
-    h1{position:absolute;top:76px;left:24px;margin:0;font-size:30px;line-height:1.12;letter-spacing:-1.5px;z-index:2}
-    h1 em{font:italic 31px Georgia,serif;letter-spacing:-1.3px;color:#456653}
-    .description{position:absolute;top:155px;left:25px;font-size:11px;line-height:1.7;margin:0;color:#526273;z-index:2}
-    .capture{position:absolute;width:222px;left:255px;top:83px;transform:rotate(-7deg);border:1px solid #d0dad5;border-radius:10px;box-shadow:0 12px 28px #223d372b;overflow:hidden}
+    .brand{position:absolute;top:20px;left:24px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}.brand img{width:28px;height:28px;border-radius:7px}
+    h1{position:absolute;top:66px;left:24px;margin:0;font-size:32px;line-height:1.08;letter-spacing:-0.03em;z-index:2}
+    h1 em{font-style:normal;color:#145345}
+    .description{position:absolute;top:150px;left:24px;font-size:12.5px;line-height:1.55;margin:0;color:#434d48;z-index:2;max-width:196px}
+    .capture{position:absolute;width:210px;left:238px;top:46px;border:1px solid rgba(20,25,23,0.2);border-radius:12px;overflow:hidden;background:#ffffff}
     .capture img{width:100%;display:block}
-    .footer{position:absolute;bottom:24px;left:25px;font-size:8px;letter-spacing:.6px;font-weight:600;color:#456653}
-    </style></head><body><main><div class="wash"></div><div class="brand"><img src="${logo}"><span>Intentional YT</span></div>
-    <h1>Your YouTube.<br><em>A little calmer.</em></h1><p class="description">Hide distractions.<br>Set your daily watch limit.</p>
-    <div class="capture"><img src="${dataUri(shots.get('overview'))}"></div><div class="footer">FREE · LOCAL SETTINGS · NO ACCOUNT</div>
+    .footer{position:absolute;bottom:20px;left:24px;font-size:9px;letter-spacing:0.04em;font-weight:700;color:#145345}
+    </style></head><body><main><div class="brand"><img src="${logo}"><span>Intentional YT</span></div>
+    <h1>A calmer<br><em>YouTube.</em></h1><p class="description">Hide distractions.<br>Set your daily limit.</p>
+    <div class="capture"><img src="${dataUri(shots.get('overview'))}"></div><div class="footer">FREE CORE · ZERO TELEMETRY · BETA</div>
     </main></body></html>`)
   await page.evaluate(() => document.fonts.ready)
   await saveRgb(page, path.join(output, 'promo-tile-440x280.png'), 440, 280)

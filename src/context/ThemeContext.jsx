@@ -5,7 +5,6 @@ import React, { createContext, useContext, useEffect, useState } from 'react'
 const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
-  // Deterministic initial state for SSR / hydration matching
   const [theme, setTheme] = useState('light')
   const [mounted, setMounted] = useState(false)
 
@@ -13,7 +12,7 @@ export function ThemeProvider({ children }) {
     setMounted(true)
     try {
       const saved = localStorage.getItem('intentional_yt_theme')
-      if (saved) {
+      if (saved === 'dark' || saved === 'light') {
         setTheme(saved)
       } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
         setTheme('dark')
@@ -33,7 +32,7 @@ export function ThemeProvider({ children }) {
     }
     const metaThemeColor = document.getElementById('meta-theme-color')
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#09090b' : '#fbfbfe')
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#0e1211' : '#f5f7f6')
     }
   }, [theme, mounted])
 
@@ -47,7 +46,6 @@ export function ThemeProvider({ children }) {
     </ThemeContext.Provider>
   )
 }
-
 
 export function useTheme() {
   const context = useContext(ThemeContext)

@@ -1,9 +1,15 @@
 import '../src/index.css'
 import { HOME_TITLE, HOME_DESCRIPTION } from '../src/config/seo'
 import { ThemeProvider } from '../src/context/ThemeContext'
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
+import { Bricolage_Grotesque, JetBrains_Mono, Public_Sans } from 'next/font/google'
 
-const siteSans = Plus_Jakarta_Sans({
+const siteDisplay = Bricolage_Grotesque({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--site-display'
+})
+
+const siteSans = Public_Sans({
   subsets: ['latin'],
   display: 'swap',
   variable: '--site-sans'
@@ -81,15 +87,20 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`scroll-smooth ${siteSans.variable} ${siteMono.variable}`} data-theme="light" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`scroll-smooth ${siteDisplay.variable} ${siteSans.variable} ${siteMono.variable}`}
+      data-theme="light"
+      suppressHydrationWarning
+    >
       <head>
-        {/* Anti-Flicker: Set data-theme immediately before first paint */}
+        {/* Anti-Flicker: Set data-theme and browser chrome theme-color before first paint */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('intentional_yt_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=s||(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`
+            __html: `(function(){try{var s=localStorage.getItem('intentional_yt_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=s||(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',t==='dark'?'#0e1211':'#f5f7f6');}catch(e){}})();`
           }}
         />
-        <meta name="theme-color" content="#fbfbfe" id="meta-theme-color" />
+        <meta name="theme-color" content="#f5f7f6" id="meta-theme-color" />
         <meta name="color-scheme" content="light dark" />
       </head>
       <body>
