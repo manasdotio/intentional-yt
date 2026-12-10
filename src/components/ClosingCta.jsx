@@ -1,42 +1,41 @@
 ﻿'use client'
 
+import { Check } from 'lucide-react'
 import { InstallButton, InstallOptions } from './InstallActions'
-import { useTheme } from '../context/ThemeContext'
-import { APP_CONFIG } from '../config/constants'
+import { IS_LIVE_PRO_CHECKOUT } from '../config/constants'
+
+const GUARANTEES = [
+  'Zero-flash document_start CSS blocking',
+  '100% local storage with 0% telemetry',
+  IS_LIVE_PRO_CHECKOUT
+    ? 'Core features free forever · Optional Pro ($14.99 once)'
+    : 'Free core forever · Pro tools unlocked in Beta'
+]
 
 export default function ClosingCta() {
-  const { theme, mounted } = useTheme()
-  const activeSrc = mounted && theme === 'dark'
-    ? '/screenshots/hero-extension-dark.webp'
-    : '/screenshots/hero-extension-light.webp'
-
   return (
-    <section className="closing-calm" aria-labelledby="closing-title">
-      <div className="closing-preview-wrap" aria-hidden="true">
-        <div className="closing-preview-frame">
-          <div className="closing-preview-bar">
-            <span className="closing-preview-dot" />
-            <span>{mounted && theme === 'dark' ? 'Dark' : 'Light'} mode · Native v{APP_CONFIG.version} popup (BETA)</span>
-          </div>
-          <img
-            src={activeSrc}
-            alt=""
-            width="1080"
-            height="1060"
-            loading="eager"
-          />
-        </div>
-      </div>
-
-      <div className="closing-copy">
-        <img src="/icons/icon.svg" alt="" width="44" height="44" />
-        <h2 id="closing-title">Keep the videos. Keep your afternoon.</h2>
+    <section className="closing-band" aria-labelledby="closing-title">
+      <div className="closing-band-copy">
+        <h2 id="closing-title">Use YouTube on your terms.</h2>
         <p>
-          Free forever core for Chrome, Firefox, and Edge in 26 languages — 100% local privacy with zero account required.
+          Install in seconds for Chrome, Firefox, or Edge across 26 languages—no account or sign-up required.
         </p>
-        <InstallButton />
+
+        <div className="closing-band-actions">
+          <InstallButton primary />
+        </div>
+
         <InstallOptions id="install-options" />
       </div>
+
+      <ul className="closing-band-list" aria-label="Core commitments">
+        {GUARANTEES.map((item) => (
+          <li key={item}>
+            <Check size={16} aria-hidden="true" />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

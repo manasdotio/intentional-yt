@@ -119,25 +119,6 @@ export default function ProPage() {
         )}
       </header>
 
-      <div className="utility-quick-strip" aria-label="Plan summary">
-        <div className="utility-quick-item">
-          <span className="utility-quick-label">Core Plan</span>
-          <span className="utility-quick-val">Free forever</span>
-        </div>
-        <div className="utility-quick-item">
-          <span className="utility-quick-label">{IS_LIVE_CHECKOUT ? 'Pro Price' : 'Beta Access'}</span>
-          <span className="utility-quick-val">{IS_LIVE_CHECKOUT ? '$14.99 once' : 'Free in Preview'}</span>
-        </div>
-        <div className="utility-quick-item">
-          <span className="utility-quick-label">{IS_LIVE_CHECKOUT ? 'Free Trial' : 'Account Needed'}</span>
-          <span className="utility-quick-val">{IS_LIVE_CHECKOUT ? '7 days local' : 'None'}</span>
-        </div>
-        <div className="utility-quick-item">
-          <span className="utility-quick-label">Tracking</span>
-          <span className="utility-quick-val">0% telemetry</span>
-        </div>
-      </div>
-
       <section aria-labelledby="pro-features-heading" className="utility-pro-grid">
         <div className="utility-pro-card">
           <div className="utility-tag" style={{ marginBottom: '12px' }}>Free Forever ($0)</div>

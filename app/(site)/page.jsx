@@ -3,7 +3,6 @@ import { HOME_TITLE, HOME_DESCRIPTION, pageMetadata, serializeJsonLd } from '@/s
 import Hero from '@/src/components/Hero'
 import FocusWorkbench from '@/src/components/FocusWorkbench'
 import TechnicalProof from '@/src/components/TechnicalProof'
-import Guides from '@/src/components/Guides'
 import Faq from '@/src/components/Faq'
 import ClosingCta from '@/src/components/ClosingCta'
 
@@ -81,7 +80,6 @@ export default function HomePage() {
       <Hero />
       <FocusWorkbench />
       <TechnicalProof />
-      <Guides />
       <Faq />
       <ClosingCta />
     </>

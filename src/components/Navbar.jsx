@@ -14,8 +14,8 @@ export default function Navbar() {
   const menuRef = useRef(null)
 
   const navItems = [
-    { href: '/#demo', label: 'Workbench', Icon: Sliders },
-    { href: '/#features', label: 'Architecture', Icon: ShieldCheck },
+    { href: '/#demo', label: 'Demo', Icon: Sliders },
+    { href: '/#features', label: 'How it works', Icon: ShieldCheck },
     { href: '/tools', label: 'Focus Tools', Icon: Wrench },
     { href: '/pro', label: IS_LIVE_PRO_CHECKOUT ? 'Pro' : 'Pro Beta', Icon: Sparkles },
     { href: '/blog', label: 'Guides', Icon: BookOpen },

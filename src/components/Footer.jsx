@@ -31,8 +31,8 @@ export default function Footer() {
         <div>
           <h3 className="footer-col-title">Product</h3>
           <ul className="footer-nav-list">
-            <li><Link href="/#demo" className="footer-nav-link">Workbench</Link></li>
-            <li><Link href="/#features" className="footer-nav-link">Architecture</Link></li>
+            <li><Link href="/#demo" className="footer-nav-link">Demo</Link></li>
+            <li><Link href="/#features" className="footer-nav-link">How it works</Link></li>
             <li><Link href="/tools" className="footer-nav-link">Focus Tools</Link></li>
             <li><Link href="/pro" className="footer-nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Beta (Free)'}</Link></li>
             <li><Link href="/blog" className="footer-nav-link">Guides &amp; Comparisons</Link></li>
