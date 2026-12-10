@@ -38,8 +38,9 @@ export const APP_CONFIG = {
   }
 }
 
-export const IS_LIVE_PRO_CHECKOUT =
-  Boolean(dodoCheckoutBaseUrl) && dodoEnvironment === 'live_mode'
+// Temporarily forced false for Open Pro Preview; restore env-based check when launching live checkout:
+// Boolean(dodoCheckoutBaseUrl) && dodoEnvironment === 'live_mode'
+export const IS_LIVE_PRO_CHECKOUT = false
 
 export function getDodoCheckoutUrl() {
   if (!APP_CONFIG.dodoCheckoutBaseUrl) return ''
