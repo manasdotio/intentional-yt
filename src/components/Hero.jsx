@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
-import { Lock, RotateCcw, ShieldCheck, Volume2 } from 'lucide-react'
+import { Lock, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { APP_CONFIG } from '../config/constants'
 import { CopyDesktopLinkButton, InstallAlsoBar, InstallButton, useInstallTarget } from './InstallActions'
 
@@ -55,29 +55,23 @@ export default function Hero() {
         <p className="hero-subtitle">{APP_CONFIG.description}</p>
 
         <div className="hero-actions">
-          <InstallButton primary />
           {isMobile ? (
-            <CopyDesktopLinkButton />
+            <>
+              <CopyDesktopLinkButton variant="primary" />
+              <InstallButton primary />
+            </>
           ) : (
-            <a href="#demo" className="hero-workbench-link">
-              <span>Try live simulation</span>
-              <span aria-hidden="true">↓</span>
-            </a>
+            <>
+              <InstallButton primary />
+              <a href="#demo" className="hero-workbench-link">
+                <span>Try live demo</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+            </>
           )}
         </div>
 
         <InstallAlsoBar />
-
-        <div className="hero-trust-row">
-          <span className="hero-trust-item">
-            <ShieldCheck size={15} aria-hidden="true" />
-            <span>Free forever core · No account needed</span>
-          </span>
-          <span className="hero-trust-item">
-            <Lock size={15} aria-hidden="true" />
-            <span>Zero telemetry · youtube.com only</span>
-          </span>
-        </div>
       </div>
 
       <div className="hero-browser-shell">
@@ -101,9 +95,13 @@ export default function Hero() {
               type="button"
               className="hero-bar-action is-accent"
               onClick={startFullVideo}
+              aria-label="Watch 1 minute 9 second walkthrough with audio"
             >
-              <Volume2 size={13} aria-hidden="true" />
-              <span>Watch 1:09 with audio</span>
+              <Play size={12} fill="currentColor" aria-hidden="true" />
+              <span>
+                Watch 1:09<span className="hero-bar-audio-extra"> with audio</span>
+              </span>
+              <Volume2 size={13} className="hero-bar-audio-extra" aria-hidden="true" />
             </button>
           )}
         </div>

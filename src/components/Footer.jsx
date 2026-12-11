@@ -31,7 +31,7 @@ export default function Footer() {
         <div>
           <h3 className="footer-col-title">Product</h3>
           <ul className="footer-nav-list">
-            <li><Link href="/#demo" className="footer-nav-link">Demo</Link></li>
+            <li className="footer-demo-item"><Link href="/#demo" className="footer-nav-link">Demo</Link></li>
             <li><Link href="/#features" className="footer-nav-link">How it works</Link></li>
             <li><Link href="/tools" className="footer-nav-link">Focus Tools</Link></li>
             <li><Link href="/pro" className="footer-nav-link">{IS_LIVE_PRO_CHECKOUT ? 'Lifetime Pro ($14.99)' : 'Pro Beta (Free)'}</Link></li>
@@ -46,19 +46,19 @@ export default function Footer() {
             <li>
               <a href={APP_CONFIG.chromeWebStoreUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
                 <img src="/icons/chrome.svg" width="14" height="14" alt="" />
-                <span>Chrome Web Store ↗</span>
+                <span>Chrome Web Store&nbsp;↗</span>
               </a>
             </li>
             <li>
               <a href={APP_CONFIG.edgeAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
                 <img src="/icons/edge.svg" width="14" height="14" alt="" />
-                <span>Edge Add-ons ↗</span>
+                <span>Edge Add-ons&nbsp;↗</span>
               </a>
             </li>
             <li>
               <a href={APP_CONFIG.firefoxAddonUrl} target="_blank" rel="noopener noreferrer" className="footer-nav-link">
                 <img src="/icons/firefox.svg" width="14" height="14" alt="" />
-                <span>Firefox Add-ons ↗</span>
+                <span>Firefox Add-ons&nbsp;↗</span>
               </a>
             </li>
           </ul>
@@ -83,7 +83,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="footer-nav-link"
               >
-                Source on GitHub ↗
+                Source on GitHub&nbsp;↗
               </a>
             </li>
             <li><Link href="/changelog" className="footer-nav-link">Changelog</Link></li>
@@ -94,7 +94,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
                 className="footer-nav-link footer-nav-link-accent"
               >
-                Feedback &amp; Issue Form ↗
+                Feedback &amp; Issue Form&nbsp;↗
               </a>
             </li>
             <li><Link href="/uninstall" className="footer-nav-link">Uninstall Feedback</Link></li>

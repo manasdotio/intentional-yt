@@ -22,7 +22,7 @@ export default function ClosingCta() {
         </p>
 
         <div className="closing-band-actions">
-          <InstallButton primary />
+          <InstallButton />
         </div>
 
         <InstallOptions id="install-options" />

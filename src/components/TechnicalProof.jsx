@@ -71,31 +71,30 @@ export default function TechnicalProof() {
         ))}
       </div>
 
-      <div className="pillars-footer-links">
-        <Link href="/pro" className="pillars-link">
-          <span>Compare Free vs. Pro</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-        <Link href="/privacy" className="pillars-link">
-          <span>Privacy &amp; permissions</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-        <Link href="/tools" className="pillars-link">
-          <span>Explore Focus Tools</span>
-          <ArrowRight size={15} aria-hidden="true" />
-        </Link>
-      </div>
+      <div className="pillars-footer">
+        <div className="pillars-footer-links">
+          <Link href="/pro" className="pillars-link">
+            <span>Compare Free vs. Pro</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link href="/privacy" className="pillars-link">
+            <span>Privacy &amp; permissions</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link href="/tools" className="pillars-link">
+            <span>Explore Focus Tools</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
 
-      <div className="audience-strip" aria-label="Tailored setups by use case">
-        <span className="audience-strip-title">Tailored setups</span>
-        <div className="audience-strip-grid">
+        <nav className="audience-inline" aria-label="Tailored setups by use case">
+          <span className="audience-inline-label">Setups for:</span>
           {AUDIENCE_PATHS.map((item) => (
-            <Link key={item.href} href={item.href} className="audience-link">
-              <strong>{item.label}</strong>
-              <span>{item.note}</span>
+            <Link key={item.href} href={item.href} className="audience-inline-link">
+              {item.label}
             </Link>
           ))}
-        </div>
+        </nav>
       </div>
     </section>
   )

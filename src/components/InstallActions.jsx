@@ -89,15 +89,16 @@ export function InstallButton({ compact = false, primary = false }) {
   const mobile = target?.id === 'mobile'
 
   if (mobile && !compact) {
+    if (!primary) return null
     return (
       <a
-        href="#demo"
-        className="btn hero-btn-primary install-primary"
+        href="#features"
+        className="btn btn-secondary hero-workbench-link is-features-link"
         data-install-action="true"
-        data-install-primary={primary ? 'true' : undefined}
-        aria-label="Try interactive workbench"
+        data-install-primary="true"
+        aria-label="See how Intentional YT works"
       >
-        <span>Try live workbench</span>
+        <span>How it works</span>
         <span aria-hidden="true">↓</span>
       </a>
     )
@@ -140,9 +141,9 @@ export function InstallAlsoBar() {
 
   if (mobile) {
     return (
-      <div className="hero-also-bar">
-        <span>Extension for desktop Chrome, Firefox &amp; Edge.</span>
-      </div>
+      <p className="hero-meta-line">
+        Free core · No account needed · Desktop Chrome, Firefox&nbsp;&amp;&nbsp;Edge
+      </p>
     )
   }
 
@@ -151,22 +152,25 @@ export function InstallAlsoBar() {
     : STORES
 
   return (
-    <div className="hero-also-bar">
-      <span>{target?.id ? 'Also available for' : 'Install for desktop'}</span>
-      <div className="hero-also-links" role="group" aria-label="Other desktop browser stores">
-        {others.map((store) => (
-          <a
-            key={store.id}
-            href={store.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${store.name} desktop extension store`}
-          >
-            <img src={`/icons/${store.id}.svg`} alt="" width="16" height="16" />
-            <span>{store.name}</span>
-          </a>
+    <div className="hero-meta-line">
+      <span>Free core · No account needed · Zero telemetry</span>
+      <span className="hero-meta-stores" role="group" aria-label="Other desktop browser stores">
+        <span>{target?.id ? 'Also for' : 'For'}</span>
+        {others.map((store, idx) => (
+          <span key={store.id} className="hero-meta-store-item">
+            <a
+              href={store.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${store.name} desktop extension store`}
+            >
+              <img src={`/icons/${store.id}.svg`} alt="" width="15" height="15" />
+              <span>{store.name}</span>
+            </a>
+            {idx < others.length - 1 ? <span aria-hidden="true">·</span> : null}
+          </span>
         ))}
-      </div>
+      </span>
     </div>
   )
 }

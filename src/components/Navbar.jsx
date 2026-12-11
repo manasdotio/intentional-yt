@@ -90,7 +90,11 @@ export default function Navbar() {
 
         <div className="nav-links">
           {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="nav-link">
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`nav-link ${item.href === '/#demo' ? 'nav-demo-item' : ''}`}
+            >
               {item.label}
             </Link>
           ))}
@@ -156,7 +160,7 @@ export default function Navbar() {
                 <Link
                   key={href}
                   href={href}
-                  className="mobile-nav-link"
+                  className={`mobile-nav-link ${href === '/#demo' ? 'nav-demo-item' : ''}`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   <Icon size={17} aria-hidden="true" />

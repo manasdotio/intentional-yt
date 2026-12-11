@@ -98,7 +98,7 @@ const UP_NEXT_VIDEOS = [
 
 export default function FocusWorkbench() {
   const { theme, mounted } = useTheme()
-  const [modeId, setModeId] = useState('original')
+  const [modeId, setModeId] = useState('cap-15')
   const [view, setView] = useState('home') // 'home' | 'watch'
   const [showPopup, setShowPopup] = useState(false)
   const [minutes, setMinutes] = useState(15)
@@ -128,7 +128,7 @@ export default function FocusWorkbench() {
           See how YouTube changes.
         </h2>
         <p className="section-desc">
-          Compare Original YouTube with Intentional YT—switch modes or browse Home and Watch views directly.
+          Shown in 15-Video Cap by default—toggle Original YouTube to compare the clutter, or test Search-First, Daily Limit, and the Watch Page.
         </p>
       </div>
 
