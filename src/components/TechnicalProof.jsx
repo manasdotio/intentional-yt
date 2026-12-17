@@ -1,33 +1,44 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, ExternalLink } from 'lucide-react'
+import { IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 
-const PILLARS = [
+const MODULES = [
   {
-    title: 'Zero-flash blocking',
-    desc: 'Hides Shorts, Home feeds, and Up Next sidebars before YouTube paints—no distracting flicker when a page loads.',
-    image: '/illustrations/pillar-zero-flash.jpg',
-    alt: 'Editorial illustration of a teal divider cleanly blocking noisy cards from a calm video frame'
+    id: 'filters',
+    title: 'Filter channels & keywords',
+    desc: 'Block noisy creators and clickbait titles in one click, or switch to Allowlist mode for study channels only.',
+    lightImage: '/screenshots/product-filters-light.webp',
+    darkImage: '/screenshots/product-filters-dark.webp',
+    alt: 'Intentional YT Filters tab showing channel blocklist, keyword blocklist, and allowlist toggle',
+    cta: { href: '/tools', label: 'Explore Focus Packs' }
   },
   {
-    title: 'Calm, flexible guardrails',
-    desc: 'Choose search-first silence or a 15-video cap, neutralize loud clickbait thumbnails, and set a daily watch-time budget.',
-    image: '/illustrations/pillar-calm-controls.jpg',
-    alt: 'Editorial illustration of an hourglass, slider dial, and calm framed landscape'
+    id: 'lock',
+    title: 'Focus Lock & schedules',
+    desc: 'Add a PIN or cooldown timer so blocks stick, and schedule distraction-free hours automatically.',
+    lightImage: '/screenshots/product-lock-light.webp',
+    darkImage: '/screenshots/product-lock-dark.webp',
+    alt: 'Intentional YT Focus Lock Shield settings with cooldown delay, 4-Digit PIN, and scheduled sessions',
+    cta: { href: '/tools/deep-work-youtube-mode', label: 'Deep Work setup' }
   },
   {
-    title: '100% local & free forever',
-    desc: 'No account, no cloud sync, and zero telemetry. Core blockers and daily limits stay free forever on your own device.',
-    image: '/illustrations/pillar-local-privacy.jpg',
-    darkImage: '/illustrations/pillar-local-privacy-dark.jpg',
-    alt: 'Editorial illustration of a padlock and desk lamp illuminating a self-contained browser window'
+    id: 'beta',
+    title: IS_LIVE_PRO_CHECKOUT ? 'Free core & optional Pro' : 'Free core & Beta Pro tools',
+    desc: IS_LIVE_PRO_CHECKOUT
+      ? 'Core blockers, filters, and daily limits stay free forever. Optional Pro adds Mindful Intent Gate and Study Mode.'
+      : 'Core blockers, filters, and daily limits stay free forever. Mindful Intent Gate and Study Mode are unlocked free in Beta.',
+    lightImage: '/screenshots/product-intent-light.webp',
+    darkImage: '/screenshots/product-intent-dark.webp',
+    alt: 'Intentional YT Mindful Intent Gate and Timed Focus Mode controls inside the BETA popup',
+    cta: { href: '/pro', label: 'Compare Free vs. Pro' }
   }
 ]
 
 const AUDIENCE_PATHS = [
-  { href: '/for/students', label: 'Students', note: 'Study lectures & allowlists' },
-  { href: '/for/developers', label: 'Developers', note: 'Docs & conference talks' },
-  { href: '/for/adhd', label: 'ADHD Focus', note: 'PIN locks & friction delays' },
-  { href: '/for/parents', label: 'Parents', note: 'Channel filters & Shorts off' }
+  { href: '/for/students', label: 'Students' },
+  { href: '/for/developers', label: 'Developers' },
+  { href: '/for/adhd', label: 'ADHD Focus' },
+  { href: '/for/parents', label: 'Parents' }
 ]
 
 export default function TechnicalProof() {
@@ -38,55 +49,75 @@ export default function TechnicalProof() {
           Built to stay out of your way.
         </h2>
         <p className="section-desc">
-          Three simple ideas behind Intentional YT—no bloat, no accounts, and no tracking.
+          Simple guardrails, minimal permissions, and zero tracking.
         </p>
       </div>
 
       <div className="pillars-grid">
-        {PILLARS.map((pillar) => (
-          <article className="pillar-card" key={pillar.title}>
-            <div className={`pillar-art ${pillar.darkImage ? 'has-native-dark' : ''}`}>
+        {MODULES.map((mod) => (
+          <article className="pillar-card" key={mod.id}>
+            <div className="pillar-media">
               <img
-                src={pillar.image}
-                alt={pillar.alt}
-                className={pillar.darkImage ? 'pillar-img-light' : undefined}
-                width="1280"
-                height="960"
+                src={mod.lightImage}
+                alt={mod.alt}
+                className="pillar-img-light"
+                width="1080"
+                height="1060"
                 loading="lazy"
+                decoding="async"
               />
-              {pillar.darkImage && (
-                <img
-                  src={pillar.darkImage}
-                  alt={pillar.alt}
-                  className="pillar-img-dark"
-                  width="1280"
-                  height="960"
-                  loading="lazy"
-                />
-              )}
+              <img
+                src={mod.darkImage}
+                alt={mod.alt}
+                className="pillar-img-dark"
+                width="1080"
+                height="1060"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
-            <h3>{pillar.title}</h3>
-            <p>{pillar.desc}</p>
+
+            <div className="pillar-body">
+              <h3>{mod.title}</h3>
+              <p className="pillar-desc">{mod.desc}</p>
+              <div className="pillar-card-actions">
+                <Link href={mod.cta.href} className="pillars-link">
+                  <span>{mod.cta.label}</span>
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
           </article>
         ))}
       </div>
 
-      <div className="pillars-footer">
-        <div className="pillars-footer-links">
-          <Link href="/pro" className="pillars-link">
-            <span>Compare Free vs. Pro</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+      <div className="proof-strip">
+        <div className="proof-strip-item">
+          <strong>Zero-flash blocking</strong>
+          <span>Hides feeds before YouTube paints — no page-load flicker.</span>
+        </div>
+        <div className="proof-strip-item">
+          <strong>YouTube-only &amp; 100% local</strong>
+          <span>No account, no cloud sync, and 0% telemetry.</span>
+        </div>
+        <div className="proof-strip-links">
           <Link href="/privacy" className="pillars-link">
             <span>Privacy &amp; permissions</span>
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
-          <Link href="/tools" className="pillars-link">
-            <span>Explore Focus Tools</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
+          <a
+            href="https://github.com/manasdotio/intentional-yt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pillars-link"
+          >
+            <span>Source on GitHub</span>
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
         </div>
+      </div>
 
+      <div className="pillars-footer">
         <nav className="audience-inline" aria-label="Tailored setups by use case">
           <span className="audience-inline-label">Setups for:</span>
           {AUDIENCE_PATHS.map((item) => (

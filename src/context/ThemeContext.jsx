@@ -32,7 +32,7 @@ export function ThemeProvider({ children }) {
     }
     const metaThemeColor = document.getElementById('meta-theme-color')
     if (metaThemeColor) {
-      metaThemeColor.setAttribute('content', theme === 'dark' ? '#0e1211' : '#f5f7f6')
+      metaThemeColor.setAttribute('content', theme === 'dark' ? '#0c1017' : '#f6f8fc')
     }
   }, [theme, mounted])
 

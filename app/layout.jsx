@@ -97,10 +97,10 @@ export default function RootLayout({ children }) {
         {/* Anti-Flicker: Set data-theme and browser chrome theme-color before first paint */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem('intentional_yt_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=s||(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',t==='dark'?'#0e1211':'#f5f7f6');}catch(e){}})();`
+            __html: `(function(){try{var s=localStorage.getItem('intentional_yt_theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=s||(d?'dark':'light');document.documentElement.setAttribute('data-theme',t);var m=document.getElementById('meta-theme-color');if(m)m.setAttribute('content',t==='dark'?'#0c1017':'#f6f8fc');}catch(e){}})();`
           }}
         />
-        <meta name="theme-color" content="#f5f7f6" id="meta-theme-color" />
+        <meta name="theme-color" content="#f6f8fc" id="meta-theme-color" />
         <meta name="color-scheme" content="light dark" />
       </head>
       <body>
