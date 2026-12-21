@@ -2,7 +2,7 @@
 title: "YouTube Desktop Shorts & Recommendation Surface Audit (Q4 2026)"
 slug: "youtube-recommendation-and-shorts-surfaces-audit"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Every place desktop YouTube injects Shorts, algorithmic shelves, and autoplay loops, documented from live DOM surfaces and CSS selectors as of December 2026."
 image: "/screenshots/cover-surfaces-audit.png"
@@ -54,6 +54,8 @@ Waiting for JavaScript to delete elements after paint creates a visible half-sec
 When you do not want a blank homepage, `limitHomeFeed` caps `ytd-rich-grid-renderer` at 15 cards (`nth-of-type(n+16)`) and stops pagination continuations with a finish marker.
 
 You can try these controls in the [interactive simulator](/#demo), import the 15-video [Newspaper Mode preset](/tools/youtube-newspaper-mode), or read the [Shorts and recommendations setup guide](/blog/hide-youtube-shorts-and-recommendations).
+
+For a practical example, see [how the search filter handled three YouTube searches](/blog/remove-people-also-watched-youtube-search).
 
 ## Surface audit changelog
 

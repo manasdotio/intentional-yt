@@ -5,8 +5,8 @@ import { IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 const MODULES = [
   {
     id: 'filters',
-    title: 'Filter channels & keywords',
-    desc: 'Block noisy creators and clickbait titles in one click, or switch to Allowlist mode for study channels only.',
+    title: 'Keep your study channels',
+    desc: 'Allow just the channels you learn from, or hide specific creators and keywords from your results.',
     lightImage: '/screenshots/product-filters-light.webp',
     darkImage: '/screenshots/product-filters-dark.webp',
     alt: 'Intentional YT Filters tab showing channel blocklist, keyword blocklist, and allowlist toggle',
@@ -14,8 +14,8 @@ const MODULES = [
   },
   {
     id: 'lock',
-    title: 'Focus Lock & schedules',
-    desc: 'Add a PIN or cooldown timer so blocks stick, and schedule distraction-free hours automatically.',
+    title: 'Protect your focus time',
+    desc: 'Schedule focus time and use Focus Lock to add a pause before you can change your settings.',
     lightImage: '/screenshots/product-lock-light.webp',
     darkImage: '/screenshots/product-lock-dark.webp',
     alt: 'Intentional YT Focus Lock Shield settings with cooldown delay, 4-Digit PIN, and scheduled sessions',
@@ -23,10 +23,10 @@ const MODULES = [
   },
   {
     id: 'beta',
-    title: IS_LIVE_PRO_CHECKOUT ? 'Free core & optional Pro' : 'Free core & Beta Pro tools',
+    title: 'Pause before you press play',
     desc: IS_LIVE_PRO_CHECKOUT
       ? 'Core blockers, filters, and daily limits stay free forever. Optional Pro adds Mindful Intent Gate and Study Mode.'
-      : 'Core blockers, filters, and daily limits stay free forever. Mindful Intent Gate and Study Mode are unlocked free in Beta.',
+      : 'Choose what you came to watch with the free Pro preview. Blockers, filters and daily limits stay free forever.',
     lightImage: '/screenshots/product-intent-light.webp',
     darkImage: '/screenshots/product-intent-dark.webp',
     alt: 'Intentional YT Mindful Intent Gate and Timed Focus Mode controls inside the BETA popup',
@@ -44,12 +44,49 @@ const AUDIENCE_PATHS = [
 export default function TechnicalProof() {
   return (
     <section id="features" className="pillars-section" aria-labelledby="pillars-title">
+      <div className="proof-strip">
+        <div className="proof-strip-item">
+          <strong>Access limited to YouTube</strong>
+          <span>The extension only runs on www.youtube.com and m.youtube.com.</span>
+        </div>
+        <div className="proof-strip-item">
+          <strong>Your watch time stays private</strong>
+          <span>Settings and watch time stay in your browser. No sign-in or tracking.</span>
+        </div>
+        <div className="proof-strip-links">
+          <Link href="/privacy" className="pillars-link">
+            <span>Privacy &amp; permissions</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <a
+            href="https://github.com/manasdotio/intentional-yt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pillars-link"
+          >
+            <span>Source on GitHub</span>
+            <ExternalLink size={14} aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+
+      <div className="pillars-footer">
+        <nav className="audience-inline" aria-label="Tailored setups by use case">
+          <span className="audience-inline-label">Explore setups for</span>
+          {AUDIENCE_PATHS.map((item) => (
+            <Link key={item.href} href={item.href} className="audience-inline-link">
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
       <div className="section-head">
         <h2 id="pillars-title" className="section-title">
-          Built to stay out of your way.
+          Make YouTube fit your day.
         </h2>
         <p className="section-desc">
-          Simple guardrails, minimal permissions, and zero tracking.
+          Choose which channels to see, when to focus and how long to watch.
         </p>
       </div>
 
@@ -89,43 +126,6 @@ export default function TechnicalProof() {
             </div>
           </article>
         ))}
-      </div>
-
-      <div className="proof-strip">
-        <div className="proof-strip-item">
-          <strong>Zero-flash blocking</strong>
-          <span>Hides feeds before YouTube paints — no page-load flicker.</span>
-        </div>
-        <div className="proof-strip-item">
-          <strong>YouTube-only &amp; 100% local</strong>
-          <span>No account, no cloud sync, and 0% telemetry.</span>
-        </div>
-        <div className="proof-strip-links">
-          <Link href="/privacy" className="pillars-link">
-            <span>Privacy &amp; permissions</span>
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-          <a
-            href="https://github.com/manasdotio/intentional-yt"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pillars-link"
-          >
-            <span>Source on GitHub</span>
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-
-      <div className="pillars-footer">
-        <nav className="audience-inline" aria-label="Tailored setups by use case">
-          <span className="audience-inline-label">Setups for:</span>
-          {AUDIENCE_PATHS.map((item) => (
-            <Link key={item.href} href={item.href} className="audience-inline-link">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </div>
     </section>
   )

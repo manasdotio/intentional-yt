@@ -1,7 +1,7 @@
 import { getAllPosts, getPostBySlug } from '@/src/utils/blog'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { APP_CONFIG } from '@/src/config/constants'
+import { InstallButton } from '@/src/components/InstallActions'
 import { serializeJsonLd } from '@/src/config/seo'
 
 export async function generateStaticParams() {
@@ -62,6 +62,12 @@ export default async function BlogPostPage({ params }) {
   if (!post) {
     notFound()
   }
+
+  const demo = {
+    'hide-youtube-shorts-and-recommendations': { href: '/?preview=home#demo', label: 'Try hiding the feed' },
+    'limit-youtube-home-feed-to-15-videos': { href: '/?preview=cap#demo', label: 'Try the 15-video cap' },
+    'set-youtube-daily-time-limit': { href: '/?preview=limit#demo', label: 'Try the daily limit' }
+  }[slug] || { href: '/#demo', label: 'Try the demo' }
 
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -173,36 +179,11 @@ export default async function BlogPostPage({ params }) {
           </h3>
         </div>
         <p style={{ color: 'var(--text-secondary)', fontSize: '14.5px', lineHeight: '1.65', margin: 0 }}>
-          Set a daily watch limit, hide distracting feeds, or use Focus Lock to add a cooldown before changing your settings. Your settings and watch-time counters stay in your browser, with no extension telemetry.
+          Set a daily watch limit, hide distracting feeds, or use Focus Lock to add a cooldown before changing your settings. Your settings and watch time stay in your desktop browser.
         </p>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginTop: '6px' }}>
-          <a 
-            href={APP_CONFIG.chromeWebStoreUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-            style={{ fontSize: '13.5px', padding: '8px 16px' }}
-          >
-            <span>Chrome Web Store ↗</span>
-          </a>
-          <a 
-            href={APP_CONFIG.edgeAddonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-            style={{ fontSize: '13.5px', padding: '8px 16px' }}
-          >
-            <span>Edge Add-ons ↗</span>
-          </a>
-          <a 
-            href={APP_CONFIG.firefoxAddonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-secondary"
-            style={{ fontSize: '13.5px', padding: '8px 16px' }}
-          >
-            <span>Firefox Add-on ↗</span>
-          </a>
+        <div className="utility-action-row">
+          <InstallButton primary />
+          <Link className="btn btn-secondary" href={demo.href}>{demo.label}</Link>
         </div>
       </div>
     </article>

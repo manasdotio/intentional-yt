@@ -1,489 +1,232 @@
 'use client'
 
-import { useState } from 'react'
-import {
-  Bell,
-  Check,
-  Clock,
-  Film,
-  Home,
-  Lock,
-  Play,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Tv,
-  Zap
-} from 'lucide-react'
-import { useTheme } from '../context/ThemeContext'
-import { APP_CONFIG } from '../config/constants'
+import { useEffect, useState } from 'react'
+import { Bell, Clock, Film, Home, Play, RotateCcw, Search, SlidersHorizontal, Tv, Zap } from 'lucide-react'
+import PreviewButton from './PreviewButton'
+import { InstallButton } from './InstallActions'
 
-const MODES = [
-  { id: 'original', label: 'Original YouTube', noisy: true },
-  { id: 'search-first', label: 'Search-First' },
-  { id: 'cap-15', label: '15-Video Cap' },
-  { id: 'daily-limit', label: 'Daily Limit' }
+const VIDEOS = [
+  { title: 'Painting a mountain landscape in watercolor', channel: 'Sketch Desk', duration: '24:10', thumb: 'hero-calm-landscape' },
+  { title: 'Linear algebra made visual', channel: 'Learning Lab', duration: '27:40', thumb: 'thumb-lecture' },
+  { title: '10 AI coding tricks everyone missed!', channel: 'Hype Stack', duration: '18:20', thumb: 'thumb-clutter' }
 ]
 
-const CHIPS = ['All', 'Mathematics', 'Software', 'Gaming', 'Podcasts', 'Reactions']
-
-const HOME_VIDEOS = [
-  {
-    id: 'lecture',
-    title: 'Linear Algebra: Eigenvalues & Eigenvectors',
-    channel: 'Learning Lab',
-    initials: 'LL',
-    views: '420K views · 2 weeks ago',
-    duration: '27:40',
-    thumb: '/screenshots/thumb-lecture.webp',
-    alt: 'Chalkboard vector field diagram under warm lamp light'
-  },
-  {
-    id: 'clickbait',
-    title: '10x AI Coding Tricks Everyone MISSED!! 😱',
-    calmTitle: '10x AI Coding Tricks Everyone MISSED!!',
-    channel: 'Hype Stack',
-    initials: 'HS',
-    views: '1.8M views · 3 days ago',
-    duration: '18:20',
-    thumb: '/screenshots/thumb-clutter.webp',
-    neutralThumb: '/screenshots/hero-calm-landscape.webp',
-    alt: 'Vibrant gadget clickbait thumbnail'
-  },
-  {
-    id: 'design',
-    title: 'Archival Design Systems & Calm Typography',
-    channel: 'Sketch Desk',
-    initials: 'SD',
-    views: '94K views · 5 days ago',
-    duration: '24:10',
-    thumb: '/screenshots/hero-calm-landscape.webp',
-    alt: 'Calm river and sage hills landscape scene'
-  }
+const UP_NEXT = [
+  VIDEOS[2],
+  { title: 'Why everyone is quitting…', duration: '14:05', thumb: 'upnext-2' },
+  { title: 'I built this in ten minutes!', duration: '11:48', thumb: 'upnext-3' }
 ]
 
-const SHORTS_CARDS = [
-  { id: 's1', title: 'Wait until the end!! 😱', views: '4.2M views', duration: '0:34', thumb: '/screenshots/shorts-1.webp' },
-  { id: 's2', title: '99% miss this coding trick', views: '1.9M views', duration: '0:49', thumb: '/screenshots/shorts-2.webp' },
-  { id: 's3', title: 'I tried quitting for 24h', views: '810K views', duration: '0:22', thumb: '/screenshots/shorts-3.webp' },
-  { id: 's4', title: 'YouTube algorithm secret', views: '3.1M views', duration: '0:56', thumb: '/screenshots/shorts-4.webp' }
-]
+const DEFAULTS = { shorts: true, suggestions: true, comments: true, autoplay: true, limit: false, feed: 'hide' }
+const ORIGINAL = { shorts: false, suggestions: false, comments: false, autoplay: false, limit: false, feed: 'show' }
 
-const UP_NEXT_VIDEOS = [
-  {
-    id: 'u1',
-    title: '10x AI Coding Tricks Everyone MISSED!!',
-    channel: 'Hype Stack',
-    meta: '1.8M views · 3 days ago',
-    duration: '18:20',
-    thumb: '/screenshots/thumb-clutter.webp'
-  },
-  {
-    id: 'u2',
-    title: 'Why Everyone Is Quitting In 2026…',
-    channel: 'Tech Drama',
-    meta: '920K views · 1 day ago',
-    duration: '14:05',
-    thumb: '/screenshots/upnext-2.webp'
-  },
-  {
-    id: 'u3',
-    title: 'I Built Something INSANE In 10 Minutes',
-    channel: 'Viral Dev',
-    meta: '2.4M views · 4 days ago',
-    duration: '11:48',
-    thumb: '/screenshots/upnext-3.webp'
-  }
-]
+function Toggle({ label, checked, onChange }) {
+  return (
+    <button type="button" className="sim-toggle" role="switch" aria-checked={checked} onClick={onChange}>
+      {label}<span aria-hidden="true" />
+    </button>
+  )
+}
+
+function Shorts() {
+  return (
+    <div className="yt-shorts-section">
+      <div className="yt-shorts-header"><Zap size={15} aria-hidden="true" /> Shorts</div>
+      <div className="yt-shorts-row">
+        {[1, 2, 3, 4].map(id => (
+          <img key={id} src={`/screenshots/shorts-${id}.webp`} alt="" width="400" height="578" />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function Feed({ settings, openVideo }) {
+  const capped = settings.feed === 'cap'
+  return (
+    <div className="yt-shell">
+      <div className="yt-left-rail">
+        <span className="yt-rail-item is-active"><Home size={16} /> Home</span>
+        {!settings.shorts && <span className="yt-rail-item is-shorts-noisy"><Zap size={16} /> Shorts</span>}
+        <span className="yt-rail-item"><Film size={16} /> Subscriptions</span>
+      </div>
+      <div className="yt-main">
+        {settings.feed === 'hide' ? (
+          <div className="yt-blank-home">
+            <strong>Your home feed is hidden.</strong>
+            <p>Search and subscriptions are still available.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => openVideo(VIDEOS[0])}>
+              Open sample video
+            </button>
+          </div>
+        ) : (
+          <>
+            {capped && <p className="sim-caption">Preview of videos 13–15</p>}
+            <div className="yt-video-grid">
+              {VIDEOS.map(video => (
+                <button key={video.thumb} type="button" className="yt-video-card" onClick={() => openVideo(video)}>
+                  <span className="yt-card-thumb">
+                    <img src={`/screenshots/${video.thumb}.webp`} alt="" width="960" height="540" />
+                    <span className="yt-card-dur">{video.duration}</span>
+                  </span>
+                  <span className="yt-card-text"><strong>{video.title}</strong><span>{video.channel}</span></span>
+                </button>
+              ))}
+            </div>
+            {capped && <p className="yt-caught-up-bar">You’re all caught up. That’s 15 videos.</p>}
+          </>
+        )}
+        {!settings.shorts && <Shorts />}
+      </div>
+    </div>
+  )
+}
+
+function WatchPage({ settings, video, minutes }) {
+  const sidebar = !settings.suggestions || !settings.shorts
+  return (
+    <div className={`yt-main yt-watch-grid ${sidebar ? 'has-upnext' : ''}`}>
+      <div className="yt-watch-main">
+        <div className="yt-player-wrap">
+          <img src={`/screenshots/${video.thumb}.webp`} alt="" width="960" height="540" />
+          <div className="yt-player-controls">
+            <span><Play size={12} fill="currentColor" /> 8:10 / {video.duration}</span>
+            <span aria-live="polite">Autoplay {settings.autoplay ? 'off' : 'on'}</span>
+          </div>
+          {settings.limit && minutes >= 45 && (
+            <div className="yt-limit-pause" role="status">
+              <strong>Daily limit reached</strong>
+              <p>Playback pauses after 45 minutes.</p>
+            </div>
+          )}
+        </div>
+        <h3 className="yt-watch-title">{video.title}</h3>
+        <span className="yt-watch-channel">{video.channel}</span>
+        {!settings.comments && (
+          <div className="yt-comments-box">
+            <strong>1,240 comments</strong>
+            <p>Who else is watching this at 2 AM?</p>
+          </div>
+        )}
+      </div>
+      {sidebar && (
+        <aside className="yt-upnext-col" aria-label="More to watch">
+          {!settings.suggestions && (
+            <>
+              <strong className="yt-upnext-label">Up next</strong>
+              {UP_NEXT.filter(item => item.thumb !== video.thumb).map(item => (
+                <div className="yt-upnext-item" key={item.thumb}>
+                  <div className="yt-upnext-thumb">
+                    <img src={`/screenshots/${item.thumb}.webp`} alt="" width="640" height="360" />
+                    <span>{item.duration}</span>
+                  </div>
+                  <div className="yt-upnext-text"><strong>{item.title}</strong></div>
+                </div>
+              ))}
+            </>
+          )}
+          {!settings.shorts && <Shorts />}
+        </aside>
+      )}
+    </div>
+  )
+}
 
 export default function FocusWorkbench() {
-  const { theme, mounted } = useTheme()
-  const [modeId, setModeId] = useState('cap-15')
-  const [view, setView] = useState('home') // 'home' | 'watch'
-  const [showPopup, setShowPopup] = useState(false)
+  const [enabled, setEnabled] = useState(true)
+  const [custom, setCustom] = useState(DEFAULTS)
+  const [home, setHome] = useState(false)
+  const [video, setVideo] = useState(VIDEOS[0])
   const [minutes, setMinutes] = useState(15)
+  const settings = enabled ? custom : ORIGINAL
 
-  const dailyCap = 45
-  const isOriginal = modeId === 'original'
-  const limitReached = modeId === 'daily-limit' && minutes >= dailyCap
+  useEffect(() => {
+    const preview = new URLSearchParams(window.location.search).get('preview')
+    if (preview === 'home' || preview === 'cap') setHome(true)
+    if (preview === 'cap') setCustom({ ...DEFAULTS, feed: 'cap' })
+    if (preview === 'limit') setCustom({ ...DEFAULTS, limit: true })
+  }, [])
 
-  const popupSrc = modeId === 'daily-limit'
-    ? (mounted && theme === 'dark' ? '/screenshots/product-limits-dark.webp' : '/screenshots/product-limits-light.webp')
-    : (mounted && theme === 'dark' ? '/screenshots/hero-extension-dark.webp' : '/screenshots/hero-extension-light.webp')
+  function change(key, value) {
+    setCustom({ ...settings, [key]: value })
+    setEnabled(true)
+  }
 
-  const selectMode = (id) => {
-    setModeId(id)
-    setShowPopup(false)
-    if (id === 'daily-limit') {
-      setView('watch')
-    } else if (id === 'cap-15') {
-      setView('home')
-    }
+  function toggle(key, label) {
+    return <Toggle label={label} checked={settings[key]} onChange={() => change(key, !settings[key])} />
   }
 
   return (
-    <section id="demo" className="sim-section" aria-labelledby="sim-title">
-      <div className="section-head">
-        <h2 id="sim-title" className="section-title">
-          See how YouTube changes.
-        </h2>
-        <p className="section-desc">
-          Shown in 15-Video Cap by default—toggle Original YouTube to compare the clutter, or test Search-First, Daily Limit, and the Watch Page.
-        </p>
-      </div>
-
+    <section id="demo" className="sim-section" aria-label="Interactive YouTube demo">
       <div className="sim-shell">
-        {/* TOP MODE BAR */}
         <div className="sim-toolbar">
-          <div className="sim-segmented" role="group" aria-label="YouTube protection modes">
-            {MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                className={`sim-seg-btn ${m.noisy ? 'is-off' : 'is-on'}`}
-                aria-pressed={modeId === m.id && !showPopup}
-                onClick={() => selectMode(m.id)}
-              >
-                {!m.noisy && modeId === m.id && !showPopup && <Check size={14} aria-hidden="true" />}
-                <span>{m.label}</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="sim-toolbar-right">
-            <div className="sim-segmented" role="group" aria-label="YouTube page view">
-              <button
-                type="button"
-                className="sim-seg-btn"
-                aria-pressed={view === 'home' && !showPopup}
-                onClick={() => { setView('home'); setShowPopup(false) }}
-              >
-                <Home size={14} aria-hidden="true" />
-                <span>Home</span>
-              </button>
-              <button
-                type="button"
-                className="sim-seg-btn"
-                aria-pressed={view === 'watch' && !showPopup}
-                onClick={() => { setView('watch'); setShowPopup(false) }}
-              >
-                <Tv size={14} aria-hidden="true" />
-                <span>Watch Page</span>
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="sim-popup-pill"
-              aria-pressed={showPopup}
-              onClick={() => setShowPopup((v) => !v)}
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>{showPopup ? 'Back to YouTube' : 'Real Popup'}</span>
+          <div className="sim-segmented" role="group" aria-label="Compare YouTube">
+            <button type="button" aria-pressed={!enabled} onClick={() => setEnabled(false)}>Original</button>
+            <button type="button" aria-pressed={enabled} onClick={() => setEnabled(true)}>
+              With Intentional YT
             </button>
           </div>
         </div>
 
-        {/* FULL-WIDTH AUTHENTIC BROWSER + YOUTUBE UI */}
-        <div className="yt-browser">
-          <div className="yt-browser-bar">
-            <span className="sim-domain">
-              <Lock size={13} aria-hidden="true" />
-              <span>
-                {showPopup
-                  ? `popup.html · ${APP_CONFIG.versionShort}`
-                  : view === 'watch'
-                    ? 'youtube.com/watch?v=linear-algebra'
-                    : 'youtube.com'}
-              </span>
-            </span>
-
-            <span className={`sim-state-label ${isOriginal && !showPopup ? 'is-noisy' : 'is-calm'}`}>
-              {showPopup
-                ? modeId === 'daily-limit' ? 'Daily Limit Tab' : 'Block & Presets Tab'
-                : isOriginal
-                  ? 'Unfiltered YouTube'
-                  : `${MODES.find((m) => m.id === modeId)?.label} active`}
-            </span>
+        <div className="yt-app">
+          <div className="yt-topbar" aria-hidden="true">
+            <div className="yt-logo">
+              <span className="yt-logo-badge"><Play size={10} fill="currentColor" /></span>YouTube
+            </div>
+            <div className="yt-searchbox">
+              <span className="yt-search-text">Search</span>
+              <span className="yt-search-icon"><Search size={14} /></span>
+            </div>
+            <div className="yt-topbar-icons">
+              <span className="yt-bell"><Bell size={16} />{!enabled && <i />}</span>
+              <span className="yt-avatar">M</span>
+            </div>
           </div>
-
-          {showPopup ? (
-            <div className="sim-popup-view">
-              <img
-                src={popupSrc}
-                alt={`Intentional YT ${APP_CONFIG.versionShort} extension popup`}
-                width="1080"
-                height="1060"
-              />
-            </div>
-          ) : (
-            <div className="yt-app">
-              {/* YOUTUBE TOP HEADER */}
-              <div className="yt-topbar">
-                <div className="yt-logo">
-                  <span className="yt-logo-badge" aria-hidden="true">
-                    <Play size={10} fill="currentColor" />
-                  </span>
-                  <span>YouTube</span>
-                </div>
-
-                <div className="yt-searchbox" aria-label="YouTube search bar">
-                  <span className="yt-search-text">linear algebra eigenvalues</span>
-                  <span className="yt-search-icon" aria-hidden="true">
-                    <Search size={14} />
-                  </span>
-                </div>
-
-                <div className="yt-topbar-icons">
-                  {modeId === 'daily-limit' && (
-                    <div className="yt-ext-timer-pill">
-                      <Clock size={13} aria-hidden="true" />
-                      <span>{minutes} / {dailyCap}m</span>
-                    </div>
-                  )}
-                  <span className="yt-bell" aria-hidden="true">
-                    <Bell size={15} />
-                    {isOriginal && <i />}
-                  </span>
-                  <span className="yt-avatar" aria-hidden="true">M</span>
-                </div>
-              </div>
-
-              {/* YOUTUBE BODY: LEFT NAV RAIL + MAIN CONTENT */}
-              <div className={`yt-shell ${view === 'watch' ? 'is-watch' : ''}`}>
-                {view === 'home' && (
-                  <aside className="yt-left-rail" aria-label="YouTube navigation">
-                    <button
-                      type="button"
-                      className="yt-rail-item is-active"
-                      onClick={() => setView('home')}
-                    >
-                      <Home size={16} aria-hidden="true" />
-                      <span>Home</span>
-                    </button>
-
-                    {isOriginal && (
-                      <div className="yt-rail-item is-shorts-noisy">
-                        <Zap size={16} aria-hidden="true" />
-                        <span>Shorts</span>
-                      </div>
-                    )}
-
-                    <div className="yt-rail-item">
-                      <Film size={16} aria-hidden="true" />
-                      <span>Subscriptions</span>
-                    </div>
-                  </aside>
-                )}
-
-                <div className="yt-main sim-fade" key={`${modeId}-${view}`}>
-                  {view === 'home' ? (
-                    isOriginal ? (
-                      /* ORIGINAL NOISY YOUTUBE HOME FEED */
-                      <>
-                        <div className="yt-chips-row" aria-hidden="true">
-                          {CHIPS.map((c, idx) => (
-                            <span key={c} className={`yt-chip ${idx === 0 ? 'is-active' : ''}`}>
-                              {c}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="yt-video-grid">
-                          {HOME_VIDEOS.map((v) => (
-                            <button
-                              key={v.id}
-                              type="button"
-                              className="yt-video-card"
-                              onClick={() => setView('watch')}
-                            >
-                              <div className="yt-card-thumb">
-                                <img src={v.thumb} alt={v.alt} width="960" height="540" />
-                                <span className="yt-card-dur">{v.duration}</span>
-                              </div>
-                              <div className="yt-card-row">
-                                <span className="yt-chan-avatar" aria-hidden="true">{v.initials}</span>
-                                <div className="yt-card-text">
-                                  <strong>{v.title}</strong>
-                                  <span>{v.channel}</span>
-                                  <span>{v.views}</span>
-                                </div>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="yt-shorts-section">
-                          <div className="yt-shorts-header">
-                            <Zap size={15} aria-hidden="true" />
-                            <span>Shorts</span>
-                          </div>
-                          <div className="yt-shorts-row">
-                            {SHORTS_CARDS.map((s) => (
-                              <div className="yt-short-tile" key={s.id}>
-                                <div className="yt-short-poster">
-                                  <img src={s.thumb} alt="" width="400" height="578" />
-                                  <span className="yt-short-dur">{s.duration}</span>
-                                </div>
-                                <strong>{s.title}</strong>
-                                <span>{s.views}</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      </>
-                    ) : modeId === 'cap-15' ? (
-                      /* 15-VIDEO CAP HOME FEED */
-                      <>
-                        <div className="yt-video-grid">
-                          {HOME_VIDEOS.map((v) => (
-                            <button
-                              key={v.id}
-                              type="button"
-                              className="yt-video-card"
-                              onClick={() => setView('watch')}
-                            >
-                              <div className="yt-card-thumb">
-                                <img
-                                  src={v.neutralThumb || v.thumb}
-                                  alt={v.alt}
-                                  width="960"
-                                  height="540"
-                                />
-                                <span className="yt-card-dur">{v.duration}</span>
-                              </div>
-                              <div className="yt-card-row">
-                                <span className="yt-chan-avatar" aria-hidden="true">{v.initials}</span>
-                                <div className="yt-card-text">
-                                  <strong>{v.calmTitle || v.title}</strong>
-                                  <span>{v.channel}</span>
-                                  <span>{v.views}</span>
-                                </div>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-
-                        <div className="yt-caught-up-bar">
-                          <Check size={16} aria-hidden="true" />
-                          <span>You&apos;re all caught up · 15-video cap active (Shorts &amp; clickbait removed)</span>
-                        </div>
-                      </>
-                    ) : (
-                      /* SEARCH-FIRST OR DAILY LIMIT BLANK HOME */
-                      <div className="yt-blank-home">
-                        <div className="yt-blank-search">
-                          <Search size={18} aria-hidden="true" />
-                          <span>Search YouTube intentionally…</span>
-                        </div>
-                        <p>Home feed &amp; Shorts hidden</p>
-                        <button
-                          type="button"
-                          className="btn btn-secondary"
-                          onClick={() => setView('watch')}
-                        >
-                          Open sample video →
-                        </button>
-                      </div>
-                    )
-                  ) : (
-                    /* YOUTUBE WATCH PAGE (ORIGINAL VS CALM) */
-                    <div className={`yt-watch-grid ${isOriginal ? 'has-upnext' : ''}`}>
-                      <div className="yt-watch-main">
-                        <div className="yt-player-wrap">
-                          <img
-                            src="/screenshots/thumb-lecture.webp"
-                            alt="Lecture video player"
-                            width="960"
-                            height="540"
-                          />
-                          <div className="yt-player-controls">
-                            <span>14:22 / 27:40</span>
-                            <span className={isOriginal ? 'is-noisy' : 'is-calm'}>
-                              {isOriginal ? 'Autoplay ON' : 'Autoplay OFF'}
-                            </span>
-                          </div>
-
-                          {limitReached && (
-                            <div className="yt-limit-pause" role="status">
-                              <strong>Daily limit reached ({dailyCap} min)</strong>
-                              <p>YouTube paused here until tomorrow&apos;s reset.</p>
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="yt-watch-meta">
-                          <div>
-                            <h3 className="yt-watch-title">Linear Algebra: Eigenvalues &amp; Eigenvectors</h3>
-                            <div className="yt-watch-channel">
-                              <span className="yt-chan-avatar" aria-hidden="true">LL</span>
-                              <div>
-                                <strong>Learning Lab</strong>
-                                <span>420K views · {isOriginal ? '1,240 comments below' : 'Up Next & comments hidden'}</span>
-                              </div>
-                            </div>
-                          </div>
-
-                          {modeId === 'daily-limit' && (
-                            <div className="yt-watch-budget-box">
-                              <span className="sim-timer-readout">
-                                Today: <strong>{minutes}</strong> / {dailyCap} min
-                              </span>
-                              {limitReached ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary"
-                                  onClick={() => setMinutes(15)}
-                                >
-                                  <RotateCcw size={14} aria-hidden="true" />
-                                  <span>Reset</span>
-                                </button>
-                              ) : (
-                                <button
-                                  type="button"
-                                  className="btn btn-primary"
-                                  onClick={() => setMinutes((m) => Math.min(m + 15, dailyCap))}
-                                >
-                                  <span>+15 min</span>
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </div>
-
-                        {isOriginal && (
-                          <div className="yt-comments-box">
-                            <strong>1,240 Comments</strong>
-                            <p>Wait who else is watching this at 2 AM instead of sleeping lol</p>
-                          </div>
-                        )}
-                      </div>
-
-                      {isOriginal && (
-                        <aside className="yt-upnext-col" aria-label="Algorithmic Up Next recommendations">
-                          <span className="yt-upnext-label">Up next</span>
-                          {UP_NEXT_VIDEOS.map((u) => (
-                            <div className="yt-upnext-item" key={u.id}>
-                              <div className="yt-upnext-thumb">
-                                <img src={u.thumb} alt="" width="640" height="360" />
-                                <span>{u.duration}</span>
-                              </div>
-                              <div className="yt-upnext-text">
-                                <strong>{u.title}</strong>
-                                <span>{u.channel}</span>
-                                <span>{u.meta}</span>
-                              </div>
-                            </div>
-                          ))}
-                        </aside>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
+          {home
+            ? <Feed settings={settings} openVideo={(selected) => { setVideo(selected); setHome(false) }} />
+            : <WatchPage settings={settings} video={video} minutes={minutes} />}
         </div>
+
+        <div className="sim-controls">
+          <h2><img src="/icons/icon.svg" alt="" width="24" height="24" /> Try the controls</h2>
+          <div className="sim-segmented" role="group" aria-label="YouTube page">
+            <button type="button" aria-pressed={!home} onClick={() => setHome(false)}><Tv size={15} /> Video</button>
+            <button type="button" aria-pressed={home} onClick={() => setHome(true)}><Home size={15} /> Home</button>
+          </div>
+          {toggle('shorts', 'Hide Shorts')}
+          {home ? (
+            <label className="sim-feed-choice">
+              Home feed
+              <select value={settings.feed} onChange={event => change('feed', event.target.value)}>
+                <option value="hide">Hide feed</option>
+                <option value="cap">Limit to 15 videos</option>
+                <option value="show">Show all</option>
+              </select>
+            </label>
+          ) : (
+            <>
+              {toggle('suggestions', 'Hide suggested videos')}
+              {toggle('comments', 'Hide comments')}
+              {toggle('autoplay', 'Turn off autoplay')}
+              {toggle('limit', 'Set a daily limit')}
+              {settings.limit && (
+                <div className="sim-budget">
+                  <span aria-live="polite"><Clock size={14} /> {minutes} / 45 min</span>
+                  <button type="button" className="sim-link" onClick={() => setMinutes(minutes >= 45 ? 15 : minutes + 15)}>
+                    {minutes >= 45 ? <><RotateCcw size={14} /> Reset</> : '+15 min'}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          <PreviewButton className="sim-link" content={!home && settings.limit ? 'limit' : 'popup'}>
+            <SlidersHorizontal size={15} /> View extension settings
+          </PreviewButton>
+        </div>
+      </div>
+      <div className="sim-install">
+        <p>Hide Shorts, filter your feed and set daily limits for free.</p>
+        <InstallButton primary />
       </div>
     </section>
   )

@@ -16,7 +16,7 @@ export const APP_CONFIG = {
   shortName: 'Intentional YT',
   version: '3.0.0',
   versionShort: 'v3.0.0',
-  description: 'Hide YouTube Shorts and algorithmic feeds, cap your home feed to 15 videos, and set a daily watch limit.',
+  description: 'Hide Shorts and recommendations, or set a daily watch limit. Keep YouTube search, subscriptions, and the videos you came for.',
   chromeWebStoreUrl: 'https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg',
   edgeAddonUrl: 'https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb',
   firefoxAddonUrl: 'https://addons.mozilla.org/en-US/firefox/addon/intentional-yt/',

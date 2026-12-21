@@ -2,7 +2,7 @@
 title: "How to Replace Clickbait YouTube Thumbnails with Neutral Video Frames"
 slug: "replace-clickbait-youtube-thumbnails-neutral-frames"
 date: "2026-11-15"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Tired of exaggerated faces, red circles, and misleading YouTube thumbnails? Learn how to replace clickbait thumbnails with clean, neutral video frames locally."
 image: "/screenshots/og-neutral-thumbnails-declickbait.png"
@@ -45,6 +45,8 @@ Popup Navigation:
     └── Navigation & appearance
         └── Neutral thumbnails: ON
 ```
+
+If the picture changes as soon as you point at it, [turn off hover previews](/blog/stop-youtube-hover-previews) separately.
 
 ## Trade-offs of automated midpoint frames
 

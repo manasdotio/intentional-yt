@@ -3,6 +3,23 @@ import path from 'path'
 import matter from 'gray-matter'
 import { marked } from 'marked'
 
+function imageDimensions(href) {
+  if (href.startsWith('/screenshots/og-') || href.startsWith('/screenshots/cover-')) {
+    return ' width="1200" height="630"'
+  }
+  if (['/screenshots/focus-lock-cooldown.webp', '/screenshots/scheduled-blocking-setup.webp'].includes(href)) {
+    return ' width="1280" height="800"'
+  }
+  if (href === '/screenshots/guide-watch-time.webp') return ' width="1080" height="500"'
+  if (href.startsWith('/screenshots/guide-') && href !== '/screenshots/guide-ai-filter.webp') {
+    return ' width="1080" height="442"'
+  }
+  if (['/screenshots/guide-ai-filter.webp', '/screenshots/channel-keyword-filters.webp', '/screenshots/product-overview.webp', '/screenshots/product-limits.webp', '/screenshots/product-schedule.webp', '/screenshots/product-lock.webp'].includes(href)) {
+    return ' width="1080" height="1060"'
+  }
+  return ''
+}
+
 marked.setOptions({
   gfm: true,
   breaks: false
@@ -15,11 +32,7 @@ marked.use({
       const title = (typeof token === 'object' && token.title) ? token.title : ''
       const text = (typeof token === 'object' && token.text) ? token.text : ''
       const escape = value => String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      const dimensions = ['/screenshots/focus-lock-cooldown.webp', '/screenshots/scheduled-blocking-setup.webp'].includes(href)
-        ? ' width="1280" height="800"'
-        : (href.startsWith('/screenshots/og-') || href.startsWith('/screenshots/cover-'))
-          ? ' width="1200" height="630"'
-          : ['/screenshots/channel-keyword-filters.webp', '/screenshots/product-overview.webp', '/screenshots/product-limits.webp', '/screenshots/product-schedule.webp', '/screenshots/product-lock.webp'].includes(href) ? ' width="1080" height="1060"' : ''
+      const dimensions = imageDimensions(href)
       const captionHtml = title ? `<figcaption class="blog-caption">${escape(title)}</figcaption>` : ''
       return `<figure class="blog-figure"><img src="${escape(href)}" alt="${escape(text)}"${dimensions} loading="lazy" decoding="async" class="blog-post-img" />${captionHtml}</figure>`
     },
@@ -70,6 +83,7 @@ export function getAllPosts() {
       readTime,
       image,
       wordCount: words,
+      topic: data.topic || null,
       content: cleanContent
     }
   })

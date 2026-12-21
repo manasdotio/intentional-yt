@@ -57,7 +57,7 @@ export default function GuideCards({ posts, cleanArt = false }) {
                 <p className="guide-card-desc">{bindLastWords(post.description)}</p>
               )}
               <div className="guide-card-footer">
-                <span>{label} · {post.readTime}</span>
+                <span>{post.topic || label} · {post.readTime}</span>
                 <span className="guide-card-read" aria-hidden="true">
                   Read guide ↗
                 </span>

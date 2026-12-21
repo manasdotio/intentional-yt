@@ -32,53 +32,52 @@ export function useInstallTarget() {
   return target
 }
 
-export function CopyDesktopLinkButton({ variant = 'secondary' }) {
-  const [copied, setCopied] = useState(false)
+function DesktopLinkButton({ primary = false }) {
+  const [status, setStatus] = useState('ready')
 
-  const handleCopyOrShare = async () => {
-    const shareUrl = APP_CONFIG.liveWebsiteUrl
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl)
-      } else if (navigator.share) {
-        await navigator.share({
-          title: APP_CONFIG.shortName,
-          text: 'Open Intentional YT on your desktop browser to install the extension.',
-          url: shareUrl
-        })
-      }
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 3200)
-    } catch {
+  useEffect(() => {
+    if (status !== 'copied') return
+    const timeout = window.setTimeout(() => setStatus('ready'), 3200)
+    return () => window.clearTimeout(timeout)
+  }, [status])
+
+  const url = new URL(window.location.pathname, APP_CONFIG.liveWebsiteUrl).href
+  const sendLink = async () => {
+    if (navigator.share) {
       try {
-        if (navigator.share) {
-          await navigator.share({ title: APP_CONFIG.shortName, url: shareUrl })
-          setCopied(true)
-          window.setTimeout(() => setCopied(false), 3200)
-        }
-      } catch {
-        // Ignore cancelled share sheets
+        await navigator.share({ title: APP_CONFIG.shortName, url })
+        return
+      } catch (error) {
+        if (error.name === 'AbortError') return
       }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      setStatus('copied')
+    } catch {
+      setStatus('manual')
     }
   }
 
+  if (status === 'manual') {
+    return (
+      <label className="desktop-link-manual">
+        Copy this link to open on your computer
+        <input readOnly value={url}
+          onFocus={(event) => event.target.select()} />
+      </label>
+    )
+  }
+
   return (
-    <button
-      type="button"
-      onClick={handleCopyOrShare}
-      className={`btn ${variant === 'primary' ? 'btn-primary' : 'btn-secondary'}`}
-      data-copy-desktop-link
-    >
-      {copied ? (
-        <>
-          <Check size={16} aria-hidden="true" />
-          <span>Desktop link copied</span>
-        </>
+    <button type="button" onClick={sendLink} aria-live="polite"
+      className={primary ? 'btn btn-primary' : 'btn btn-secondary'}>
+      {status === 'copied' ? (
+        <><Check size={16} aria-hidden="true" /> Desktop link copied</>
+      ) : navigator.share ? (
+        <><Share2 size={16} aria-hidden="true" /> Send to my computer</>
       ) : (
-        <>
-          <Copy size={16} aria-hidden="true" />
-          <span>Copy desktop link</span>
-        </>
+        <><Copy size={16} aria-hidden="true" /> Copy desktop link</>
       )}
     </button>
   )
@@ -89,23 +88,11 @@ export function InstallButton({ compact = false, primary = false }) {
   const mobile = target?.id === 'mobile'
 
   if (mobile && !compact) {
-    if (!primary) return null
-    return (
-      <a
-        href="#features"
-        className="btn btn-secondary hero-workbench-link is-features-link"
-        data-install-action="true"
-        data-install-primary="true"
-        aria-label="See how Intentional YT works"
-      >
-        <span>How it works</span>
-        <span aria-hidden="true">↓</span>
-      </a>
-    )
+    return primary ? <DesktopLinkButton primary /> : null
   }
 
   const label = target?.url
-    ? `Add to ${target.name}`
+    ? `Add to ${target.name}${compact ? '' : ' — Free'}`
     : mobile
       ? 'Desktop setup'
       : 'Choose browser'
@@ -142,7 +129,7 @@ export function InstallAlsoBar() {
   if (mobile) {
     return (
       <p className="hero-meta-line">
-        Free core · No account needed · Desktop Chrome, Firefox&nbsp;&amp;&nbsp;Edge
+        Free for desktop Chrome, Firefox and Edge. Open www.intentionalyt.me on your computer to install.
       </p>
     )
   }
@@ -153,7 +140,7 @@ export function InstallAlsoBar() {
 
   return (
     <div className="hero-meta-line">
-      <span>Free core · No account needed · Zero telemetry</span>
+      <span>No account needed · No tracking · <a className="hero-source" href="https://github.com/manasdotio/intentional-yt" target="_blank" rel="noopener noreferrer">View source</a></span>
       <span className="hero-meta-stores" role="group" aria-label="Other desktop browser stores">
         <span>{target?.id ? 'Also for' : 'For'}</span>
         {others.map((store, idx) => (
@@ -186,7 +173,7 @@ export function InstallOptions({ id }) {
     <div className="install-options" id={id}>
       <p className="install-guidance">
         {mobile
-          ? 'Desktop browser extension — copy this link to open on Chrome, Firefox, or Edge on your computer.'
+          ? 'Open this link in Chrome, Firefox or Edge on your computer to install.'
           : target?.url
             ? 'Using another desktop browser? Open its store\u00A0page:'
             : 'Choose Chrome, Firefox, or Edge on your computer to\u00A0install.'}
@@ -194,7 +181,7 @@ export function InstallOptions({ id }) {
 
       {mobile && (
         <div style={{ marginBottom: '10px' }}>
-          <CopyDesktopLinkButton />
+          <DesktopLinkButton />
         </div>
       )}
 

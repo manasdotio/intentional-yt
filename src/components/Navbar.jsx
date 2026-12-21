@@ -56,7 +56,7 @@ export default function Navbar() {
       }
     }
 
-    const desktop = window.matchMedia('(min-width: 781px)')
+    const desktop = window.matchMedia('(min-width: 961px)')
     const handleResize = () => {
       if (desktop.matches) setMobileMenuOpen(false)
     }

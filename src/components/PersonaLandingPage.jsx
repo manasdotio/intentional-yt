@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Check, ExternalLink } from 'lucide-react'
-import { APP_CONFIG } from '../config/constants'
+import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { InstallButton } from './InstallActions'
 import { serializeJsonLd, SITE_URL } from '../config/seo'
 import { CURATED_PACKS } from '../data/curatedPacks'
 
@@ -59,16 +59,7 @@ export default function PersonaLandingPage({
           <p className="utility-lead">{lead}</p>
         </div>
         <div className="utility-action-row" style={{ justifyContent: 'flex-start' }}>
-          <a
-            href={APP_CONFIG.chromeWebStoreUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-primary"
-            style={{ flex: '0 0 auto' }}
-          >
-            <span>Add Intentional YT Free</span>
-            <ExternalLink size={14} aria-hidden="true" />
-          </a>
+          <InstallButton primary />
           <Link href={pack.setupUrl} className="btn btn-secondary" style={{ flex: '0 0 auto' }}>
             <span>1-Click Setup: {pack.name.split(' (')[0]}</span>
             <ArrowRight size={14} aria-hidden="true" />

@@ -2,7 +2,7 @@
 title: "Hide YouTube Shorts and Recommendations"
 slug: "hide-youtube-shorts-and-recommendations"
 date: "2026-09-28"
-modified: "2026-10-24"
+modified: "2026-12-21"
 author: "Manas"
 description: "Hide YouTube's home feed, Shorts, and suggested videos on desktop. Set up Intentional YT for Chrome, Firefox, or Edge while keeping search and subscriptions."
 image: "/screenshots/cover-hide-shorts.png"
@@ -12,7 +12,7 @@ image: "/screenshots/cover-hide-shorts.png"
 
 YouTube's homepage can get in the way when you already know what you want to watch. You came for a tutorial, but the recommendations are there before you've even typed a search.
 
-If you'd rather skip that feed, open Intentional YT and set **Home page videos** to **Hide all**. You can still search for videos and visit your subscriptions. **Hide Shorts** and **Hide suggested videos beside the player** are separate switches, so you can decide how much to hide.
+To skip that feed, open Intentional YT and set **Home page videos** to **Hide all**. You can still search for videos and visit your subscriptions. **Hide Shorts** and **Hide Suggested Videos** are separate switches, so you can decide how much to hide.
 
 I'm Manas, the developer of Intentional YT. This guide covers the desktop website; these settings won't change the YouTube phone app.
 
@@ -55,7 +55,7 @@ Start with whichever part keeps pulling you away from what you came to watch:
 | --- | --- |
 | Hide Shorts | You want to hide Shorts entry points in supported feeds, search results, and channel pages |
 | Home page videos: Hide all | You want to search or visit subscriptions instead of browsing homepage recommendations |
-| Hide suggested videos beside the player | You want to finish a video without browsing the suggested sidebar |
+| Hide Suggested Videos | You want to finish a video without browsing the suggested sidebar |
 | Home page videos: Show only the first 15 | You want a smaller homepage feed with a stopping point |
 
 ![Intentional YT Block tab with Hide Shorts enabled, Home page videos set to Hide all, and suggested videos hidden](/screenshots/product-overview.webp "The Block tab with Shorts, homepage videos, and suggestions beside the player hidden.")
@@ -66,7 +66,11 @@ For tutorials, try hiding the home feed, Shorts, and suggestions beside the play
 
 Now visit the homepage, search for a video, and play it. Check that the sections you chose are hidden and that the parts you use still work. If YouTube was open during installation, refresh it first.
 
-If someone sends you a Shorts link, **Redirect Shorts to normal player** lets you open it in the regular video player. Hiding Shorts links and changing how they play are separate settings.
+### Why do I still see Shorts after setting the limit to zero?
+
+[YouTube's Shorts feed limit](https://support.google.com/youtube/answer/16671528?hl=en) lets you set the timer to zero in the app. That controls the reminder you get when you enter the Shorts feed. Individual Shorts can still appear elsewhere. For regular uploads from channels you follow, see [how to hide Shorts in Subscriptions](/blog/hide-shorts-youtube-subscriptions).
+
+A shared Shorts link is a separate case. **Open Shorts as Normal Videos** tries to open the link in the regular player. [Some viewers report](https://www.reddit.com/r/youtube/comments/1ygdxyv/shorts_no_longer_viewable_through_regular_ui/) that YouTube sends them back to the Shorts player even after the address changes.
 
 ## What if Shorts or recommendations still appear?
 
@@ -74,11 +78,10 @@ YouTube puts recommendations in several places. If you've hidden the sidebar but
 
 | What you still see | Setting to check |
 | --- | --- |
-| Suggested videos beside the player | Hide suggested videos beside the player |
-| A grid of videos after playback ends | Hide end screen recommendations |
-| Clickable video or playlist cards near the end of a video | Hide end screen cards |
+| Suggested videos beside the player | Hide Suggested Videos |
+| A grid after playback or clickable cards over the last few seconds | [Hide End Screens](/blog/hide-youtube-end-screens-as-viewer) in Advanced mode |
 | Another video starts automatically | Disable autoplay |
-| A Shorts link opens the vertical player | Redirect Shorts to normal player |
+| A Shorts link opens the vertical player | Open Shorts as Normal Videos |
 
 You'll find these controls in the **Block** tab. The popup's search can help you find a setting by name. To stop YouTube from starting another video on its own, turn on **Disable autoplay** as well.
 
@@ -95,7 +98,7 @@ YouTube changes its layouts, and sometimes the extension needs an update to catc
 
 For a setup built around lectures and course playlists, follow [how to use YouTube for studying without blocking it completely](/blog/use-youtube-for-studying-without-distractions).
 
-Working through a course? Leave **Hide playlist panel** off so the next lesson is easy to find. You can keep **Disable autoplay** on and start each lesson when you're ready. Likewise, leave **Hide subscriptions** off if that's how you keep up with your favorite creators.
+Working through a course? Leave **Hide playlist panel** off so the next lesson is easy to find. A playlist can still advance with autoplay off. To stop after one lesson, [open it outside the playlist](/blog/youtube-autoplay-off-still-playing).
 
 If your playlist or subscriptions disappear despite those settings, check for an active schedule set to **Force all protections on**. It can temporarily hide those sections. Ordinary focus sessions use your chosen settings.
 

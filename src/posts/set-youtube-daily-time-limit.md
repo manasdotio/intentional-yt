@@ -2,7 +2,7 @@
 title: "YouTube Time Limit Extension: Setup Guide"
 slug: "set-youtube-daily-time-limit"
 date: "2026-09-28"
-modified: "2026-10-24"
+modified: "2026-12-21"
 author: "Manas"
 description: "Set a daily watch budget with a free YouTube time limit extension for Chrome, Firefox, and Edge. Learn how playback tracking and Focus Lock work."
 image: "/screenshots/cover-daily-time-limit.png"
@@ -13,6 +13,8 @@ image: "/screenshots/cover-daily-time-limit.png"
 If you'd like YouTube to pause after a set amount of watching, open Intentional YT, go to **Focus**, and turn on **Daily limit**. Choose your daily minutes. Once you've used them, the extension pauses playback.
 
 I'm Manas, the developer. The limit applies to YouTube in your desktop browser. It won't stop playback in the phone app or set a limit across all your devices.
+
+If you're unsure what budget to choose, [check your watch time on your computer](/blog/check-youtube-watch-time-on-pc) for a few days before setting a limit.
 
 ## How to set a daily YouTube time limit
 

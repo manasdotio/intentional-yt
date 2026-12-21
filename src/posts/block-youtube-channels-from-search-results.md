@@ -2,7 +2,7 @@
 title: "How to Block YouTube Channels from Search Results"
 slug: "block-youtube-channels-from-search-results"
 date: "2026-10-07"
-modified: "2026-10-28"
+modified: "2026-12-21"
 author: "Manas"
 description: "Learn how to block YouTube channels from search results on Chrome, Firefox, or Edge, find the right channel handle, and fix results that still appear."
 image: "/screenshots/og-block-search-channels.png"
@@ -65,7 +65,7 @@ If you would rather not type channel names manually, you can also browse our [fr
 - Make sure the extension's main switch is on, then reload YouTube. This helps with tabs that were open before an installation or update.
 - Try the exact `@handle` or the channel URL in Filters if a display name isn't working.
 - If the popup says **Protections Snoozed**, choose **Resume Now** to turn filtering back on.
-- Look at what's still showing. A channel heading or a special search section may not be handled like an ordinary video card.
+- For a whole row such as “People also watched,” try [hiding extra sections in search](/blog/remove-people-also-watched-youtube-search).
 
 Still seeing it? [Send me the page type, browser, and extension version](https://forms.gle/EFixUed5F5bmVvFX7), along with a cropped screenshot if you can. YouTube layout changes sometimes need a fix on my side.
 

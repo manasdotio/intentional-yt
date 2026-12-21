@@ -2,7 +2,7 @@
 title: "How to Hide YouTube Videos by Keyword"
 slug: "hide-youtube-videos-by-keyword"
 date: "2026-10-24"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Hide YouTube videos by keywords in titles and card description snippets. Set up your filters in Chrome, Firefox, or Edge and avoid hiding videos you want."
 image: "/screenshots/cover-keyword-filters.png"
@@ -41,6 +41,8 @@ Longer entries can match part of a word too. For example, `spoiler` catches "spo
 Short entries, up to three characters, work differently: they match at word boundaries. That's why `car` hides "Car repair basics" but leaves "Oscar predictions" alone.
 
 Choose specific phrases when a broad word hides too much. Adding `review` could hide useful product reviews as well as the entertainment reviews you meant to avoid. Remove or narrow an entry if wanted videos disappear.
+
+For examples you can adapt, try the [spoiler filters for games and sports](/blog/avoid-youtube-spoilers) or see [which titles a filter for AI videos can miss](/blog/reduce-ai-slop-on-youtube).
 
 ## Where does keyword blocking apply?
 

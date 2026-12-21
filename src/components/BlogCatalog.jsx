@@ -13,7 +13,7 @@ const CATEGORIES = [
 export function classifyPost(slug) {
   if (slug.includes('audit') || slug.includes('open-source') || slug.includes('tracking')) return 'research'
   if (slug.includes('-vs-') || slug.includes('alternatives') || slug.includes('enhancer') || slug.includes('best-youtube-extensions')) return 'compare'
-  if (slug.includes('time-limit') || slug.includes('focus-lock') || slug.includes('work-hours') || slug.includes('home-feed') || slug.includes('studying')) return 'limits'
+  if (slug.includes('watch-time-on-pc') || slug.includes('time-limit') || slug.includes('focus-lock') || slug.includes('work-hours') || slug.includes('home-feed') || slug.includes('studying')) return 'limits'
   return 'filters'
 }
 

@@ -1,6 +1,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import {
+  Timer, ListFilter, PictureInPicture, MessageSquareOff, TextSearch,
+  ListVideo, MousePointer2, EyeOff, ListMusic, PanelsTopLeft
+} from 'lucide-react'
 
 const OUTPUT_DIR = path.join(process.cwd(), 'public', 'screenshots')
 
@@ -54,6 +60,24 @@ function renderVisual(kind, p) {
       ${inner}
     </g>
   `
+
+  if (kind.icon) {
+    const icon = renderToStaticMarkup(createElement(kind.icon, { size: 88, color: p.accent, strokeWidth: 1.5 }))
+    return card(`
+      <circle cx="235" cy="110" r="76" fill="${p.accentSoft}"/>
+      <g transform="translate(191,66)">${icon}</g>
+      <g font-family="Segoe UI, Arial, sans-serif">
+        <text x="235" y="231" text-anchor="middle" font-size="24" font-weight="700" fill="${p.ink}">${esc(kind.heading)}</text>
+        ${kind.rows.map(([label, value], i) => `
+          <g transform="translate(30, ${260 + i*77})">
+            <rect width="410" height="64" rx="14" fill="${i === 0 ? p.bg : p.accentSoft}" stroke="${p.border}"/>
+            <text x="18" y="40" font-size="19" fill="${p.ink}">${esc(label)}</text>
+            <text x="390" y="40" font-size="19" font-weight="700" text-anchor="end" fill="${p.accent}">${esc(value)}</text>
+          </g>
+        `).join('')}
+      </g>
+    `)
+  }
 
   switch (kind) {
     case 'compare3':
@@ -414,7 +438,34 @@ function renderCoverSvg({ eyebrow, titleLine1, titleLine2, subtitle, palette, ki
 </svg>`
 }
 
+function guide(file, palette, titleLine1, titleLine2, subtitle, icon, heading, ...rows) {
+  return {
+    file: `cover-${file}.png`, palette, eyebrow: 'YouTube on desktop',
+    titleLine1, titleLine2, subtitle, kind: { icon, heading, rows }
+  }
+}
+
 const COVERS = [
+  guide('watch-time', 'slate', 'YouTube watch time', 'on your computer', 'What counts while you play, pause or skip?', Timer,
+    'Playback at double speed', ['Video length', '20 min'], ['Time spent watching', '10 min']),
+  guide('search-rows', 'sage', 'Remove “People', 'also watched”', 'Keep the results you searched for.', ListFilter,
+    'A search for a bike repair', ['Extra rows', 'Hidden'], ['Individual results', 'Visible']),
+  guide('end-screens', 'warm', 'Hide YouTube', 'end screens', 'See the last few seconds of a tutorial.', PictureInPicture,
+    'Two ways to hide cards', ['Current video', 'Hide button'], ['Across videos', 'Extension']),
+  guide('viewer-comments', 'slate', 'Hide comments', 'as a viewer', 'Keep the links in the description.', MessageSquareOff,
+    'Watching a lecture', ['Comment thread', 'Hidden'], ['Description', 'Visible']),
+  guide('ai-videos', 'warm', 'Reduce AI slop', 'on YouTube', 'Try a short list of phrases before a full pack.', TextSearch,
+    'Filtering “reddit stories”', ['Reddit stories to fall asleep to', 'Hidden'], ['Reddit story time', 'Visible']),
+  guide('autoplay-off', 'sage', 'Autoplay is off.', 'Why did it play?', 'Find out what queued the next video.', ListVideo,
+    'Check the watch link', ['Video ID', 'v='], ['Playlist ID', 'list=']),
+  guide('hover-previews', 'slate', 'Stop YouTube', 'hover previews', 'Why thumbnails still move on desktop.', MousePointer2,
+    'Two kinds of motion', ['Inline player', 'Full playback'], ['Short preview', '3 seconds']),
+  guide('avoid-spoilers', 'sage', 'Avoid spoilers', 'on YouTube', 'Save the replay before the match starts.', EyeOff,
+    'Until you catch up', ['Thumbnails', 'Hidden'], ['Saved video link', 'Available']),
+  guide('mixes', 'warm', 'Hide YouTube Mixes', 'and keep your playlists', 'Play the song you came for.', ListMusic,
+    'Playlist settings', ['Hide mix playlists', 'On'], ['Hide playlist panel', 'Off']),
+  guide('subscription-shorts', 'slate', 'Hide Shorts in', 'Subscriptions', 'Keep watching the channels you follow.', PanelsTopLeft,
+    'Two uploads, one channel', ['Short', 'Hidden'], ['Regular upload', 'Visible']),
   { file: 'cover-unhook-alternatives.png', palette: 'sage', eyebrow: 'COMPARISON', titleLine1: '7 Unhook', titleLine2: 'Alternatives (2026)', subtitle: 'Timers, 15-video caps & local filters compared.', kind: 'alternatives' },
   { file: 'cover-untrap-alternatives.png', palette: 'warm', eyebrow: 'COMPARISON', titleLine1: '7 UnTrap', titleLine2: 'Alternatives (2026)', subtitle: 'Skip subscription paywalls for CSS toggles.', kind: 'alternatives' },
   { file: 'cover-vs-site-blockers.png', palette: 'slate', eyebrow: 'COMPARISON', titleLine1: 'Surface vs.', titleLine2: 'Whole-Site Blockers', subtitle: 'StayFocusd, Freedom & LeechBlock vs Intentional YT.', kind: 'compare3' },
@@ -445,7 +496,9 @@ const COVERS = [
 
 async function run() {
   fs.mkdirSync(OUTPUT_DIR, { recursive: true })
+  const files = process.argv.slice(2)
   for (const item of COVERS) {
+    if (files.length && !files.includes(item.file)) continue
     const svg = renderCoverSvg(item)
     const outPath = path.join(OUTPUT_DIR, item.file)
     await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(outPath)

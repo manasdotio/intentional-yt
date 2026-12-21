@@ -5,11 +5,11 @@ import { InstallButton, InstallOptions } from './InstallActions'
 import { IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 
 const GUARANTEES = [
-  'Zero-flash document_start CSS blocking',
-  '100% local storage with 0% telemetry',
+  'Hidden feeds stay out of sight as YouTube loads',
+  'Your settings and watch time stay in your browser',
   IS_LIVE_PRO_CHECKOUT
     ? 'Core features free forever · Optional Pro ($14.99 once)'
-    : 'Free core forever · Pro tools unlocked in Beta'
+    : 'Free blockers and daily limits, plus a free preview of Pro'
 ]
 
 export default function ClosingCta() {
@@ -18,7 +18,7 @@ export default function ClosingCta() {
       <div className="closing-band-copy">
         <h2 id="closing-title">Use YouTube on your terms.</h2>
         <p>
-          Install in seconds for Chrome, Firefox, or Edge across 26 languages—no account or sign-up required.
+          Choose what to hide and change it anytime. Available in 26 languages, with no account required.
         </p>
 
         <div className="closing-band-actions">
