@@ -1,8 +1,8 @@
 ---
-title: "Untrap for YouTube vs. Intentional YT vs. Unhook (2026 Comparison)"
+title: "UnTrap vs. Unhook vs. Intentional YT"
 slug: "intentional-yt-vs-unhook-vs-untrap"
 date: "2026-09-27"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Looking for an Unhook or UnTrap alternative in 2026? Compare pricing, feature gating, daily watch limits, channel blocking, and privacy."
 image: "/screenshots/og-intentional-yt-vs-unhook-vs-untrap.png"
@@ -28,6 +28,8 @@ Where Unhook falls short is pacing and resistance. The home feed is all-or-nothi
 
 That depth comes with two common complaints. Recent updates moved several filtering and advanced customization rules into its paid PRO plan ($1.99/month, $19.99/year, or $39.99 lifetime as documented in 2026), which feels steep to people who only want CSS toggles. Configuring dozens of sub-menus takes time, and the source code is closed.
 
+If you only use a few of those controls, [compare seven UnTrap alternatives](/blog/untrap-alternatives-youtube-focus-extensions) by feature and price.
+
 ## Intentional YT: free core, local privacy, and daily limits
 
 I built Intentional YT to pair distraction blocking with time boundaries without charging a recurring subscription or collecting analytics.
@@ -38,7 +40,7 @@ Core blocking relies on high-specificity CSS injected at `document_start` to hid
 
 For time and content boundaries, you can set a daily watch limit (for example, 45 minutes) or start a focus session that pauses playback when time runs out. Channel and keyword blocklists hide matching cards in search and feeds even when logged out or in private windows, and neutral thumbnails swap custom clickbait art for mid-video frames (`hq2.jpg`). Focus Lock protects your rules behind a 4-digit PIN and a 5, 10, 30, or 60 minute cooldown timer so you cannot turn limits off on impulse.
 
-Free users and users on the 7-day Pro trial make zero outbound network requests; only optional Lifetime Pro ($14.99 once) key checks contact Dodo Payments. Intentional YT runs on desktop Chrome, Firefox, and Edge (no mobile app and no Safari).
+The [Pro preview](/pro) is free during beta. You can try it without an account or license key. Intentional YT runs on desktop Chrome, Firefox, and Edge (no mobile app and no Safari).
 
 ![Intentional YT scheduled blocking settings](/screenshots/scheduled-blocking-setup.webp "Choose hours and days for scheduled blocking")
 
@@ -46,7 +48,7 @@ Free users and users on the 7-day Pro trial make zero outbound network requests;
 
 | Feature | Intentional YT | Unhook | UnTrap |
 | --- | --- | --- | --- |
-| Price | Free Forever core / Optional Lifetime Pro ($14.99 once) | Free | Free basic / Paid PRO ($1.99/mo or $39.99 lifetime) |
+| Price | Free core and [free Pro preview during beta](/pro) | Free | Free basic / Paid PRO ($1.99/mo or $39.99 lifetime) |
 | Source code | Source-available (MIT legacy / custom license) | Closed source | Closed source |
 | Telemetry & tracking | 0% (Zero analytics) | Check store policy | Check store policy |
 | Hide Home feed & Shorts | Yes (Zero-flash CSS) | Yes | Yes |

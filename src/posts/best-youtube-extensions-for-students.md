@@ -1,8 +1,8 @@
 ---
-title: "Best YouTube Extensions for Students in 2026 (Study Without Losing Focus)"
+title: "Best YouTube Extensions for Students in 2026"
 slug: "best-youtube-extensions-for-students"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "The best YouTube browser extensions for university students, CS majors, and exam prep: study allowlists, ad blocking, sponsor skipping, and work-hour schedules."
 image: "/screenshots/cover-student-extensions.png"

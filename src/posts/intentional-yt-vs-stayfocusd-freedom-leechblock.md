@@ -1,8 +1,8 @@
 ---
-title: "Intentional YT vs. StayFocusd, Freedom & LeechBlock: Surface vs. Site Blockers (2026)"
+title: "Intentional YT vs. StayFocusd, Freedom and LeechBlock"
 slug: "intentional-yt-vs-stayfocusd-freedom-leechblock"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Compare YouTube surface blockers like Intentional YT against whole-site blockers like StayFocusd, Freedom, and LeechBlock so you can watch tutorials without losing hours."
 image: "/screenshots/cover-vs-site-blockers.png"
@@ -24,7 +24,7 @@ Whole-site blockers treat a calculus lecture and a Shorts rabbit hole identicall
 | **Can you watch a 60m tutorial?** | Yes (keep search/allowlist + exempt Study channels) | Blocked once domain limit hits | Blocked once domain limit hits | Blocked during session |
 | **Algorithmic feeds removed?** | Yes (`document_start` CSS + 15-video cap) | No (YouTube shows Shorts/feeds until time expires) | No (YouTube shows full distraction layout until locked) | Blocks whole site |
 | **Mobile app support** | No (desktop browsers only) | Firefox Android partial; Chrome desktop only | Desktop Chrome only | Full iOS & Android VPN/DNS blocking |
-| **Pricing** | Free core forever ($14.99 optional one-time Pro) | 100% Free | Free core + paid Pro | Paid subscription / lifetime plan |
+| **Pricing** | Free core and [free Pro preview during beta](/pro) | 100% Free | Free core + paid Pro | Paid subscription / lifetime plan |
 
 ## When StayFocusd, Freedom, or LeechBlock is the right tool
 

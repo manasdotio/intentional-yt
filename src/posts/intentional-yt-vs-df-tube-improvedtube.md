@@ -1,8 +1,8 @@
 ---
-title: "Intentional YT vs. DF Tube & ImprovedTube: Which Should You Use in 2026?"
+title: "Intentional YT vs. DF Tube and ImprovedTube"
 slug: "intentional-yt-vs-df-tube-improvedtube"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Comparing Intentional YT with DF Tube (retired after Chrome Manifest V2) and ImprovedTube (170+ player & theme tweaks). Honest tradeoffs for desktop YouTube."
 image: "/screenshots/cover-vs-dftube-improvedtube.png"

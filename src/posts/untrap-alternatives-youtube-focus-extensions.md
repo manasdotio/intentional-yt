@@ -1,8 +1,8 @@
 ---
-title: "7 UnTrap Alternatives for a Distraction-Free YouTube (2026)"
+title: "7 UnTrap Alternatives for YouTube in 2026"
 slug: "untrap-alternatives-youtube-focus-extensions"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Looking for an UnTrap alternative without recurring PRO subscriptions for simple UI toggles? Compare 7 YouTube distraction blockers for desktop in 2026."
 image: "/screenshots/cover-untrap-alternatives.png"
@@ -20,7 +20,7 @@ If you mostly want to hide Shorts, stop infinite feed scrolling, and cap your da
 
 | Extension | Core Strength | Watch Time Limits | Pricing Model | Privacy & Source |
 | --- | --- | --- | --- | --- |
-| **Intentional YT** | Feed caps, daily limits & Focus Lock | Built-in active playback timer | Free core forever (optional $14.99 lifetime Pro) | Source-available, zero telemetry in Free mode |
+| **Intentional YT** | Feed caps, daily limits & Focus Lock | Built-in active playback timer | Free core and [free Pro preview during beta](/pro) | Source-available, zero telemetry in Free mode |
 | **Unhook** | Lightweight toggle list | None | 100% Free | Closed source |
 | **ImprovedTube** | 170+ player & UI tweaks | Auto-pause on tab switch | 100% Free (donations) | Public repo (hybrid license) |
 | **uBlock Origin** | Custom cosmetic rules + ad block | None | 100% Free | Open source (GPLv3) |

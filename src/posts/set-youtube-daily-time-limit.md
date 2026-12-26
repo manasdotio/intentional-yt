@@ -59,6 +59,8 @@ When Focus Lock is off, **Dismiss for today** lets you keep watching for the res
 
 Use a [scheduled blocking rule](/blog/block-youtube-during-work-hours) for something that happens at the same time each week, like an afternoon study session. Use a daily budget when the total minutes matter more than the time of day. You can use both together.
 
+If a reminder might be enough, [compare YouTube’s Take a Break reminder with a daily limit](/blog/intentional-yt-vs-youtube-take-a-break) to see what happens when time runs out.
+
 ## Try a short test first
 
 1. Check how much watch time the popup already shows today. The daily limit includes earlier viewing; changing the limit does not start a fresh session timer.

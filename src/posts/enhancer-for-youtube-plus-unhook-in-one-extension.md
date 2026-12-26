@@ -1,8 +1,8 @@
 ---
-title: "Enhancer for YouTube + Unhook in One Extension: Declutter and Speed Up YouTube"
+title: "Can One Extension Replace Enhancer and Unhook?"
 slug: "enhancer-for-youtube-plus-unhook-in-one-extension"
 date: "2026-11-15"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Tired of stacking Enhancer for YouTube and Unhook? Learn why running multiple YouTube extensions causes layout shifts and browser lag, and how to combine them."
 image: "/screenshots/og-enhancer-plus-unhook.png"

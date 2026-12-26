@@ -1,8 +1,8 @@
 ---
-title: "Extension Privacy Ledger: 8 YouTube Tools Checked for Permissions & Network Calls (2026)"
+title: "YouTube Extension Privacy Compared Across 8 Tools"
 slug: "open-source-youtube-extensions-without-tracking"
 date: "2026-11-15"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "A dated privacy ledger comparing requested browser permissions, outbound network traffic, and source licenses across 8 YouTube focus and ad-blocking tools."
 image: "/screenshots/og-open-source-privacy-extensions.png"
@@ -14,7 +14,7 @@ Every YouTube extension asks Chrome or Firefox for access to `youtube.com`. That
 
 Closed-source browser add-ons get bought out, transfer ownership, or add analytics quietly in minor updates. The ledger below tracks permissions, network requests observed during ordinary YouTube playback, source code visibility, and licensing across eight well-known tools as of December 2026.
 
-I am Manas, the developer of Intentional YT. Intentional YT appears directly in this ledger alongside its uncomfortable exception: while the free core and local 7-day trial trigger zero outbound requests, activating an optional paid Pro license sends the license key to Dodo Payments for verification.
+I'm Manas, the developer of Intentional YT. I included my own extension so you can check its permissions alongside the others. The [Pro preview](/pro) is currently free and requires no license key.
 
 ![Audited privacy criteria banner](/screenshots/og-open-source-privacy-extensions.png "Comparing requested permissions, source availability, and outbound network requests across YouTube tools")
 
@@ -22,7 +22,7 @@ I am Manas, the developer of Intentional YT. Intentional YT appears directly in 
 
 | Tool | Role | Requested Permissions | Outbound Requests During Playback | Source & License | Checked |
 | --- | --- | --- | --- | --- | --- |
-| **Intentional YT** | Feed blocker, 15-video cap & daily timer | `storage`, `alarms`, `*://www.youtube.com/*`, `*://m.youtube.com/*` | **None** in Free mode or 7-day trial. Optional paid Pro key checks contact `live.dodopayments.com` | Source-available on GitHub (legacy commits MIT) | Dec 2026 |
+| **Intentional YT** | Feed blocker, 15-video cap & daily timer | `storage`, `alarms`, `*://www.youtube.com/*`, `*://m.youtube.com/*` | **None** in the free core or open Pro preview | Source-available on GitHub (legacy commits MIT) | Dec 2026 |
 | **uBlock Origin** | Ad and tracker blocker | Network filtering, storage, broad host access (`uBO` full / DNR in Lite) | **None** to third-party analytics (periodic filter-list updates only) | Open source (GPLv3) | Dec 2026 |
 | **SponsorBlock** | Crowdsourced segment skip | `storage`, `*://*.youtube.com/*` | **Video ID hash/lookup** to SponsorBlock API for segment timestamps | Open source (LGPLv3) | Dec 2026 |
 | **Return YouTube Dislike** | Dislike count estimates | `*://*.youtube.com/*` | **Video ID lookup** to community API for count estimates | Open source (GPLv3) | Dec 2026 |
@@ -44,7 +44,7 @@ Intentional YT restricts content scripts to desktop YouTube (`www.youtube.com`) 
 Look carefully at **why** an extension phones home before flagging it:
 
 * **Functional lookups (SponsorBlock, Return YouTube Dislike):** These cannot operate without asking a community database for timestamps or counts matching the current video ID. Both publish their client and API assumptions openly.
-* **Pro license checks (Intentional YT, UnTrap):** Intentional YT stays completely silent offline in Free mode and during its automatic 7-day local trial. Only entering a paid Pro key activates periodic checks against `https://live.dodopayments.com/licenses/*` (once per 24 hours, with a 30-day offline grace window), while watch history, filters, and daily budgets stay local. Full details live in the [Privacy Policy](/privacy).
+* **Intentional YT during beta.** You can use the Pro preview without activating a license. Watch time, filters and daily limits stay in your browser. See the [privacy policy](/privacy) for details.
 * **Closed-source bundles:** When neither source nor clean build notes are public, verifying whether an update added behavioral analytics requires inspecting unpacked extension folders after every Chrome auto-update.
 
 ### 3. Zero-dependency builds make audits realistic

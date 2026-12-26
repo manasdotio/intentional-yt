@@ -37,6 +37,8 @@ Reload YouTube if it was open when you installed the extension. Then open a cour
 
 For more detail about the individual switches, see [how to hide Shorts and recommendations](/blog/hide-youtube-shorts-and-recommendations).
 
+If you also need playback controls for lectures, [compare YouTube extensions for students](/blog/best-youtube-extensions-for-students). If you already use two extensions, see [which Enhancer and Unhook features you can combine](/blog/enhancer-for-youtube-plus-unhook-in-one-extension).
+
 ## Go straight to the lesson you meant to watch
 
 Bookmark the course playlist or save the next lesson's link with your notes. When it's time to study, you can open that link directly. Hiding the homepage feed doesn't stop direct video links from working.

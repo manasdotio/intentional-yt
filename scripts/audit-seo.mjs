@@ -23,7 +23,7 @@ for (const url of urls) {
   assert.ok(!descriptions.has(description), `Duplicate description: ${url}`)
   titles.add(title)
   descriptions.add(description)
-  assert.equal((title.match(/Intentional YT/g) || []).length <= 2, true)
+  assert.ok((title.match(/Intentional YT/g) || []).length <= 1, `Repeated brand in title: ${url}`)
   assert.equal((html.match(/<h1(?:\s|>)/g) || []).length, 1, `Expected one H1: ${url}`)
   assert.ok(!/<meta name="robots" content="[^"]*noindex/.test(head), `Indexable page has noindex: ${url}`)
   const canonical = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)]

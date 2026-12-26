@@ -3,11 +3,13 @@ import { IS_LIVE_PRO_CHECKOUT } from '../config/constants'
 export const faqItems = [
   [
     'How do I block YouTube Shorts on desktop?',
-    'Install Intentional YT for Chrome, Firefox, or Edge, then open or reload YouTube. Open the extension from your toolbar and turn on Hide Shorts. It hides Shorts on supported feeds and pages without blocking ordinary videos.'
+    'Install Intentional YT for Chrome, Firefox, or Edge, then open or reload YouTube. Open the extension from your toolbar and turn on Hide Shorts. It hides Shorts on supported feeds and pages without blocking ordinary videos.',
+    { href: '/blog/hide-youtube-shorts-and-recommendations', label: 'How to hide Shorts and recommendations' }
   ],
   [
     'Can I hide YouTube recommendations but keep subscriptions?',
-    'Yes. In Intentional YT, set Home page videos to Hide all and enable Hide suggested videos beside the player. Leave subscription blocking off to keep your subscriptions feed. You can still search for videos directly.'
+    'Yes. Set Home page videos to Hide all and turn on Hide Suggested Videos. Leave Hide subscriptions off. You can still search and see uploads from channels you follow.',
+    { href: '/blog/hide-shorts-youtube-subscriptions', label: 'Keep regular uploads in Subscriptions' }
   ],
   [
     'Is Intentional YT free, and do I need an account?',
@@ -21,7 +23,8 @@ export const faqItems = [
   ],
   [
     'What happens when I reach my daily limit?',
-    'Playback pauses when you reach the limit you chose. The counter tracks active playback and resets daily at 4:00 AM local time by default (configurable in Focus settings, including midnight). Enable the daily-limit warning for a heads-up near your budget. Break reminders are a separate interval-based setting.'
+    'Playback pauses when you reach your limit. The counter tracks active playback and resets at 4 a.m. local time by default. You can change the reset hour in Focus and turn on a warning before time runs out.',
+    { href: '/blog/set-youtube-daily-time-limit', label: 'Set a daily YouTube time limit' }
   ],
   [
     'Does it work on my phone?',
@@ -48,7 +51,7 @@ export default function Faq() {
       </div>
 
       <div className="faq-grid">
-        {faqItems.map(([question, answer]) => (
+        {faqItems.map(([question, answer, guide]) => (
           <details className="faq-item" key={question}>
             <summary className="faq-question">
               <span>{question}</span>
@@ -58,6 +61,7 @@ export default function Faq() {
             </summary>
             <div className="faq-answer">
               <p>{answer}</p>
+              {guide && <a href={guide.href}>{guide.label}</a>}
             </div>
           </details>
         ))}

@@ -1,8 +1,8 @@
 ---
-title: "7 Best Unhook Alternatives for YouTube in 2026 (Timers, Filters & Privacy)"
+title: "7 Unhook Alternatives for YouTube in 2026"
 slug: "best-unhook-alternatives-youtube-focus-extensions"
 date: "2026-12-05"
-modified: "2026-12-05"
+modified: "2026-12-21"
 author: "Manas"
 description: "Looking for an Unhook alternative in 2026? Compare Intentional YT, UnTrap, DF Tube, ImprovedTube, StayFocusd, LeechBlock NG, and uBlock Origin filters."
 image: "/screenshots/cover-unhook-alternatives.png"
@@ -23,7 +23,7 @@ I am Manas, the developer of Intentional YT. Every comparison claim below was ch
 
 | Tool | Best for | Daily time limit | Channel / keyword filters | Source & pricing (Dec 2026) |
 | --- | --- | --- | --- | --- |
-| Intentional YT | Time limits, 15-video feed cap, local privacy | Yes (auto-pause, plus study exemptions in Pro) | Yes (works logged out) | Source-available; Free Forever core / optional $14.99 Lifetime Pro |
+| Intentional YT | Time limits, 15-video feed cap, local privacy | Yes (auto-pause, plus study exemptions in Pro) | Yes (works logged out) | Source-available; Free core and [free Pro preview during beta](/pro) |
 | UnTrap for YouTube | Hundreds of micro-UI CSS toggles | Limited / PRO | PRO tier | Closed source; Free basic / PRO subscription or lifetime |
 | StayFocusd | Domain-wide time limits and in-app YouTube toggles | Yes (site-wide timer) | Limited | Closed source (Sensor Tower); Free |
 | LeechBlock NG | Cross-site schedules and strict lockouts | Yes (domain/URL budgets) | No | Open source (MPL-2.0); Free |
@@ -35,7 +35,7 @@ I am Manas, the developer of Intentional YT. Every comparison claim below was ch
 
 If you like Unhook's clean CSS hiding but keep losing hours anyway, [Intentional YT](/) adds time boundaries and content filters without a monthly subscription.
 
-Where it goes past Unhook is time and feed pacing. You can cap the homepage to 15 cards and stop infinite scroll with a caught-up banner ([see the 15-video guide](/blog/limit-youtube-home-feed-to-15-videos)), track active playback across tabs with an automatic daily pause, and block `@handles` or title keywords in search results and guest mode. If you want stricter boundaries, Allowlist Mode lets through only approved channels, and Focus Lock puts settings behind a 4-digit PIN and a 5 to 60 minute cooldown. High-specificity CSS loads at `document_start` to avoid feed flicker. Free users and anyone on the automatic 7-day Pro trial trigger zero outbound network requests; only optional Lifetime Pro key checks contact Dodo Payments.
+Where it goes past Unhook is time and feed pacing. You can cap the homepage to 15 cards and stop infinite scroll with a caught-up banner ([see the 15-video guide](/blog/limit-youtube-home-feed-to-15-videos)), track active playback across tabs with an automatic daily pause, and block `@handles` or title keywords in search results and guest mode. If you want stricter boundaries, [Allowlist Mode](/blog/whitelist-youtube-channels-allowlist-guide) lets through only approved channels, and Focus Lock puts settings behind a 4-digit PIN and a 5 to 60 minute cooldown. High-specificity CSS loads at `document_start` to avoid feed flicker. The [Pro preview](/pro) is free during beta and requires no license key.
 
 The trade-offs are clear: Intentional YT only runs in desktop browsers (Chrome, Firefox, Edge, and Brave). It does not touch the YouTube iOS or Android app, settings stay local with no cloud sync, and recent releases are source-available under a custom license instead of an OSI open-source license.
 
@@ -50,6 +50,8 @@ The downside is friction in the other direction. Many advanced controls, includi
 StayFocusd is a Chromium productivity extension that pairs site-wide daily timers with built-in YouTube section toggles for Shorts, comments, and recommendations. If your habit is bouncing between YouTube, Reddit, and news sites, one shared daily countdown handles all of them together.
 
 StayFocusd only runs on Chromium browsers (no Firefox), uses closed-source code under Sensor Tower, and lacks YouTube-specific controls like a 15-video homepage cap, neutral thumbnails, or search-result channel blocklists.
+
+If you need to limit several sites during work hours, [compare StayFocusd, Freedom and LeechBlock](/blog/intentional-yt-vs-stayfocusd-freedom-leechblock) before picking a schedule.
 
 ## 4. LeechBlock NG for open-source cross-site lockouts
 
@@ -68,6 +70,8 @@ Modifying that many player and UI behaviors brings a heavier footprint, and it h
 DF Tube (Distraction Free for YouTube) is one of the original YouTube focus extensions, with a small checkbox menu for hiding feeds, related videos, and comments. Setup takes under a minute with almost nothing to learn.
 
 It stops at basic CSS hiding: no daily watch timers, no scheduled blocking, no channel or keyword filters, and Chrome-focused support.
+
+For a closer look at which controls each extension offers, [compare DF Tube and ImprovedTube with Intentional YT](/blog/intentional-yt-vs-df-tube-improvedtube).
 
 ## 7. uBlock Origin custom filters if you want zero extra extensions
 
