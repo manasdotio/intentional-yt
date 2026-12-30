@@ -70,14 +70,22 @@ globalThis.IYT_Policy = {
     return !phase || (phase === 'watching' && owner && verified && videoId === s.videoSession.videoId);
   },
   commitmentWeakens(old, next, op, isPro = true) {
-    if (!this.videoSessionPhase(old)) return false;
+    const timed = this.focusSessionLocked(old);
+    if (!timed && !this.videoSessionPhase(old)) return false;
+    if (timed && (!next.focusSessionLocked || next.focusSessionUntil !== old.focusSessionUntil
+        || (old.neutralThumbnails && !next.neutralThumbnails && !next.hideThumbnails)
+        || (old.grayscaleMode && !next.grayscaleMode)
+        || (old.intentGate.enabled && next.intentGate.durationSeconds < old.intentGate.durationSeconds))) return true;
     if (['reset','import','resetStats','snooze','focusStart'].includes(op)) return true;
+    if (this._focusLockActive(old)) return this.weakens(old, next, op, isPro);
     // Reuse the same guardrails even when Focus Lock is not configured.
     const guard = { ...old.focusLock, enabled: true, pin: old.focusLock.pin || 'commitment' };
     // A synthetic lock is only a comparison mechanism. Preserve its identity in
     // both operands so harmless edits do not look like disabling/changing a PIN.
-    if (this._focusLockActive(old, isPro) && (!next.focusLock.enabled || next.focusLock.pin !== old.focusLock.pin || next.focusLock.cooldownMinutes < old.focusLock.cooldownMinutes)) return true;
     return this.weakens({ ...old, focusLock: guard }, { ...next, focusLock: guard }, op, isPro);
+  },
+  focusSessionLocked(s, now = Date.now()) {
+    return s?.focusSessionLocked === true && s.focusSessionUntil > now;
   },
   focusSessionActive(s, now = Date.now()) {
     return this.active(s, now) && s.focusSessionUntil > now;

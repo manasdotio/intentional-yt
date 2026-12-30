@@ -34,6 +34,7 @@ class StorageManager {
       extensionEnabled: true,
       snoozeUntil: null,
       focusSessionUntil: null,
+      focusSessionLocked: false,
       videoSession: null,
       userLanguage: 'auto',
       themeMode: 'auto',
@@ -186,7 +187,9 @@ class StorageManager {
     }
     if (!response?.ok) {
       if (response?.code === 'LOCKED' && this.onProtectedChange) return this.onProtectedChange(command);
-      const error = new Error(response?.error || 'Extension background unavailable. Reload the page.');
+      const message = response?.code === 'SESSION_LOCKED' && typeof I18N !== 'undefined'
+        ? I18N.getMessage('focus_session_lock_hint') : response?.error;
+      const error = new Error(message || 'Extension background unavailable. Reload the page.');
       error.code = response?.code;
       throw error;
     }
@@ -231,7 +234,7 @@ class StorageManager {
     return this._request({ op: 'import', settings: IYT_validate(settings, true) });
   }
   static snooze(minutes) { return this._request({ op: 'snooze', minutes }); }
-  static startFocusSession(minutes) { return this._request({ op: 'focusStart', minutes }); }
+  static startFocusSession(minutes, locked = false) { return this._request({ op: 'focusStart', minutes, locked }); }
   static async endFocusSession() {
     const settings = await this.getSettings();
     return this._request({ op: 'focusEnd', until: settings.focusSessionUntil });
@@ -276,7 +279,7 @@ class StorageManager {
       case 'update':
         if (!command.updates || typeof command.updates !== 'object' || Array.isArray(command.updates)) throw new Error('Invalid update');
         for (const [key, value] of Object.entries(command.updates)) {
-          if (['stats','videoSession','__proto__','prototype','constructor'].includes(key)) throw new Error('Invalid update key');
+          if (['stats','videoSession','focusSessionLocked','__proto__','prototype','constructor'].includes(key)) throw new Error('Invalid update key');
           if (key === 'appearancePreset' && !['default','paper','graphite','zen'].includes(value)) throw new Error('Invalid appearance preset');
           next[key] = value;
         }
@@ -302,13 +305,18 @@ class StorageManager {
         next.snoozeUntil = Date.now() + command.minutes * 60000; break;
       case 'focusStart':
         if (!Number.isInteger(command.minutes) || command.minutes < 1 || command.minutes > 1440) throw new Error('Invalid focus duration');
+        if (command.locked !== undefined && typeof command.locked !== 'boolean') throw new Error('Invalid session lock');
         if (current.focusSessionUntil > Date.now()) throw new Error('A focus session is already running');
         next.focusSessionUntil = Date.now() + command.minutes * 60000;
+        next.focusSessionLocked = command.locked === true;
         next.extensionEnabled = true;
         next.snoozeUntil = null;
         break;
       case 'focusEnd':
-        if (command.until === current.focusSessionUntil) next.focusSessionUntil = null;
+        if (command.until === current.focusSessionUntil) {
+          next.focusSessionUntil = null;
+          next.focusSessionLocked = false;
+        }
         break;
       case 'reset': return this.getDefaultSettings();
       case 'import': return IYT_validate(command.settings, true);
@@ -326,9 +334,17 @@ class StorageManager {
 
   static execute(command, context = {}) {
     return this._enqueue(async () => {
+      const sessionLockedError = () => Object.assign(new Error('You cannot end a locked session early or weaken protections, even with a PIN.'), { code: 'SESSION_LOCKED' });
       if (command.op === 'analytics') {
         if (typeof IYT_Analytics === 'undefined' || typeof IYT_Analytics._executeLocal !== 'function') {
           throw new Error('Analytics unavailable');
+        }
+        if (command.action === 'setChannelTag' && command.payload?.tag === 'study') {
+          const { settings: saved } = await browser.storage.local.get('settings');
+          if (IYT_Policy.focusSessionLocked(saved) && ((saved.dailyLimit?.enabled && saved.exemptStudyChannels)
+              || saved.scheduledBlocking?.enabled && saved.scheduledBlocking.schedules.some(rule => rule.enabled && rule.mode === 'study_allowlist'))) {
+            throw sessionLockedError();
+          }
         }
         return IYT_Analytics._executeLocal(command.action, command.payload);
       }
@@ -357,7 +373,11 @@ class StorageManager {
         checkUsage = true;
       }
       if (settings.snoozeUntil && settings.snoozeUntil <= Date.now()) { settings.snoozeUntil = null; checkSettings = true; }
-      if (settings.focusSessionUntil && settings.focusSessionUntil <= Date.now()) { settings.focusSessionUntil = null; checkSettings = true; }
+      if (settings.focusSessionUntil <= Date.now() && (settings.focusSessionUntil !== null || settings.focusSessionLocked)) {
+        settings.focusSessionUntil = null;
+        settings.focusSessionLocked = false;
+        checkSettings = true;
+      }
       const toBreak = (when = Date.now()) => {
         if (settings.videoSession?.phase !== 'watching') return;
         settings.videoSession = { ...settings.videoSession, phase: 'break', completedAt: when, breakUntil: when + 300000 };
@@ -369,7 +389,8 @@ class StorageManager {
       const getPro = () => (_proPromise ??= typeof context.isPro === 'function'
         ? Promise.resolve(context.isPro()).then(Boolean)
         : Promise.resolve(true));
-      const commitmentError = () => { const error = new Error('Finish this video and take the 5-minute break before changing these protections.'); error.code = 'COMMITMENT'; return error; };
+      const commitmentError = () => IYT_Policy.focusSessionLocked(settings) ? sessionLockedError()
+        : Object.assign(new Error('Finish this video and take the 5-minute break before changing these protections.'), { code: 'COMMITMENT' });
       const apply = async (action, authorized = false) => {
         const isPro = await getPro();
         const next = this._mutate(settings, action);
@@ -384,7 +405,7 @@ class StorageManager {
           checkUsage = true;
         } else if (action.op === 'nested' && action.parentKey === 'stats') checkUsage = true;
       };
-      if (settings.focusLock.pendingUnlock?.unlocksAt <= Date.now()) {
+      if (!IYT_Policy.focusSessionLocked(settings) && settings.focusLock.pendingUnlock?.unlocksAt <= Date.now()) {
         const queued = settings.focusLock.pendingUnlock.command;
         settings.focusLock.pendingUnlock = null;
         checkSettings = true;
@@ -396,6 +417,11 @@ class StorageManager {
       }
       const commit = async () => {
         const updates = {};
+        // Keep a previously authorized change, but never apply it mid-lock.
+        if (settings.focusSessionLocked && settings.focusLock.pendingUnlock?.unlocksAt < settings.focusSessionUntil) {
+          settings.focusLock.pendingUnlock = { ...settings.focusLock.pendingUnlock, unlocksAt: settings.focusSessionUntil };
+          checkSettings = true;
+        }
         if (checkSettings) {
           const preferences = { ...settings }; delete preferences.stats;
           if (JSON.stringify(preferences) !== JSON.stringify(stored.settings)) updates.settings = preferences;
@@ -484,6 +510,7 @@ class StorageManager {
       }
       if (command.op === 'cancelUnlock') { settings.focusLock.pendingUnlock = null; checkSettings = true; return commit(); }
       if (command.op === 'queueUnlock') {
+        if (IYT_Policy.focusSessionLocked(settings)) throw sessionLockedError();
         const isPro = await getPro();
         const lock = settings.focusLock;
         if (!lock.enabled) throw new Error('Focus Lock is not active');

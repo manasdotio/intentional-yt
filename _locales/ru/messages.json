@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Начните сеанс на заданное время с выбранными настройками блокировки. Расписания и дневные лимиты продолжают действовать."
   },
+  "focus_session_lock": {
+    "message": "Заблокировать до конца сеанса"
+  },
+  "focus_session_lock_hint": {
+    "message": "Даже с PIN-кодом нельзя завершить заблокированный сеанс раньше времени или ослабить защиту."
+  },
+  "focus_session_locked_until": {
+    "message": "Режим фокусировки заблокирован до $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Завершить сеанс"
   },

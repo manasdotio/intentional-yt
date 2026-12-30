@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "選択したブロック設定で時間制限付きセッションを開始します。スケジュールと1日の上限は引き続き適用されます。"
   },
+  "focus_session_lock": {
+    "message": "セッション終了までロック"
+  },
+  "focus_session_lock_hint": {
+    "message": "PINを使っても、ロックしたセッションを途中で終了したり、保護を弱めたりすることはできません。"
+  },
+  "focus_session_locked_until": {
+    "message": "$value$ まで集中モードをロック中。",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "セッション終了"
   },

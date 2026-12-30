@@ -932,7 +932,7 @@ function renderPendingUnlockBanner() {
   $('focus-banner-setting').textContent = t('focus_lock_banner_unlocking', [friendlyLabel]) || `Unlocking: ${friendlyLabel}`;
 
   function updateTimer() {
-    const remMs = pending.unlocksAt - Date.now();
+    const remMs = (_s?.focusLock?.pendingUnlock?.unlocksAt ?? pending.unlocksAt) - Date.now();
     const remSecs = Math.max(0, Math.ceil(remMs / 1000));
     $('focus-banner-timer').textContent = fmtMmSs(remSecs);
 
@@ -1374,6 +1374,11 @@ function renderBudgetStatus() {
   }
   setStatusText('protection-status-budget', message);
 }
+function focusTimeRemaining(now) {
+  const minutes = Math.max(1, Math.ceil((_s.focusSessionUntil - now) / 60000));
+  const duration = t('time_option_minutes', [String(minutes)]);
+  return t('snooze_banner_remaining', [duration]);
+}
 function updateFocusTimer() {
   if (!_s?.focusSessionUntil) {
     if (_focusTickerInterval) {
@@ -1398,8 +1403,7 @@ function updateFocusTimer() {
   }
   const activeCountdown = $('focus-active-countdown');
   if (activeCountdown && $('focus-active-pill') && !$('focus-active-pill').hidden) {
-    const remainingMins = Math.max(1, Math.ceil((_s.focusSessionUntil - now) / 60000));
-    activeCountdown.textContent = `${t('status_focus_session') || 'Focus'} (${remainingMins}m remaining)`;
+    activeCountdown.textContent = focusTimeRemaining(now);
   }
 }
 
@@ -1430,11 +1434,23 @@ function renderProtectionStatus() {
     ? (_s.videoSession.breakUntil || _s.videoSession.sessionDeadline + 5 * 60000)
     : _s.videoSession?.sessionDeadline;
   const running = _s.focusSessionUntil > now;
+  const locked = IYT_Policy.focusSessionLocked(_s, now);
+  $('focus-session-card')?.classList.toggle('is-locked', locked);
+  const lockSwitch = $('toggle-focus-session-lock');
+  if (lockSwitch) {
+    lockSwitch.disabled = running || !!videoPhase;
+    if (running || videoPhase) lockSwitch.checked = false;
+    $('focus-session-lock-row').hidden = running;
+    $('focus-session-actions').hidden = locked;
+  }
+  const master = $('toggle-extensionEnabled');
+  if (master) master.disabled = locked;
   const videoStatus = videoPhase ? t(videoPhase === 'break' ? 'video_session_status_break' : 'video_session_status_watching', [time(videoDeadline)]) : '';
-  setStatusText('protection-status-session', videoStatus || (running
-    ? t(IYT_Policy.focusSessionActive(_s) ? 'clear_status_session' : 'clear_status_session_paused', [time(_s.focusSessionUntil)]) : ''));
+  const sessionKey = locked ? 'focus_session_locked_until'
+    : IYT_Policy.focusSessionActive(_s) ? 'clear_status_session' : 'clear_status_session_paused';
+  setStatusText('protection-status-session', videoStatus || (running ? t(sessionKey, [time(_s.focusSessionUntil)]) : ''));
   document.querySelectorAll('[data-focus-minutes]').forEach(button => { button.disabled = running || !!videoPhase; });
-  $('btn-end-focus-session').hidden = !running;
+  $('btn-end-focus-session').hidden = !running || locked;
 
   const customInput = $('input-focus-custom');
   const customStartBtn = $('btn-focus-custom-start');
@@ -1448,8 +1464,7 @@ function renderProtectionStatus() {
   if (activePill) {
     activePill.hidden = !running;
     if (running && activeCountdown) {
-      const remainingMins = Math.max(1, Math.ceil((_s.focusSessionUntil - now) / 60000));
-      activeCountdown.textContent = `${t('status_focus_session') || 'Focus'} (${remainingMins}m remaining)`;
+      activeCountdown.textContent = focusTimeRemaining(now);
     }
   }
 
@@ -1837,7 +1852,6 @@ function renderAll(s) {
   renderProtectionStatus();
   renderPendingUnlockBanner();
   renderWatchBarStats(s);
-  if (_activeTab === 'stats') _dirtyTabs.delete('stats');
   flushTabRender(_activeTab, s);
   renderShieldPill();
   if (!skipPro) renderProState().catch(() => {});
@@ -2428,7 +2442,7 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
       defaultInsightText = 'Clean slate this week · 0 min playback recorded';
     } else {
       const peakFormatted = peakDay.mins >= 60 ? `${(peakDay.mins / 60).toFixed(1)}h` : `${peakDay.mins}m`;
-      const progress = completedDays ? `${focusDaysCount} of ${completedDays} completed days on target · ` : '';
+      const progress = completedDays ? `${focusDaysCount} of ${completedDays} completed ${completedDays === 1 ? 'day' : 'days'} on target · ` : '';
       defaultInsightText = `${progress}Peak: ${peakDay.dayName} (${peakFormatted})`;
     }
     insightEl.textContent = defaultInsightText;
@@ -3275,12 +3289,24 @@ function bindAll() {
   bindSettingHelp();
   $('btn-video-session-start')?.addEventListener('click', startVideoSession);
   $('btn-video-session-finish')?.addEventListener('click', finishVideoSession);
+  const sessionLock = $('toggle-focus-session-lock');
+  const startTimedSession = async minutes => {
+    const locked = sessionLock.checked;
+    sessionLock.disabled = true;
+    try {
+      renderAll(await StorageManager.startFocusSession(minutes, locked));
+      return true;
+    } catch (error) {
+      showToast(error.message);
+      renderProtectionStatus();
+      return false;
+    }
+  };
   document.querySelectorAll('[data-focus-minutes]').forEach(button => {
     button.addEventListener('click', async () => {
       if (IYT_Policy.videoSessionPhase(_s)) return;
       button.disabled = true;
-      try { renderAll(await StorageManager.startFocusSession(Number(button.dataset.focusMinutes))); }
-      catch (error) { showToast(error.message); renderProtectionStatus(); }
+      await startTimedSession(Number(button.dataset.focusMinutes));
     });
   });
   $('btn-end-focus-session').addEventListener('click', async () => {
@@ -3292,22 +3318,14 @@ function bindAll() {
   if (customStartBtn && customInput) {
     const startCustom = async () => {
       if (IYT_Policy.videoSessionPhase(_s)) return;
-      const mins = parseInt(customInput.value, 10);
-      if (!mins || mins < 1 || mins > 1440) {
+      const mins = customInput.valueAsNumber;
+      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
         showToast('Please enter a duration between 1 and 1440 minutes');
         customInput.focus();
         return;
       }
       customStartBtn.disabled = true;
-      try {
-        renderAll(await StorageManager.startFocusSession(mins));
-        customInput.value = '';
-      } catch (error) {
-        showToast(error.message);
-        renderProtectionStatus();
-      } finally {
-        customStartBtn.disabled = false;
-      }
+      if (await startTimedSession(mins)) customInput.value = '';
     };
     customStartBtn.addEventListener('click', startCustom);
     customInput.addEventListener('keydown', (e) => {

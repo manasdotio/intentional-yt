@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Starte eine zeitlich begrenzte Sitzung mit deinen gewählten Blockiereinstellungen. Zeitpläne und Tageslimits gelten weiterhin."
   },
+  "focus_session_lock": {
+    "message": "Bis zum Sitzungsende sperren"
+  },
+  "focus_session_lock_hint": {
+    "message": "Du kannst die gesperrte Sitzung auch mit PIN weder vorzeitig beenden noch den Schutz lockern."
+  },
+  "focus_session_locked_until": {
+    "message": "Fokus bis $value$ gesperrt.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Sitzung beenden"
   },

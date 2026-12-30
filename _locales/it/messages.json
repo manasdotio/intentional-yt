@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Avvia una sessione a tempo con le impostazioni di blocco che hai scelto. Programmazioni e limiti giornalieri restano attivi."
   },
+  "focus_session_lock": {
+    "message": "Blocca fino alla fine della sessione"
+  },
+  "focus_session_lock_hint": {
+    "message": "Non potrai terminare prima la sessione bloccata o ridurre le protezioni, nemmeno con il PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "Concentrazione bloccata fino a $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Fine sessione"
   },

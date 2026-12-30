@@ -105,6 +105,7 @@ globalThis.IYT_validate = function (input, portable = false) {
     result.stats = { ...defaults.stats };
     result.snoozeUntil = null;
     result.focusSessionUntil = null;
+    result.focusSessionLocked = false;
     result.videoSession = null;
   }
   return result;

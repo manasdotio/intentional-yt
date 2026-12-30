@@ -456,9 +456,9 @@
     <!-- ── TAB 3: FOCUS ────────────────────────────────────────── -->
     <div id="panel-focus" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-focus">
       <div class="focus-cards-wrap">
-        <section class="focus-section-card focus-session-card" aria-labelledby="focus-session-title">
+        <section class="focus-section-card focus-session-card" id="focus-session-card" aria-labelledby="focus-session-title">
           <div class="setting-label"><h2 id="focus-session-title" class="focus-card-title" data-i18n="focus_session_title">Focus session</h2><button type="button" class="setting-help" aria-labelledby="focus-session-title" aria-describedby="help-focus-session" data-help="help-focus-session"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button></div>
-          <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Locks in your blocking settings until the timer runs out.</p>
+          <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Uses your current protections. Schedules and daily limits still apply.</p>
           <div class="video-session-controls">
             <div class="focus-sub-header">
               <span class="focus-sub-title">Lock to 1 Video</span>
@@ -474,9 +474,13 @@
           </div>
           <div class="focus-sub-header focus-timer-sub-header">
             <span class="focus-sub-title">Timed Focus Mode</span>
-            <span class="focus-sub-hint">Blocks distractions using your settings for a set timer</span>
           </div>
-          <div class="focus-session-actions">
+          <label class="focus-session-lock" id="focus-session-lock-row">
+            <span data-i18n="focus_session_lock">Lock until session ends</span>
+            <input type="checkbox" class="chk" role="switch" id="toggle-focus-session-lock" aria-describedby="focus-session-lock-hint" autocomplete="off">
+          </label>
+          <p class="focus-session-lock-hint" id="focus-session-lock-hint" data-i18n="focus_session_lock_hint">You can’t end a locked session early or weaken protections, even with a PIN.</p>
+          <div class="focus-session-actions" id="focus-session-actions">
             <button type="button" class="btn-secondary" data-focus-minutes="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</button>
             <button type="button" class="btn-secondary" data-focus-minutes="25" data-i18n="time_option_minutes" data-i18n-arg="25">25 min</button>
             <button type="button" class="btn-secondary" data-focus-minutes="45" data-i18n="time_option_minutes" data-i18n-arg="45">45 min</button>
@@ -492,6 +496,7 @@
           </div>
           <div class="focus-active-pill" id="focus-active-pill" hidden>
             <div class="focus-active-pulse"></div>
+            <svg class="focus-active-lock" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
             <span class="focus-active-text" id="focus-active-countdown">Focus session active</span>
           </div>
         </section>

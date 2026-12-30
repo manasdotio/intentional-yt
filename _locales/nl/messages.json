@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Start een sessie met timer met je gekozen blokkeerinstellingen. Schema’s en daglimieten blijven gelden."
   },
+  "focus_session_lock": {
+    "message": "Vergrendelen tot het einde van de sessie"
+  },
+  "focus_session_lock_hint": {
+    "message": "Je kunt de vergrendelde sessie niet eerder stoppen of de bescherming verminderen, ook niet met een pincode."
+  },
+  "focus_session_locked_until": {
+    "message": "Focus vergrendeld tot $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Sessie beëindigen"
   },

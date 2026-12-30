@@ -29,6 +29,11 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
   try {
     const worker = context.serviceWorkers()[0] || await context.waitForEvent('serviceworker');
     const id = worker.url().split('/')[2];
+    const expireTimedSession = () => worker.evaluate(async () => {
+      const { settings } = await browser.storage.local.get('settings');
+      await browser.storage.local.set({ settings: { ...settings, focusSessionUntil: Date.now() - 1 } });
+      await reconcile();
+    });
     const popup = await context.newPage();
     await popup.setViewportSize({ width: 540, height: 680 });
     await popup.goto(`chrome-extension://${id}/ui/popup.html`);
@@ -38,6 +43,25 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.evaluate(() => document.body.classList.contains('mode-simple')), true, 'defaults to Simple Mode');
     assert.equal(await popup.locator('#row-blockShorts .row-subtext').count(), 0, 'Hide Shorts does not carry bloated subtitle clutter');
     await popup.locator('#tab-btn-stats').click();
+    await popup.waitForFunction(() => document.querySelector('#stats-trend-insight-text')?.textContent.includes('Clean slate'));
+    assert.equal(await popup.locator('#stats-streak-current').innerText(), '0d');
+    assert.equal(await popup.locator('#stats-streak-best').innerText(), 'Best: 0d');
+    await worker.evaluate(async () => {
+      const yesterday = StorageManager.getActivityDate();
+      yesterday.setDate(yesterday.getDate() - 1);
+      const key = StorageManager.getTodayString(0, yesterday.getTime());
+      await browser.storage.local.set({ analytics: {
+        channels: {}, dailyHistory: { [key]: { totalSeconds: 60, channels: {}, hours: {} } },
+        streaks: { focusStreak: 30, longestStreak: 30, lastFocusDay: key }
+      } });
+    });
+    await popup.reload();
+    // The restored Stats tab must render immediately without another click.
+    await popup.waitForFunction(() => document.querySelector('#stats-streak-current')?.textContent === '1d');
+    assert.equal(await popup.locator('#stats-streak-best').innerText(), 'Best: 1d');
+    assert.match(await popup.locator('#stats-trend-insight-text').innerText(), /1 of 1 completed day on target/);
+    assert.equal(await popup.locator('#pro-member-streak').textContent(), '1d');
+    console.log('PASS: fresh and previously inflated streaks agree across Stats, weekly summary and Pro');
     await popup.locator('[data-help="help-stats-focus"]').hover();
     await popup.locator('#setting-help-tooltip').waitFor({ state: 'visible' });
     const learningHelp = await popup.locator('#setting-help-tooltip .tooltip-text-content').textContent();
@@ -49,6 +73,43 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     // 2. Daily Limit vertical layout (desktop 540px & mobile 320px) + Study Exemption + Leisure Cap
     await popup.locator('#tab-btn-focus').click();
     assert.equal(await popup.locator('#card-focus-lock').isVisible(), true, 'Focus Lock is accessible in Simple Mode');
+    const lock = popup.locator('#toggle-focus-session-lock');
+    assert.equal(await lock.isChecked(), false);
+    await popup.locator('[data-focus-minutes="15"]').click();
+    await popup.locator('#btn-end-focus-session').click();
+    await lock.waitFor({ state: 'visible' });
+    await popup.setViewportSize({ width: 320, height: 680 });
+    await lock.focus();
+    await popup.keyboard.press('Space');
+    await popup.locator('#focus-session-lock-hint').waitFor({ state: 'visible' });
+    assert.equal(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await popup.locator('#input-focus-custom').fill('17');
+    await popup.locator('#btn-focus-custom-start').click();
+    await popup.waitForFunction(() => document.querySelector('#protection-status-session').textContent.includes('Focus locked until'));
+    await popup.reload();
+    await popup.locator('#focus-active-pill').waitFor({ state: 'visible' });
+    assert.match(await popup.locator('#focus-active-countdown').textContent(), /17 min remaining/);
+    assert.equal(await popup.locator('#focus-session-lock-hint').isVisible(), true);
+    assert.equal(await popup.locator('#btn-end-focus-session').isVisible(), false);
+    assert.equal(await popup.locator('#toggle-extensionEnabled').isDisabled(), true);
+    const session = await worker.evaluate(async () => {
+      const s = await StorageManager.getSettings();
+      return { locked: s.focusSessionLocked, until: s.focusSessionUntil, alarm: (await browser.alarms.get('iyt-deadline')).scheduledTime };
+    });
+    assert.equal(session.locked, true);
+    assert.equal(session.until, session.alarm);
+    assert.equal(Math.ceil((session.until - Date.now()) / 60000), 17);
+    await popup.locator('#tab-btn-block').click();
+    await popup.locator('#toggle-blockShorts').click();
+    await popup.waitForFunction(() => document.querySelector('#toggle-blockShorts').checked);
+    assert.equal((await worker.evaluate(() => StorageManager.getSettings())).blockShorts, true);
+    await expireTimedSession();
+    await popup.locator('#tab-btn-focus').click();
+    await lock.waitFor({ state: 'visible' });
+    assert.equal(await lock.isChecked(), false);
+    assert.equal(await popup.locator('#toggle-extensionEnabled').isEnabled(), true);
+    await popup.setViewportSize({ width: 540, height: 680 });
+    console.log('PASS: timed session lock, popup reload, rejected weakening and automatic release');
     const toggleDaily = popup.locator('#toggle-dailyLimit');
     if (!(await toggleDaily.isChecked())) await toggleDaily.check();
     await popup.locator('#daily-limit-expand.open').waitFor({ state: 'visible' });
@@ -215,6 +276,10 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       document.dispatchEvent(new Event('yt-player-updated'));
     });
     await yt.waitForSelector('#iyt-limit-overlay');
+    await worker.evaluate(() => StorageManager.startFocusSession(15, true));
+    await yt.getByRole('button', { name: 'Dismiss for today' }).waitFor({ state: 'detached' });
+    assert.equal(await yt.locator('#iyt-limit-overlay').isVisible(), true);
+    await expireTimedSession();
     await yt.getByRole('button', { name: 'Dismiss for today' }).click();
     await yt.waitForSelector('#iyt-limit-overlay', { state: 'detached' });
     assert.equal(await worker.evaluate(async () => (await StorageManager.getSettings()).stats.limitDismissedToday), true);

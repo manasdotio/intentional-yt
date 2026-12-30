@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "ابدأ جلسة محددة المدة باستخدام إعدادات الحظر التي اخترتها. تظل الجداول والحدود اليومية سارية."
   },
+  "focus_session_lock": {
+    "message": "القفل حتى نهاية الجلسة"
+  },
+  "focus_session_lock_hint": {
+    "message": "لا يمكنك إنهاء الجلسة المقفلة مبكرًا أو تخفيف الحماية، حتى باستخدام رمز PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "التركيز مقفل حتى $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "نهاية الجلسة"
   },

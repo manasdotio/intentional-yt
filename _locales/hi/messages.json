@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "अपनी चुनी हुई ब्लॉकिंग सेटिंग के साथ तय अवधि का सत्र शुरू करें। शेड्यूल और दैनिक सीमाएँ लागू रहेंगी।"
   },
+  "focus_session_lock": {
+    "message": "सत्र खत्म होने तक लॉक रखें"
+  },
+  "focus_session_lock_hint": {
+    "message": "पिन से भी लॉक किया गया सत्र पहले खत्म नहीं कर सकते या सुरक्षा कम नहीं कर सकते।"
+  },
+  "focus_session_locked_until": {
+    "message": "फ़ोकस $value$ तक लॉक है।",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "समाप्ति सत्र"
   },

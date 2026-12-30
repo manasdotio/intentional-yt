@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "התחילו הפעלה לזמן מוגדר עם הגדרות החסימה שבחרתם. לוחות הזמנים והמגבלות היומיות עדיין חלים."
   },
+  "focus_session_lock": {
+    "message": "נעילה עד סוף ההפעלה"
+  },
+  "focus_session_lock_hint": {
+    "message": "אי אפשר לסיים הפעלה נעולה מוקדם או להחליש את ההגנות, גם עם קוד PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "מצב המיקוד נעול עד $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "סיום הסשן"
   },

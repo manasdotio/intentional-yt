@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "선택한 차단 설정으로 시간 제한 세션을 시작하세요. 예약과 일일 한도는 계속 적용됩니다."
   },
+  "focus_session_lock": {
+    "message": "세션이 끝날 때까지 잠금"
+  },
+  "focus_session_lock_hint": {
+    "message": "PIN을 사용해도 잠긴 세션을 일찍 끝내거나 보호 수준을 낮출 수 없습니다."
+  },
+  "focus_session_locked_until": {
+    "message": "$value$까지 집중 모드가 잠겨 있습니다.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "세션 종료"
   },

@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Mulai sesi berbatas waktu dengan pengaturan pemblokiran pilihan Anda. Jadwal dan batas harian tetap berlaku."
   },
+  "focus_session_lock": {
+    "message": "Kunci hingga sesi selesai"
+  },
+  "focus_session_lock_hint": {
+    "message": "Sesi terkunci tidak bisa diakhiri lebih awal dan perlindungan tidak bisa dikurangi, bahkan dengan PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "Fokus terkunci hingga $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Akhiri sesi"
   },

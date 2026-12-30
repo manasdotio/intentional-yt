@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "เริ่มเซสชันแบบจับเวลาด้วยการตั้งค่าการบล็อกที่คุณเลือก ตารางเวลาและขีดจำกัดรายวันยังคงมีผล"
   },
+  "focus_session_lock": {
+    "message": "ล็อกจนกว่าจะจบเซสชัน"
+  },
+  "focus_session_lock_hint": {
+    "message": "คุณจะจบเซสชันที่ล็อกไว้ก่อนกำหนดหรือลดการป้องกันไม่ได้ แม้จะใช้ PIN"
+  },
+  "focus_session_locked_until": {
+    "message": "ล็อกโหมดโฟกัสจนถึง $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "สิ้นสุดเซสชัน"
   },

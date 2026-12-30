@@ -543,6 +543,75 @@ test('focus sessions persist, expire, and leave saved preferences and schedules 
   await restarted.manager.endFocusSession();
 });
 
+test('a timed session lock protects settings across restarts and expires without changing permanent Focus Lock', async () => {
+  const env = store();
+  await env.manager.updateSettings({ blockShorts: true, channelBlocklist: ['@noise'], neutralThumbnails: true });
+  const start = await env.manager.startFocusSession(25, true);
+  assert.equal(start.focusLock.enabled, false);
+  assert.equal(start.focusSessionLocked, true);
+  assert.equal(env.validate(start, true).focusSessionLocked, false);
+  assert.equal(env.policy.focusSessionLocked(start, start.focusSessionUntil - 1), true);
+  assert.equal(env.policy.focusSessionLocked(start, start.focusSessionUntil), false);
+  const restarted = store(env.state), m = restarted.manager;
+  assert.equal((await m.getSettings()).focusSessionLocked, true);
+  for (const attempt of [
+    () => m.endFocusSession(), () => m.snooze(5), () => m.resetToDefaults(), () => m.resetDailyStats(),
+    () => m.importSettings({ blockShorts: false }), () => m.updateSetting('extensionEnabled', false),
+    () => m.updateSetting('focusSessionUntil', null), () => m.updateSetting('focusSessionUntil', start.focusSessionUntil + 10),
+    () => m.updateSetting('neutralThumbnails', false), () => m.applyPreset('balanced', { blockShorts: false }),
+    () => m.changeList('channelBlocklist', '@noise', true), () => m.updateNestedSetting('stats', 'limitDismissedToday', true)
+  ]) await assert.rejects(attempt(), { code: 'SESSION_LOCKED' });
+  await assert.rejects(m.updateSetting('focusSessionLocked', false), /Invalid update key/);
+  await assert.rejects(m.execute(videoStartCommand, videoContext()), { code: 'active_session' });
+  await m.updateSetting('blockComments', true);
+  await m.updateSetting('themeMode', 'dark');
+  await m.recordWatch(20, 'locked-watch', m.getTodayString());
+  assert.equal((await m.getSettings()).stats.todayWatchSeconds, 20);
+  restarted.state.settings.focusSessionUntil = Date.now() - 1;
+  const expired = await m.execute({ op: 'reconcile' });
+  assert.equal(expired.focusSessionUntil, null);
+  assert.equal(expired.focusSessionLocked, false);
+  assert.equal(expired.blockComments, true);
+  assert.equal(expired.themeMode, 'dark');
+  assert.deepEqual(clone(expired.focusLock), clone(start.focusLock));
+  await m.updateSetting('blockShorts', false);
+  const flexible = await m.startFocusSession(7);
+  assert.equal(flexible.focusSessionLocked, false);
+  await m.endFocusSession();
+  await assert.rejects(m.startFocusSession(30, 'false'), /Invalid session lock/);
+});
+
+test('locked sessions defer existing cooldowns and cannot be shortened with a valid PIN', async () => {
+  const env = store(), m = env.manager;
+  await locked(env);
+  const change = { op: 'update', updates: { blockShorts: false } };
+  await m.queueUnlock(change, '1234');
+  const start = await m.startFocusSession(25, true);
+  assert.equal(start.focusLock.pendingUnlock.unlocksAt, start.focusSessionUntil);
+  await assert.rejects(m.queueUnlock({ op: 'focusEnd', until: start.focusSessionUntil }, '1234', null, true), { code: 'SESSION_LOCKED' });
+  await assert.rejects(m.updateNestedSetting('focusLock', 'enabled', false), { code: 'SESSION_LOCKED' });
+  env.state.settings.focusLock.pendingUnlock.unlocksAt = Date.now() - 1;
+  const restarted = store(env.state);
+  assert.equal((await restarted.manager.getSettings()).blockShorts, true);
+  assert.equal(restarted.state.settings.focusLock.pendingUnlock.unlocksAt, start.focusSessionUntil);
+  vm.runInContext('Date.now = () => ' + start.focusSessionUntil, restarted.context);
+  const expired = await restarted.manager.getSettings();
+  assert.equal(expired.focusSessionLocked, false);
+  assert.equal(expired.focusLock.enabled, true);
+  assert.equal(expired.focusLock.pendingUnlock, null);
+  assert.equal(expired.blockShorts, false);
+});
+
+test('locked sessions prevent new study exemptions but keep ordinary analytics working', async () => {
+  const { manager, analytics } = streakStore();
+  await manager.updateSettings({ exemptStudyChannels: true, dailyLimit: { enabled: true, limitMinutes: 30 } });
+  await manager.startFocusSession(10, true);
+  await assert.rejects(analytics.setChannelTag('@games', 'study'), { code: 'SESSION_LOCKED' });
+  await analytics.setChannelTag('@games', 'leisure');
+  await analytics.recordChannelWatch(60, '@games', 'Games', manager.getTodayString());
+  assert.equal((await analytics.getFocusScore()).leisureSeconds, 60);
+});
+
 test('timed focus preserves learning tools and honors explicitly selected restrictions', async () => {
   const env = store();
   await env.manager.updateSettings({ blockShorts: true, blockRecommended: true, blockComments: true });
@@ -643,6 +712,103 @@ test('watch retries are idempotent and previous-day batches cannot reset new usa
   await m.recordWatch(5,'same',day); await m.recordWatch(5,'same',day);
   await m.recordWatch(7,'old','2000-01-01');
   assert.equal((await m.getSettings()).stats.todayWatchSeconds,5);
+});
+
+function streakStore(initial = {}) {
+  const env = store(initial);
+  vm.runInContext(source('utils/analytics.js'), env.context);
+  env.analytics = env.context.IYT_Analytics;
+  env.at = (day, hour = 12, minute = 0) => {
+    env.context.timestamp = new Date(2026, 10, day, hour, minute).getTime();
+    vm.runInContext('Date.now = () => timestamp', env.context);
+  };
+  env.at(10);
+  return env;
+}
+
+test('opening Stats cannot create a streak or keep a fabricated best on a fresh profile', async () => {
+  const env = streakStore();
+  const { analytics, manager, state } = env;
+  const empty = { focusStreak: 0, longestStreak: 0, lastFocusDay: '' };
+  await manager.getSettings();
+  await analytics.syncTodayTotal(0, manager.getTodayString());
+  assert.deepEqual(clone(await analytics.updateStreaks()), empty);
+  assert.equal(state.analytics, undefined);
+  state.analytics = {
+    channels: {}, dailyHistory: { '2026-11-09': { totalSeconds: 0 } },
+    streaks: { focusStreak: 30, longestStreak: 30, lastFocusDay: '2026-11-10' }
+  };
+  assert.deepEqual(clone(await analytics.getStreaks()), empty);
+  assert.deepEqual(clone(await analytics.updateStreaks()), empty);
+  assert.deepEqual(state.analytics.streaks, empty);
+  env.writes.length = 0;
+  await analytics.updateStreaks();
+  assert.equal(env.writes.length, 0);
+});
+
+test('streaks count only completed consecutive local days and repair the best across gaps', async () => {
+  const { analytics } = streakStore({ analytics: {
+    channels: {}, streaks: { focusStreak: 30, longestStreak: 30 },
+    dailyHistory: {
+      '2026-11-01': { totalSeconds: 1 }, '2026-11-02': { totalSeconds: 60 },
+      '2026-11-03': { totalSeconds: 120 }, '2026-11-05': { totalSeconds: 30 },
+      '2026-11-06': { totalSeconds: 1800 }, '2026-11-08': { totalSeconds: 1799.9 },
+      '2026-11-09': { totalSeconds: 300 }, '2026-11-10': { totalSeconds: 120 }
+    }
+  } });
+  assert.deepEqual(clone(await analytics.updateStreaks()), {
+    focusStreak: 2, longestStreak: 3, lastFocusDay: '2026-11-09'
+  });
+  assert.deepEqual(clone(await analytics.getStreaks(4, 5)), {
+    focusStreak: 0, longestStreak: 3, lastFocusDay: '2026-11-05'
+  });
+});
+
+test('the configured reset closes the real budget even with no Stats visits or channel data', async () => {
+  const env = streakStore();
+  const { manager, analytics, state } = env;
+  await manager.updateNestedSetting('dailyLimit', 'resetHour', 6);
+  await manager.recordWatch(1799, 'first', '2026-11-10');
+  env.at(11, 5, 59);
+  await manager.execute({ op: 'reconcile' });
+  assert.equal((await analytics.getStreaks(6)).focusStreak, 0);
+  env.at(11, 6);
+  await manager.execute({ op: 'reconcile' });
+  assert.equal((await analytics.getStreaks(6)).focusStreak, 1);
+  assert.equal(state.analytics.dailyHistory['2026-11-10'].budgetSeconds, 1799);
+  await analytics.recordChannelWatch(2400, '@study', 'Study', '2026-11-11');
+  env.at(12);
+  await manager.getSettings();
+  const study = state.analytics.dailyHistory['2026-11-11'];
+  assert.equal(study.budgetSeconds, 0, 'exempt viewing does not use the daily budget');
+  assert.equal(study.totalSeconds, 2400, 'total watch history stays intact');
+  assert.equal((await analytics.getStreaks(6)).focusStreak, 2);
+  env.at(13);
+  await manager.getSettings();
+  assert.equal((await analytics.getStreaks(6)).focusStreak, 3, 'a recorded quiet day counts');
+  await manager.recordWatch(1800, 'limit', '2026-11-13');
+  env.at(14);
+  await manager.getSettings();
+  assert.deepEqual(clone(await analytics.updateStreaks(6)), {
+    focusStreak: 0, longestStreak: 3, lastFocusDay: '2026-11-12'
+  });
+  env.at(17);
+  await manager.getSettings();
+  assert.equal(state.analytics.dailyHistory['2026-11-16'], undefined);
+  assert.equal((await analytics.getStreaks(6)).focusStreak, 0);
+});
+
+test('streaks retain the last 30 completed days alongside unfinished watch time', async () => {
+  const env = streakStore();
+  for (let day = 1; day <= 33; day++) {
+    env.at(day);
+    await env.manager.getSettings();
+  }
+  await env.analytics.recordChannelWatch(10, '@test', 'Test', env.manager.getTodayString());
+  assert.equal(Object.keys(env.state.analytics.dailyHistory).length, 31);
+  assert.equal((await env.analytics.getStreaks()).focusStreak, 30);
+  await env.analytics.reset();
+  assert.equal((await env.analytics.getStreaks()).focusStreak, 0);
 });
 
 test('date reconciliation migrates legacy stats and never unconditionally resets today', async () => {
@@ -892,12 +1058,12 @@ test('new focus messages are translated and retain their time placeholder', () =
   const keys = ['focus_session_title','focus_session_description','focus_session_end','limit_warning_option','limit_warning_title','limit_warning_message','clear_status_off','clear_status_snoozed','clear_status_full','clear_status_strict','clear_status_until','clear_status_session','clear_status_session_paused','clear_status_remaining','clear_status_limit_reached','clear_status_dismissed','popup_chat','popup_comments','popup_home_limited','popup_autoplay','popup_description','popup_filtered','popup_reminders','desc_sidebar_navigation'];
   for (const lang of fs.readdirSync(path.join(root, '_locales'))) {
     const catalog = JSON.parse(source(`_locales/${lang}/messages.json`));
-    for (const key of keys) {
+    for (const key of [...keys, 'focus_session_lock', 'focus_session_lock_hint', 'focus_session_locked_until']) {
       assert.ok(catalog[key]?.message?.trim(), `${lang}: ${key} is empty`);
       assert.ok(!/@@@\d{2}@@@|IYTSEP|__IYT_VALUE__/.test(catalog[key].message), `${lang}: ${key} leaked a translation marker`);
       if (lang !== 'en') assert.notEqual(catalog[key].message, english[key].message, `${lang}: ${key} was not translated`);
     }
-    for (const key of ['limit_warning_message','clear_status_snoozed','clear_status_full','clear_status_strict','clear_status_until','clear_status_session','clear_status_session_paused','clear_status_remaining']) {
+    for (const key of ['focus_session_locked_until','limit_warning_message','clear_status_snoozed','clear_status_full','clear_status_strict','clear_status_until','clear_status_session','clear_status_session_paused','clear_status_remaining']) {
       assert.ok(catalog[key].message.includes('$value$'), `${lang}: ${key} lost the value placeholder`);
     }
   }
@@ -2904,7 +3070,7 @@ test('intent gate asks how long on entry, schedules chosen duration, honors 10m 
     },
     StorageManager: { getSettings: async () => currentSettings },
     IYT_Licensing: { isPro: async () => true },
-    IYT_Policy: { schedules: () => [] },
+    IYT_Policy: store().policy,
     IYT_I18nFallback: true,
     I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -3235,7 +3401,7 @@ test('intentGate check-in overlay traps Tab focus and wraps between first and la
     sessionStorage: { getItem: k => ss.get(k) || null, setItem: (k, v) => ss.set(k, String(v)), removeItem: k => ss.delete(k) },
     StorageManager: { getSettings: async () => ({ extensionEnabled: true, intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 10 }, focusLock: { enabled: false }, scheduledBlocking: { enabled: false, schedules: [] } }) },
     IYT_Licensing: { isPro: async () => true },
-    IYT_Policy: { schedules: () => [] },
+    IYT_Policy: store().policy,
     I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
     MutationObserver: class { observe() {} disconnect() {} },
     browser: { storage: { onChanged: { addListener() {} } } },
@@ -3337,7 +3503,7 @@ test('intentGate site scope validates Focus Lock, shares session across tabs, an
       sessionStorage: { getItem: k => ss.has(k) ? ss.get(k) : null, setItem: (k, v) => ss.set(k, String(v)), removeItem: k => ss.delete(k) },
       StorageManager: { getSettings: async () => ({ extensionEnabled: true, intentGate: { enabled: true, durationSeconds: 0, recheckMinutes: 10, scope: 'site' }, focusLock: { enabled: false }, scheduledBlocking: { enabled: false, schedules: [] } }) },
       IYT_Licensing: { isPro: async () => true },
-      IYT_Policy: { schedules: () => [] },
+      IYT_Policy: store().policy,
       I18N: { getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
       MutationObserver: class { observe() {} disconnect() {} },
       browser: {

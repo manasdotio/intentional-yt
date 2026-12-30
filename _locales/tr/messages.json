@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Seçtiğiniz engelleme ayarlarıyla süreli bir oturum başlatın. Programlar ve günlük sınırlar geçerli olmaya devam eder."
   },
+  "focus_session_lock": {
+    "message": "Oturum bitene kadar kilitle"
+  },
+  "focus_session_lock_hint": {
+    "message": "PIN kullansan bile kilitli oturumu erken sonlandıramaz veya korumayı azaltamazsın."
+  },
+  "focus_session_locked_until": {
+    "message": "Odak modu $value$ zamanına kadar kilitli.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Oturumu sonlandır"
   },

@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Rozpocznij sesję na określony czas z wybranymi ustawieniami blokowania. Harmonogramy i limity dzienne nadal obowiązują."
   },
+  "focus_session_lock": {
+    "message": "Zablokuj do końca sesji"
+  },
+  "focus_session_lock_hint": {
+    "message": "Nawet z kodem PIN nie można wcześniej zakończyć zablokowanej sesji ani osłabić ochrony."
+  },
+  "focus_session_locked_until": {
+    "message": "Tryb skupienia zablokowany do $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Zakończ sesję"
   },

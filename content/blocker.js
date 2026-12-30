@@ -816,7 +816,7 @@ function showQuickBlockToast(displayName, identifier, card) {
   toast.querySelector('.iyt-qb-toast-close').setAttribute('aria-label', I18N.getMessage('toast_dismiss_aria', null, 'Dismiss'));
   const undoBtn = toast.querySelector('.iyt-qb-toast-undo');
   undoBtn.textContent = I18N.getMessage('action_undo', null, 'Undo');
-  undoBtn.hidden = !!_settings?.focusLock?.enabled;
+  undoBtn.hidden = !!_settings?.focusLock?.enabled || IYT_Policy.focusSessionLocked(_settings);
   undoBtn.addEventListener('click', async (e) => {
     try {
     e.stopPropagation();
@@ -825,7 +825,7 @@ function showQuickBlockToast(displayName, identifier, card) {
       _quickBlockToastTimer = null;
     }
     toast.remove();
-    if (_settings?.focusLock?.enabled) return;
+    if (_settings?.focusLock?.enabled || IYT_Policy.focusSessionLocked(_settings)) return;
     if (_settings?.channelBlocklist) {
       _settings.channelBlocklist = _settings.channelBlocklist.filter(x => x !== identifier);
       _settings = IYT_Policy.effective(await StorageManager.changeList('channelBlocklist', identifier, true), new Date(), _isPro);
@@ -882,7 +882,7 @@ function showQuickAllowToast(displayName, identifier, card) {
   toast.querySelector('.iyt-qb-toast-close').setAttribute('aria-label', I18N.getMessage('toast_dismiss_aria', null, 'Dismiss'));
   const undoBtn = toast.querySelector('.iyt-qb-toast-undo');
   undoBtn.textContent = I18N.getMessage('action_undo', null, 'Undo');
-  undoBtn.hidden = !!_settings?.focusLock?.enabled;
+  undoBtn.hidden = !!_settings?.focusLock?.enabled || IYT_Policy.focusSessionLocked(_settings);
   undoBtn.addEventListener('click', async (e) => {
     try {
       e.stopPropagation();
@@ -891,7 +891,7 @@ function showQuickAllowToast(displayName, identifier, card) {
         _quickBlockToastTimer = null;
       }
       toast.remove();
-      if (_settings?.focusLock?.enabled) return;
+      if (_settings?.focusLock?.enabled || IYT_Policy.focusSessionLocked(_settings)) return;
       if (_settings?.channelAllowlist) {
         _settings.channelAllowlist = _settings.channelAllowlist.filter(x => x !== identifier);
         _settings = IYT_Policy.effective(await StorageManager.changeList('channelAllowlist', identifier, true), new Date(), _isPro);
@@ -965,7 +965,7 @@ function injectQuickBlockButton(card, channelInfo) {
     const allowList = typeof getEffectiveChannelAllowlist === 'function'
       ? getEffectiveChannelAllowlist(_settings)
       : (_settings.channelAllowlist || []);
-    if (matchesChannel(info, allowList)) {
+    if (IYT_Policy.focusSessionLocked(_settings) || matchesChannel(info, allowList)) {
       card.querySelector('.iyt-quick-allow-btn, .iyt-quick-block-btn')?.remove();
       return;
     }

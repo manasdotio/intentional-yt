@@ -208,7 +208,7 @@
   }
 
   function isSessionTimerLocked(settings) {
-    return Boolean(settings?.focusLock?.enabled && getConfiguredRecheckMinutes(settings) > 0);
+    return Boolean((settings?.focusLock?.enabled || IYT_Policy.focusSessionLocked(settings)) && getConfiguredRecheckMinutes(settings) > 0);
   }
 
   function clampDurationMinutes(minutes, settings) {

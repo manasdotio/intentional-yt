@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Inicie uma sessão com tempo definido usando as configurações de bloqueio escolhidas. Os horários e limites diários continuam valendo."
   },
+  "focus_session_lock": {
+    "message": "Bloquear até o fim da sessão"
+  },
+  "focus_session_lock_hint": {
+    "message": "Você não poderá encerrar a sessão bloqueada antes da hora nem reduzir a proteção, mesmo com um PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "Foco bloqueado até $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Fim da sessão"
   },

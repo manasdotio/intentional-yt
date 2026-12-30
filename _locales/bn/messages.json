@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "আপনার বেছে নেওয়া ব্লকিং সেটিংস দিয়ে নির্দিষ্ট সময়ের সেশন শুরু করুন। সময়সূচি ও দৈনিক সীমা বহাল থাকবে।"
   },
+  "focus_session_lock": {
+    "message": "সেশন শেষ হওয়া পর্যন্ত লক রাখুন"
+  },
+  "focus_session_lock_hint": {
+    "message": "পিন দিয়েও লক করা সেশন আগে শেষ করা বা সুরক্ষা কমানো যাবে না।"
+  },
+  "focus_session_locked_until": {
+    "message": "$value$ পর্যন্ত ফোকাস লক করা আছে।",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "শেষ সেশন"
   },

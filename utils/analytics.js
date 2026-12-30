@@ -196,11 +196,11 @@ const IYT_Analytics = (() => {
       try {
         return await StorageManager._request({ op: 'analytics', action, payload });
       } catch (err) {
-        if (err?.code === 'CONTEXT_INVALIDATED') throw err;
+        if (err?.code === 'CONTEXT_INVALIDATED' || err?.code === 'SESSION_LOCKED') throw err;
       }
     }
-    if (typeof StorageManager !== 'undefined' && typeof StorageManager._enqueue === 'function' && StorageManager._background) {
-      return StorageManager._enqueue(() => _executeLocal(action, payload));
+    if (typeof StorageManager !== 'undefined' && StorageManager._background) {
+      return StorageManager.execute({ op: 'analytics', action, payload });
     }
     return _enqueueLocal(() => _executeLocal(action, payload));
   }

@@ -91,6 +91,7 @@ const IYT_Timer = (() => {
   let _baseWatchSeconds = 0;   // todayWatchSeconds value in storage
   let _reminderIntervalCount = 0;
   let _limitOverlayActive = false;
+  let _overlaySessionLocked = false;
   let _allowedVideoId = null;
   let _graceConsumedFor = null;
   let _warningPending = false;
@@ -396,7 +397,7 @@ const IYT_Timer = (() => {
   }
 
   function _canOfferFinishVideo() {
-    if (IYT_Policy.videoSessionPhase(_settings)) return false;
+    if (IYT_Policy.videoSessionPhase(_settings) || IYT_Policy.focusSessionLocked(_settings)) return false;
     if (window.location.pathname.startsWith('/live')) return false;
     if (!_video) return false;
     if (_video.ended) return false;
@@ -433,7 +434,7 @@ const IYT_Timer = (() => {
     if (!_enforcing() || !_settings?.dailyLimit?.enabled) return false;
     if (_studyChannelExempt && _settings?.exemptStudyChannels) return false;
     if (_settings.stats?.limitDismissedToday) return false;
-    if (!IYT_Policy.videoSessionPhase(_settings) && _allowedVideoId && _allowedVideoId === _getVideoId()) return false;
+    if (!IYT_Policy.videoSessionPhase(_settings) && !IYT_Policy.focusSessionLocked(_settings) && _allowedVideoId && _allowedVideoId === _getVideoId()) return false;
     const limitMin = _effectiveLimitMinutes();
     const currentTotalSec = (_baseWatchSeconds || 0) + _batchAccumulator + _pendingSeconds();
     return (currentTotalSec / 60) >= limitMin;
@@ -629,7 +630,13 @@ const IYT_Timer = (() => {
   // ─── Daily Limit Overlay ───────────────────────────────────────────────────
   function _showLimitOverlay() {
     if (!_enforcing()) return;
-    if (_limitOverlayActive && document.getElementById('iyt-limit-overlay')) return;
+    const sessionLocked = IYT_Policy.focusSessionLocked(_settings);
+    if (_limitOverlayActive && document.getElementById('iyt-limit-overlay')) {
+      if (_overlaySessionLocked === sessionLocked) return;
+      _removeLimitOverlay();
+    }
+    _overlaySessionLocked = sessionLocked;
+    if (sessionLocked) _allowedVideoId = null;
 
     _exitPictureInPicture();
     _blockMediaSession();
@@ -732,7 +739,8 @@ const IYT_Timer = (() => {
     overrideBtn.textContent = _t('overlay_button_dismiss_today', null, 'Dismiss for today');
 
     btnGroup.appendChild(stopBtn);
-    if (!_settings.focusLock?.enabled) btnGroup.appendChild(overrideBtn);
+    const canDismiss = !sessionLocked && !_settings.focusLock?.enabled;
+    if (canDismiss) btnGroup.appendChild(overrideBtn);
 
     overlay.appendChild(icon);
     overlay.appendChild(title);
@@ -755,7 +763,7 @@ const IYT_Timer = (() => {
         e.stopPropagation();
         if (canFinish && finishBtn) {
           finishBtn.click();
-        } else if (!_settings?.focusLock?.enabled && overrideBtn) {
+        } else if (canDismiss && !_settings?.focusLock?.enabled && overrideBtn) {
           overrideBtn.click();
         } else {
           stopBtn?.focus();

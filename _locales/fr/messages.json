@@ -1226,6 +1226,20 @@
   "focus_session_description": {
     "message": "Lancez une session chronométrée avec vos réglages de blocage. Les plages horaires et les limites quotidiennes restent actives."
   },
+  "focus_session_lock": {
+    "message": "Verrouiller jusqu’à la fin de la session"
+  },
+  "focus_session_lock_hint": {
+    "message": "Même avec un code PIN, vous ne pourrez ni arrêter la session avant la fin ni réduire les protections."
+  },
+  "focus_session_locked_until": {
+    "message": "Concentration verrouillée jusqu’à $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
   "focus_session_end": {
     "message": "Fin de session"
   },

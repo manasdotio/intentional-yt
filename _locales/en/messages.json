@@ -1256,7 +1256,21 @@
     "message": "Focus session"
   },
   "focus_session_description": {
-    "message": "Locks in your blocking settings until the timer runs out."
+    "message": "Uses your current protections. Schedules and daily limits still apply."
+  },
+  "focus_session_lock": {
+    "message": "Lock until session ends"
+  },
+  "focus_session_lock_hint": {
+    "message": "You can’t end a locked session early or weaken protections, even with a PIN."
+  },
+  "focus_session_locked_until": {
+    "message": "Focus locked until $value$.",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
   },
   "focus_session_end": {
     "message": "End session"

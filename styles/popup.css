@@ -53,6 +53,33 @@
 }
 .focus-session-card { padding: 14px; }
 .focus-session-card h2 { margin: 0 0 8px; }
+.focus-session-lock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.focus-session-lock:has(:disabled) { cursor: default; opacity: .65; }
+.focus-session-lock-hint {
+  margin: 0 0 10px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+.focus-session-card:not(.is-locked) .focus-session-lock:not(:has(:checked)) + .focus-session-lock-hint,
+.focus-session-card:not(.is-locked) .focus-active-lock,
+.focus-session-card.is-locked .focus-active-pulse,
+.focus-session-card.is-locked .video-session-controls,
+.focus-session-card.is-locked .focus-timer-sub-header { display: none; }
+.focus-active-lock { flex-shrink: 0; }
+.focus-active-text { overflow-wrap: anywhere; }
 .video-session-controls { margin-block: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--rule-hairline); }
 .video-session-controls .btn-secondary { width: 100%; height: auto; min-height: 34px; white-space: normal; overflow-wrap: anywhere; }
 .video-session-controls button:disabled, .btn-heatmap-schedule:disabled { opacity: 0.45; cursor: not-allowed; }
