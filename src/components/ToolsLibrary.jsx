@@ -30,6 +30,7 @@ import {
   X
 } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
+import { downloadPreset } from '../utils/presetDownload'
 
 const TOOL_TABS = [
   { id: 'packs', label: 'Curated Focus Packs', badge: `${CURATED_PACKS.length} Packs`, Icon: Package },
@@ -142,21 +143,7 @@ export default function ToolsLibrary() {
     } catch (_) {}
   }
 
-  const handleDownloadJson = (pack) => {
-    const backupObj = {
-      schemaVersion: 1,
-      name: pack.name,
-      exportedAt: new Date().toISOString(),
-      settings: pack.settings
-    }
-    const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `intentional-yt-${pack.id}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadJson = (pack) => downloadPreset(pack.id, pack.name, pack.settings)
 
   const filteredPacks = useMemo(() => {
     return CURATED_PACKS.filter(pack => {
@@ -191,10 +178,11 @@ export default function ToolsLibrary() {
 
   const generatedBuilderSettings = useMemo(() => ({
     ...builderRules,
+    ...(builderRules.limitHomeFeed ? { blockHomeFeed: false } : {}),
     filterMode: builderFilterMode,
-    channelBlocklist: builderFilterMode === 'blocklist' ? builderParsedChannels : [],
-    keywordBlocklist: builderParsedKeywords,
-    channelAllowlist: builderFilterMode === 'allowlist' ? builderParsedChannels : []
+    ...(builderFilterMode === 'blocklist'
+      ? { channelBlocklist: builderParsedChannels, keywordBlocklist: builderParsedKeywords }
+      : { channelAllowlist: builderParsedChannels })
   }), [builderRules, builderFilterMode, builderParsedChannels, builderParsedKeywords])
 
   const generatedBuilderCode = useMemo(
@@ -223,21 +211,7 @@ export default function ToolsLibrary() {
     } catch (_) {}
   }
 
-  const handleDownloadBuilderJson = () => {
-    const backupObj = {
-      schemaVersion: 1,
-      name: customName,
-      exportedAt: new Date().toISOString(),
-      settings: generatedBuilderSettings
-    }
-    const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'intentional-yt-custom-setup.json'
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadBuilderJson = () => downloadPreset('custom-setup', customName, generatedBuilderSettings)
 
   return (
     <div className="utility-shell">
@@ -623,18 +597,22 @@ export default function ToolsLibrary() {
                 style={{ marginBottom: '16px' }}
               />
 
-              <label htmlFor="builder-keywords-input" className="utility-field-label">
-                Clickbait Keywords ({builderParsedKeywords.length})
-              </label>
-              <textarea
-                id="builder-keywords-input"
-                rows={4}
-                spellCheck={false}
-                value={builderKeywordsRaw}
-                onChange={(e) => setBuilderKeywordsRaw(e.target.value)}
-                placeholder="Enter keywords separated by commas…"
-                className="utility-textarea"
-              />
+              {builderFilterMode === 'blocklist' && (
+                <>
+                  <label htmlFor="builder-keywords-input" className="utility-field-label">
+                    Clickbait Keywords ({builderParsedKeywords.length})
+                  </label>
+                  <textarea
+                    id="builder-keywords-input"
+                    rows={4}
+                    spellCheck={false}
+                    value={builderKeywordsRaw}
+                    onChange={(e) => setBuilderKeywordsRaw(e.target.value)}
+                    placeholder="Enter keywords separated by commas…"
+                    className="utility-textarea"
+                  />
+                </>
+              )}
             </div>
           </div>
 

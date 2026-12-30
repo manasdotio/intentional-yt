@@ -9,12 +9,16 @@ globalThis.IYT_validate = function (input, portable = false) {
   const visit = (value, template, path = '') => {
     if (!object(value)) fail(path);
     const result = { ...template };
+    const legacyEndScreens = StorageManager.legacyEndScreenKeys;
+    if (!path && !Object.hasOwn(value, 'blockEndScreens')) {
+      const present = legacyEndScreens.filter(key => Object.hasOwn(value, key));
+      if (present.length) result.blockEndScreens = present.some(key => value[key] === true);
+    }
     for (const [key, v] of Object.entries(value)) {
       const name = path ? `${path}.${key}` : key;
-      if (['syncEnabled', 'blockEndScreenVideowall', 'blockEndScreenCards', 'disableAnnotations'].includes(key)) {
-        if (['blockEndScreenVideowall', 'blockEndScreenCards', 'disableAnnotations'].includes(key) && result.blockEndScreens === undefined) {
-          result.blockEndScreens = Boolean(v);
-        }
+      if (key === 'syncEnabled') continue;
+      if (!path && legacyEndScreens.includes(key)) {
+        if (typeof v !== 'boolean') fail(name);
         continue;
       }
       if (!Object.hasOwn(template, key) || ['__proto__','constructor','prototype'].includes(key)) fail(name);

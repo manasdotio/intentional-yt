@@ -6,11 +6,11 @@
  * Storage layout (key: 'analytics'):
  * {
  *   channels: { [channelId]: { name: string, seconds: number, lastSeen: string } },
- *   dailyHistory: { [dateStr]: { totalSeconds: number, channels: { [channelId]: number } } },
+ *   dailyHistory: { [dateStr]: { totalSeconds: number, budgetSeconds?: number, channels: { [channelId]: number } } },
  *   streaks: { focusStreak: number, lastFocusDay: string, longestStreak: number }
  * }
  *
- * A "focus day" = any day where watch time is under a configured threshold (default 30 min).
+ * Streaks use completed local days with recorded usage under the limit (default 30 min).
  */
 
 'use strict';
@@ -25,24 +25,57 @@ const IYT_Analytics = (() => {
   const FOCUS_DAY_THRESHOLD_MIN = 30;
   let _localQueue = Promise.resolve();
 
-  function _normalizeResetHour(resetHour = 4) {
-    return (Number.isFinite(resetHour) && resetHour >= 0 && resetHour <= 23) ? resetHour : 4;
-  }
-
-  function _todayString(resetHour = 4, now = Date.now()) {
-    const h = _normalizeResetHour(resetHour);
-    const d = new Date(now - h * 3600000);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  }
-
   function _dateKeyDaysAgo(daysAgo = 0, resetHour = 4, now = Date.now()) {
-    const h = _normalizeResetHour(resetHour);
-    const d = new Date(now - h * 3600000);
+    const d = StorageManager.getActivityDate(resetHour, now);
     d.setDate(d.getDate() - daysAgo);
     return {
       key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
       dayIndex: d.getDay()
     };
+  }
+
+  function pruneHistory(history) {
+    // Keep room for today's unfinished entry and 30 completed days.
+    const keys = Object.keys(history).sort();
+    for (const key of keys.slice(0, Math.max(0, keys.length - MAX_HISTORY_DAYS - 1))) delete history[key];
+  }
+
+  // Called by the serialized daily reset so the finished day and fresh budget
+  // are saved together, even if the Stats tab was never opened.
+  function closeActivityDay(data, stats) {
+    const { lastStatsReset: key, todayWatchSeconds: seconds } = stats;
+    const history = data.dailyHistory ??= {};
+    const day = history[key] ??= { totalSeconds: 0, channels: {}, hours: {} };
+    day.totalSeconds = Math.max(day.totalSeconds || 0, seconds);
+    day.budgetSeconds = seconds;
+    pruneHistory(history);
+  }
+
+  function focusDayStatus(day, thresholdMinutes) {
+    // A zero from opening Stats in older versions was only a placeholder.
+    // A closed budget can legitimately be zero, including exempt study time.
+    const seconds = day?.budgetSeconds ?? (day?.totalSeconds > 0 ? day.totalSeconds : null);
+    if (!Number.isFinite(seconds) || seconds < 0) return null;
+    return seconds < thresholdMinutes * 60;
+  }
+
+  function calculateStreaks(history, resetHour, focusThresholdMin) {
+    const threshold = Number.isFinite(focusThresholdMin) && focusThresholdMin > 0
+      ? focusThresholdMin : FOCUS_DAY_THRESHOLD_MIN;
+    const now = Date.now();
+    let focusStreak = 0, longestStreak = 0, lastFocusDay = '';
+    // Rebuild both values so an inflated best from older versions is repaired.
+    for (let i = MAX_HISTORY_DAYS; i >= 1; i--) {
+      const { key } = _dateKeyDaysAgo(i, resetHour, now);
+      if (focusDayStatus(history?.[key], threshold)) {
+        focusStreak++;
+        longestStreak = Math.max(longestStreak, focusStreak);
+        lastFocusDay = key;
+      } else {
+        focusStreak = 0;
+      }
+    }
+    return { focusStreak, longestStreak, lastFocusDay };
   }
 
   /** Read the analytics object from storage. Returns a safe default if missing. */
@@ -103,45 +136,20 @@ const IYT_Analytics = (() => {
         const h = (Number.isInteger(hour) && hour >= 0 && hour <= 23) ? hour : new Date().getHours();
         data.dailyHistory[dateStr].hours[h] = (data.dailyHistory[dateStr].hours[h] || 0) + seconds;
 
-        const histKeys = Object.keys(data.dailyHistory).sort();
-        if (histKeys.length > MAX_HISTORY_DAYS) {
-          for (const old of histKeys.slice(0, histKeys.length - MAX_HISTORY_DAYS)) {
-            delete data.dailyHistory[old];
-          }
-        }
+        pruneHistory(data.dailyHistory);
 
         await _write(data);
         return true;
       }
       case 'updateStreaks': {
         const { resetHour = 4, focusThresholdMin = FOCUS_DAY_THRESHOLD_MIN } = payload;
-        const threshold = (Number.isFinite(focusThresholdMin) && focusThresholdMin > 0)
-          ? focusThresholdMin
-          : FOCUS_DAY_THRESHOLD_MIN;
         const data = await _read();
-        if (!data.streaks) data.streaks = { focusStreak: 0, lastFocusDay: '', longestStreak: 0 };
-
-        const today = _todayString(resetHour);
-        let streak = 0;
-        let longest = data.streaks.longestStreak || 0;
-        for (let i = 0; i < 30; i++) {
-          const dateKey = _dateKeyDaysAgo(i, resetHour).key;
-          const dayData = data.dailyHistory[dateKey];
-          const totalMin = ((dayData?.totalSeconds || 0) / 60);
-          const isFocusDay = !dayData || totalMin < threshold;
-          if (isFocusDay) {
-            streak++;
-            if (streak > longest) longest = streak;
-          } else {
-            break;
-          }
+        const streaks = calculateStreaks(data.dailyHistory, resetHour, focusThresholdMin);
+        if (Object.keys(streaks).some(key => data.streaks?.[key] !== streaks[key])) {
+          data.streaks = streaks;
+          await _write(data);
         }
-
-        data.streaks.focusStreak = streak;
-        data.streaks.longestStreak = longest;
-        data.streaks.lastFocusDay = today;
-        await _write(data);
-        return data.streaks;
+        return streaks;
       }
       case 'setChannelTag': {
         const { channelId, tag, channelName } = payload;
@@ -165,13 +173,13 @@ const IYT_Analytics = (() => {
       }
       case 'syncTodayTotal': {
         const { todaySeconds, dateStr } = payload;
-        if (!Number.isFinite(todaySeconds) || todaySeconds < 0) return null;
+        if (!Number.isFinite(todaySeconds) || todaySeconds <= 0) return null;
         if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
         const data = await _read();
         if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
-        if (data.dailyHistory[dateStr].totalSeconds < todaySeconds) {
-          data.dailyHistory[dateStr].totalSeconds = todaySeconds;
-        }
+        if (data.dailyHistory[dateStr].totalSeconds >= todaySeconds) return true;
+        data.dailyHistory[dateStr].totalSeconds = todaySeconds;
+        pruneHistory(data.dailyHistory);
         await _write(data);
         return true;
       }
@@ -285,7 +293,7 @@ const IYT_Analytics = (() => {
 
     let dateKeys = [];
     if (days === 1) {
-      const today = targetDateStr || _todayString(resetHour);
+      const today = targetDateStr || StorageManager.getTodayString(resetHour);
       dateKeys = [today];
     } else {
       const cutoffStr = _dateKeyDaysAgo(days - 1, resetHour).key;
@@ -542,15 +550,15 @@ const IYT_Analytics = (() => {
     return entries;
   }
 
-  /** Get current streak data without recomputing. */
-  async function getStreaks() {
+  /** Read current streaks without relying on a previous visit to Stats. */
+  async function getStreaks(resetHour = 4, focusThresholdMin = FOCUS_DAY_THRESHOLD_MIN) {
     const data = await _read();
-    return data.streaks || { focusStreak: 0, lastFocusDay: '', longestStreak: 0 };
+    return calculateStreaks(data.dailyHistory, resetHour, focusThresholdMin);
   }
 
   /** Sync today's total from the main stats engine into analytics history. */
   async function syncTodayTotal(todaySeconds, dateStr) {
-    if (!Number.isFinite(todaySeconds) || todaySeconds < 0) return;
+    if (!Number.isFinite(todaySeconds) || todaySeconds <= 0) return;
     if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
     return _dispatchWrite('syncTodayTotal', { todaySeconds, dateStr });
   }
@@ -575,6 +583,8 @@ const IYT_Analytics = (() => {
 
   return {
     _executeLocal,
+    closeActivityDay,
+    focusDayStatus,
     recordChannelWatch,
     setChannelTag,
     getTaggedChannels,

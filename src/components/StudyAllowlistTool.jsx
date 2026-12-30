@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
+import { downloadPreset } from '../utils/presetDownload'
 
 const STUDY_CATEGORIES = [
   { id: 'all', label: 'All Channels (93)' },
@@ -148,23 +149,9 @@ export default function StudyAllowlistTool() {
     } catch (_) {}
   }
 
-  const handleDownloadJson = () => {
-    const payload = {
-      name: 'Study Only YouTube Allowlist',
-      version: 1,
-      generated: new Date().toISOString(),
-      channels: STUDY_CHANNELS.map(c => c.handle)
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'intentional-yt-study-allowlist.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadJson = () => downloadPreset('study-allowlist', 'Study Only YouTube Allowlist', {
+    filterMode: 'allowlist', channelAllowlist: STUDY_CHANNELS.map(c => c.handle)
+  })
 
   return (
     <div style={{ margin: '18px 0 28px' }}>

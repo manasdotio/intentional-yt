@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
+import { downloadPreset } from '../utils/presetDownload'
 
 export default function PresetPackTool({ packId }) {
   const pack = useMemo(
@@ -44,21 +45,7 @@ export default function PresetPackTool({ packId }) {
     } catch (_) {}
   }
 
-  const handleDownloadJson = () => {
-    const backupObj = {
-      schemaVersion: 1,
-      name: pack.name,
-      exportedAt: new Date().toISOString(),
-      settings: pack.settings
-    }
-    const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `intentional-yt-${pack.id}.json`
-    a.click()
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadJson = () => downloadPreset(pack.id, pack.name, pack.settings)
 
   return (
     <div style={{ margin: '18px 0 28px' }}>

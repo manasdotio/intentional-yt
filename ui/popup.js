@@ -2149,10 +2149,10 @@ async function renderProState() {
       if (feedbackSepEl) feedbackSepEl.style.display = isPreview ? 'inline' : 'none';
       if (feedbackLinkEl) feedbackLinkEl.style.display = isPreview ? 'inline' : 'none';
 
-      if (typeof browser !== 'undefined' && browser?.storage?.local?.get) {
-        browser.storage.local.get('analytics').then((stored) => {
-          const st = stored?.analytics?.streaks?.focusStreak;
-          if (streakEl && Number.isFinite(st)) streakEl.textContent = `${st}d`;
+      if (streakEl && typeof IYT_Analytics !== 'undefined') {
+        const limit = _s?.dailyLimit?.enabled ? IYT_Policy.effectiveLimitMinutes(_s, _currentIsPro) : 30;
+        IYT_Analytics.getStreaks(_s?.dailyLimit?.resetHour ?? 4, limit).then(({ focusStreak }) => {
+          streakEl.textContent = `${focusStreak}d`;
         }).catch(() => {});
       }
       if (typeof IYT_Analytics !== 'undefined' && typeof StorageManager !== 'undefined' && statusAnalytics) {
@@ -2346,13 +2346,14 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
   if (!chartEl) return { weekTotalMins: 0, weekDailyAvgMins: 0 };
 
   let history = {};
+  let dailyHist;
   try {
     const stored = await browser.storage.local.get(['watchHistory', 'analytics']);
     if (stored?.watchHistory && typeof stored.watchHistory === 'object') {
       history = { ...stored.watchHistory };
     }
     // Merge per-day watch totals from analytics engine if present
-    const dailyHist = stored?.analytics?.dailyHistory;
+    dailyHist = stored?.analytics?.dailyHistory;
     if (dailyHist && typeof dailyHist === 'object') {
       for (const [dateKey, dayObj] of Object.entries(dailyHist)) {
         const recordedMins = Math.round((dayObj?.totalSeconds || 0) / 60);
@@ -2363,8 +2364,8 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
     }
   } catch (_) {}
 
-  const h = (Number.isFinite(resetHour) && resetHour >= 0 && resetHour <= 23) ? resetHour : 4;
-  const todayStr = StorageManager.getTodayString(h);
+  const baseNow = Date.now();
+  const todayStr = StorageManager.getTodayString(resetHour, baseNow);
   const todayMins = Math.round((todaySecs || 0) / 60);
   history[todayStr] = todayMins;
 
@@ -2384,10 +2385,11 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
   let weekTotalMins = 0;
   let peakDay = { dayName: 'Today', mins: 0 };
   let focusDaysCount = 0;
-  const baseNow = Date.now();
+  let completedDays = 0;
+  const activityDate = StorageManager.getActivityDate(resetHour, baseNow);
 
   for (let i = 6; i >= 0; i--) {
-    const d = new Date(baseNow - h * 3600000);
+    const d = new Date(activityDate);
     d.setDate(d.getDate() - i);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -2398,8 +2400,10 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
     if (mins >= peakDay.mins) {
       peakDay = { dayName: i === 0 ? 'Today' : dayNames[d.getDay()], mins };
     }
-    if (mins < focusThresholdMin) {
-      focusDaysCount++;
+    if (i > 0) {
+      const onTarget = IYT_Analytics.focusDayStatus(dailyHist?.[key], focusThresholdMin);
+      if (onTarget !== null) completedDays++;
+      if (onTarget) focusDaysCount++;
     }
     daysData.push({
       dateStr: key,
@@ -2424,7 +2428,8 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
       defaultInsightText = 'Clean slate this week · 0 min playback recorded';
     } else {
       const peakFormatted = peakDay.mins >= 60 ? `${(peakDay.mins / 60).toFixed(1)}h` : `${peakDay.mins}m`;
-      defaultInsightText = `${focusDaysCount} of 7 focus days on target · Peak: ${peakDay.dayName} (${peakFormatted})`;
+      const progress = completedDays ? `${focusDaysCount} of ${completedDays} completed days on target · ` : '';
+      defaultInsightText = `${progress}Peak: ${peakDay.dayName} (${peakFormatted})`;
     }
     insightEl.textContent = defaultInsightText;
   }
@@ -2616,6 +2621,8 @@ async function renderStatsAnalytics(todaySecs, settings) {
 
     const streakEl = $('stats-streak-current');
     if (streakEl) streakEl.textContent = `${streak}d`;
+    const memberStreak = $('pro-member-streak');
+    if (memberStreak) memberStreak.textContent = `${streak}d`;
     const bestEl = $('stats-streak-best');
     if (bestEl) bestEl.textContent = `Best: ${longest}d`;
 

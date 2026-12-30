@@ -217,6 +217,124 @@ const locked = async env => {
   await env.manager.updateSetting('focusLock', { ...env.manager.getDefaultSettings().focusLock, enabled: true, pin });
 };
 
+test('Focus Lock protects active filters while allowing narrower nonempty allowlists', async () => {
+  const blocked = store();
+  await blocked.manager.changeList('channelBlocklist', '@blocked');
+  await locked(blocked);
+  await assert.rejects(blocked.manager.updateSetting('filterMode', 'allowlist'), { code: 'LOCKED' });
+  const allowed = store();
+  const m = allowed.manager;
+  await m.updateSettings({ filterMode: 'allowlist', channelAllowlist: ['@study'], keywordAllowlist: ['math'] });
+  await locked(allowed);
+  await assert.rejects(m.changeList('channelAllowlist', '@extra'), { code: 'LOCKED' });
+  await assert.rejects(m.updateSetting('keywordAllowlist', ['math', 'games']), { code: 'LOCKED' });
+  await m.changeList('channelAllowlist', '@study', true);
+  await assert.rejects(m.changeList('keywordAllowlist', 'math', true), { code: 'LOCKED' });
+  await assert.rejects(m.updateSetting('keywordAllowlist', []), { code: 'LOCKED' });
+  assert.deepEqual(clone((await m.getSettings()).keywordAllowlist), ['math']);
+  const study = store();
+  await study.manager.updateSetting('scheduledBlocking', { enabled: true, schedules: [
+    { id: 'study', label: 'Study', mode: 'study_allowlist', enabled: true, days: [1], startTime: '09:00', endTime: '17:00' }
+  ] });
+  await locked(study);
+  await assert.rejects(study.manager.changeList('channelAllowlist', '@extra'), { code: 'LOCKED' });
+});
+
+test('daily dismissal and re-enabling persist across reads, watch batches and restarts', async () => {
+  const env = store(), m = env.manager;
+  await m.updateNestedSetting('dailyLimit', 'enabled', true);
+  await m.recordWatch(3600, 'first', m.getTodayString());
+  await m.updateNestedSetting('stats', 'limitDismissedToday', true);
+  assert.equal(env.state.usage.stats.limitDismissedToday, true);
+  const restarted = store(env.state);
+  const next = await restarted.manager.recordWatch(5, 'second', m.getTodayString());
+  assert.equal(next.stats.limitDismissedToday, true);
+  await restarted.manager.updateNestedSetting('stats', 'limitDismissedToday', false);
+  const saved = await restarted.manager.getSettings();
+  assert.equal(saved.stats.limitDismissedToday, false);
+  assert.equal(saved.stats.todayWatchSeconds, 3605);
+});
+
+test('every popup preset definition is accepted by the settings writer', async () => {
+  const popup = source('ui/popup.js');
+  const presets = vm.runInNewContext(popup.slice(popup.indexOf('const PRESET_DEFINITIONS'), popup.indexOf('let _s = null')) + ';PRESET_DEFINITIONS');
+  assert.ok(presets.antiShorts);
+  for (const [name, updates] of Object.entries(presets)) {
+    const m = store().manager;
+    await m.applyPreset(name, updates);
+    const saved = await m.getSettings();
+    for (const [key, value] of Object.entries(updates)) assert.equal(saved[key], value, name + '.' + key);
+  }
+  await assert.rejects(store().manager.applyPreset('unknown', presets.antiShorts), /Invalid preset/);
+});
+
+test('website JSON and setup codes apply only supplied settings for every curated pack', async () => {
+  const { CURATED_PACKS } = await import('../src/data/curatedPacks.js');
+  const { presetFile } = await import('../src/utils/presetDownload.js');
+  for (const pack of CURATED_PACKS) {
+    if (pack.settings.limitHomeFeed) assert.equal(pack.settings.blockHomeFeed, false, pack.id);
+    if (pack.settings.blockHomeFeed) assert.equal(pack.settings.limitHomeFeed, false, pack.id);
+    for (const format of ['code', 'json']) {
+      const { manager: m, context } = store();
+      context.atob = atob;
+      await m.recordWatch(75, 'prior', m.getTodayString());
+      const before = await m.updateSettings({
+        channelBlocklist: ['@existing'], keywordBlocklist: ['spoiler'],
+        channelAllowlist: ['@study'], keywordAllowlist: ['calculus'], themeMode: 'dark',
+        dailyLimit: { enabled: true, limitMinutes: 25 }, blockChannelHome: true
+      });
+      if (format === 'code') await m.importShareableSetup(pack.setupUrl);
+      else await m.importSettings(presetFile(pack.name, pack.settings));
+      assert.deepEqual(clone(await m.getSettings()), clone({ ...before, ...pack.settings }), pack.id + ' ' + format);
+    }
+  }
+});
+
+test('website presets preserve explicit false and empty lists, validate fields, and respect locks', async () => {
+  const { presetFile } = await import('../src/utils/presetDownload.js');
+  const env = store(), m = env.manager;
+  await m.changeList('channelBlocklist', '@existing');
+  await m.recordWatch(60, 'prior', m.getTodayString());
+  const result = await m.importSettings(presetFile('Custom', { blockShorts: false, channelBlocklist: [] }));
+  assert.equal(result.blockShorts, false);
+  assert.equal(result.channelBlocklist.length, 0);
+  assert.equal(result.stats.todayWatchSeconds, 60);
+  assert.throws(() => m.importSettings(presetFile('Invalid', { blockShorts: 'false' })), /Invalid setting/);
+  assert.throws(() => m.importSettings({ ...presetFile('Invalid', {}), schemaVersion: 2 }), /Unsupported/);
+  assert.throws(() => m.importSettings(presetFile('Private', { focusLock: { enabled: false } })), /No shareable/);
+  const restored = await m.importSettings({ schemaVersion: 1, settings: { blockShorts: true } });
+  assert.equal(restored.stats.todayWatchSeconds, 0);
+  await locked(env);
+  await assert.rejects(m.importSettings(presetFile('Weaker', { blockShorts: false })), { code: 'LOCKED' });
+  await assert.rejects(m.importSettings(presetFile('Limit', { limitHomeFeed: true })), { code: 'LOCKED' });
+  const legacy = store({ settings: { blockHomeFeed: true, limitHomeFeed: true } });
+  await locked(legacy);
+  await legacy.manager.updateSetting('themeMode', 'dark');
+});
+
+test('legacy standalone lists import into the correct filters', async () => {
+  const m = store().manager;
+  const legacy = { version: 1, generated: new Date().toISOString() };
+  await m.importSettings({ ...legacy, name: 'Study Only YouTube Allowlist', channels: ['@study'] });
+  await m.importSettings({ ...legacy, name: 'Brainrot and Drama Channel Blocklist', channels: ['@drama'] });
+  const s = await m.importSettings({ ...legacy, name: 'YouTube Clickbait and Ragebait Keyword Filter', keywords: ['bait'] });
+  assert.deepEqual(clone(s.channelAllowlist), ['@study']);
+  assert.deepEqual(clone(s.channelBlocklist), ['@drama']);
+  assert.deepEqual(clone(s.keywordBlocklist), ['bait']);
+  assert.equal(s.filterMode, 'blocklist');
+});
+
+test('legacy end screen flags migrate before defaults and explicit modern settings take precedence', async () => {
+  const legacy = { blockEndScreenVideowall: false, blockEndScreenCards: false, disableAnnotations: false };
+  const env = store({ settings: legacy });
+  assert.equal((await env.manager.getSettings()).blockEndScreens, false);
+  assert.equal(env.validate({}).blockEndScreens, true);
+  assert.equal(env.validate({ blockEndScreenCards: false }, true).blockEndScreens, false);
+  assert.equal(env.validate({ ...legacy, disableAnnotations: true }).blockEndScreens, true);
+  assert.equal(env.validate({ blockEndScreens: false, blockEndScreenCards: true }).blockEndScreens, false);
+  assert.deepEqual(clone(env.manager.extractShareableSettings(legacy)), { blockEndScreens: false });
+});
+
 test('review prompt waits seven days, is claimed once, and survives resets and restarts', async () => {
   const env = store();
   const now = Date.now();
@@ -1311,6 +1429,32 @@ test('multi-creator collab cards extract all anchor hrefs matching /@ and /chann
 });
 
 
+test('local activity days, analytics and alarms agree through both DST changes', async () => {
+  const original = process.env.TZ;
+  try {
+    process.env.TZ = 'America/New_York';
+    const { manager, context } = store();
+    const bg = source('background/background.js');
+    vm.runInContext(bg.slice(bg.indexOf('function getNextResetTime'), bg.indexOf('function scheduleDeadlines')), context);
+    vm.runInContext(source('utils/analytics.js'), context);
+    for (const [day, previous] of [['2026-03-08', '2026-03-07'], ['2026-11-01', '2026-10-31']]) {
+      const boundary = new Date(day + 'T04:00:00').getTime();
+      assert.equal(context.getNextResetTime(4, new Date(boundary - 1)), boundary);
+      for (const [now, key] of [[boundary - 1, previous], [boundary, day]]) {
+        assert.equal(manager.getTodayString(4, now), key);
+        vm.runInContext('Date.now = () => ' + now, context);
+        const history = await context.IYT_Analytics.getDailyHistory(2, 4);
+        assert.equal(history[1].dateStr, key);
+        if (now === boundary) assert.equal(history[0].dateStr, previous);
+      }
+    }
+    assert.equal(context.getNextResetTime(2, new Date('2026-03-08T04:00:00')), new Date('2026-03-09T02:00:00').getTime());
+  } finally {
+    if (original === undefined) delete process.env.TZ;
+    else process.env.TZ = original;
+  }
+});
+
 test('daily reset hour shifts activity day boundary so late-night sessions belong to previous day quota', () => {
   const getToday = store().manager.getTodayString;
 
@@ -1947,11 +2091,12 @@ test('pro analytics computes intentional focus score, channel tagging, hourly he
   });
   context.globalThis = context;
 
+  vm.runInContext(source('utils/storage.js'), context);
   vm.runInContext(analyticsSource, context);
   const analytics = context.IYT_Analytics;
   assert.ok(analytics, 'IYT_Analytics loaded');
 
-  const now = new Date(Date.now() - 4 * 3600000);
+  const now = context.StorageManager.getActivityDate();
   const testDay = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   // 1. Record channel watch with specific hours
@@ -2868,7 +3013,8 @@ test('analytics mutations serialize through StorageManager and respect local dat
   const localNow = new Date();
   localNow.setHours(1, 30, 0, 0); // 01:30 AM belongs to previous activity day when resetHour = 4
   const expectedDay = ctx.StorageManager.getTodayString(4, localNow.getTime());
-  const dShift = new Date(localNow.getTime() - 4 * 3600000);
+  const dShift = new Date(localNow);
+  dShift.setDate(dShift.getDate() - 1);
   const expectedLocalStr = `${dShift.getFullYear()}-${String(dShift.getMonth() + 1).padStart(2, '0')}-${String(dShift.getDate()).padStart(2, '0')}`;
   assert.equal(expectedDay, expectedLocalStr);
 
@@ -4704,8 +4850,9 @@ test('manual Study channel tagging, cooldown replacement, and Free Schedule Prof
 
 test('Pro progress report computes weekly delta & 30-day totals, and YouTube calm appearance syncs on html', async () => {
   // 1. Analytics progress report
+  const today = store().manager.getActivityDate();
   const dDaysAgo = n => {
-    const d = new Date(Date.now() - 4 * 3600000);
+    const d = new Date(today);
     d.setDate(d.getDate() - n);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   };
@@ -4726,6 +4873,7 @@ test('Pro progress report computes weekly delta & 30-day totals, and YouTube cal
     browser: { storage: { local: { get: async k => ({ [k]: analyticsData }), set: async () => {} } }, runtime: { id: 'ext' } },
     StorageManager: {}
   });
+  vm.runInContext(source('utils/storage.js'), aCtx);
   vm.runInContext(source('utils/analytics.js'), aCtx);
   const report = await aCtx.IYT_Analytics.getProgressReport(4);
   assert.equal(report.thisWeekSeconds, 1800);

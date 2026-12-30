@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
+import { downloadPreset } from '../utils/presetDownload'
 
 const DRAMA_CATEGORIES = [
   { id: 'all', label: 'All Channels (80)' },
@@ -131,23 +132,9 @@ export default function DramaBlocklistTool() {
     } catch (_) {}
   }
 
-  const handleDownloadJson = () => {
-    const payload = {
-      name: 'Brainrot and Drama Channel Blocklist',
-      version: 1,
-      generated: new Date().toISOString(),
-      channels: CHANNEL_DETAILS.map(c => c.handle)
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'intentional-yt-drama-blocklist.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadJson = () => downloadPreset('drama-blocklist', 'Brainrot and Drama Channel Blocklist', {
+    filterMode: 'blocklist', channelBlocklist: CHANNEL_DETAILS.map(c => c.handle)
+  })
 
   return (
     <div style={{ margin: '18px 0 28px' }}>

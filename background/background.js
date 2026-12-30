@@ -24,7 +24,8 @@ function getNextResetTime(resetHour = 4, now = new Date()) {
   const target = new Date(now);
   target.setHours(h, 0, 0, 0);
   if (target.getTime() <= now.getTime()) {
-    target.setDate(target.getDate() + 1);
+    // A skipped hour today must not shift tomorrow's alarm.
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h).getTime();
   }
   return target.getTime();
 }

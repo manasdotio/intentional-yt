@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react'
 import Link from 'next/link'
 import { AlertTriangle, Check, Copy, Download, ExternalLink, Search, X } from 'lucide-react'
 import { CURATED_PACKS } from '../data/curatedPacks'
+import { downloadPreset } from '../utils/presetDownload'
 
 const KEYWORD_CATEGORIES = [
   { id: 'all', label: 'All Keywords (61)' },
@@ -134,23 +135,9 @@ export default function ClickbaitKeywordsTool() {
     } catch (_) {}
   }
 
-  const handleDownloadJson = () => {
-    const payload = {
-      name: 'YouTube Clickbait and Ragebait Keyword Filter',
-      version: 1,
-      generated: new Date().toISOString(),
-      keywords: KEYWORD_DETAILS.map(k => k.word)
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'intentional-yt-clickbait-keywords.json'
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-  }
+  const handleDownloadJson = () => downloadPreset('clickbait-keywords', 'YouTube Clickbait and Ragebait Keyword Filter', {
+    filterMode: 'blocklist', keywordBlocklist: KEYWORD_DETAILS.map(k => k.word)
+  })
 
   return (
     <div style={{ margin: '18px 0 28px' }}>

@@ -215,6 +215,12 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       document.dispatchEvent(new Event('yt-player-updated'));
     });
     await yt.waitForSelector('#iyt-limit-overlay');
+    await yt.getByRole('button', { name: 'Dismiss for today' }).click();
+    await yt.waitForSelector('#iyt-limit-overlay', { state: 'detached' });
+    assert.equal(await worker.evaluate(async () => (await StorageManager.getSettings()).stats.limitDismissedToday), true);
+    await worker.evaluate(() => StorageManager.updateNestedSetting('stats', 'limitDismissedToday', false));
+    await yt.waitForSelector('#iyt-limit-overlay');
+    console.log('PASS: daily dismissal persists in the background and re-enabling restores the overlay');
     // Now delayed channel owner metadata resolves to the Study-tagged creator
     await yt.evaluate(() => {
       const flexy = document.querySelector('ytd-watch-flexy');
@@ -312,7 +318,7 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.waitForFunction(() => document.getElementById('stats-reset-hour-note')?.textContent.includes('6:00 AM'));
     await popup.locator('#input-stats-channel-tag').fill('MIT OpenCourseWare');
     await popup.locator('#btn-tag-channel-study').click();
-    await popup.waitForSelector('#stats-tagged-channels .stats-tagged-chip');
+    await popup.locator('#stats-tagged-channels .stats-tagged-chip').filter({ hasText: 'MIT OpenCourseWare' }).waitFor();
     assert.match(await popup.locator('#stats-tagged-channels').innerText(), /MIT OpenCourseWare/);
     await popup.setViewportSize({ width: 320, height: 640 });
     assert.equal(

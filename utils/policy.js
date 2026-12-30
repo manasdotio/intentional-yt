@@ -120,8 +120,21 @@ globalThis.IYT_Policy = {
       if ((/^(block|disable)/.test(key) || ['extensionEnabled','redirectShorts','hideThumbnails'].includes(key)) && old[key] === true && next[key] === false) return true;
     }
     if (old.limitHomeFeed && !next.limitHomeFeed && !next.blockHomeFeed) return true;
-    if (next.limitHomeFeed && old.blockHomeFeed) return true;
+    if (next.limitHomeFeed && !old.limitHomeFeed && old.blockHomeFeed) return true;
     if (old.filterMode === 'allowlist' && next.filterMode !== 'allowlist') return true;
+    if (old.filterMode === 'blocklist' && next.filterMode === 'allowlist'
+        && (old.channelBlocklist.length || old.keywordBlocklist.length)) return true;
+    // An empty manual allowlist shows everything. A study schedule also uses
+    // the saved allowlists, even when the regular filter mode is blocklist.
+    const manualFilter = old.filterMode === 'allowlist' && (old.channelAllowlist.length || old.keywordAllowlist.length);
+    const studyFilter = isPro && old.scheduledBlocking.enabled
+      && old.scheduledBlocking.schedules.some(rule => rule.enabled && rule.mode === 'study_allowlist');
+    if (manualFilter && !next.channelAllowlist.length && !next.keywordAllowlist.length) return true;
+    if (manualFilter || studyFilter) {
+      for (const key of ['channelAllowlist', 'keywordAllowlist']) {
+        if (next[key].some(entry => !old[key].includes(entry))) return true;
+      }
+    }
     if ((next.snoozeUntil || 0) > (old.snoozeUntil || 0)) return true;
     for (const key of ['channelBlocklist','keywordBlocklist']) if (old[key].some(x => !next[key].includes(x))) return true;
     for (const key of ['dailyLimit','softReminder','scheduledBlocking']) if (old[key]?.enabled && !next[key]?.enabled) return true;

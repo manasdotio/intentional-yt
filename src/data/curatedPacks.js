@@ -56,6 +56,7 @@ const RAW_PACKS = [
       'Hide mix & radio playlists'
     ],
     settings: {
+      filterMode: 'blocklist',
       blockShorts: true,
       redirectShorts: true,
       neutralThumbnails: true,
@@ -114,6 +115,7 @@ const RAW_PACKS = [
       'Filter irrelevant search shelves'
     ],
     settings: {
+      filterMode: 'blocklist',
       neutralThumbnails: true,
       blockShorts: true,
       blockIrrelevantSearchResults: true,
@@ -167,6 +169,7 @@ const RAW_PACKS = [
     settings: {
       filterMode: 'allowlist',
       allowlistAction: 'hide',
+      blockHomeFeed: false,
       limitHomeFeed: true,
       blockShorts: true,
       fullWindowPlayer: true,
@@ -217,6 +220,7 @@ const RAW_PACKS = [
     settings: {
       filterMode: 'allowlist',
       allowlistAction: 'hide',
+      blockHomeFeed: false,
       limitHomeFeed: true,
       blockShorts: true,
       blockRecommended: true,
@@ -271,6 +275,7 @@ const RAW_PACKS = [
       'Hide comments'
     ],
     settings: {
+      filterMode: 'blocklist',
       blockShorts: true,
       disableAutoplay: true,
       disableHoverPreviews: true,
@@ -321,6 +326,7 @@ const RAW_PACKS = [
       'Hide comments'
     ],
     settings: {
+      filterMode: 'blocklist',
       blockShorts: true,
       blockExploreAndTrending: true,
       neutralThumbnails: true,
@@ -356,6 +362,7 @@ const RAW_PACKS = [
       'Neutral thumbnails enabled'
     ],
     settings: {
+      blockHomeFeed: false,
       limitHomeFeed: true,
       blockShorts: true,
       redirectShorts: true,
@@ -386,6 +393,7 @@ const RAW_PACKS = [
     ],
     settings: {
       blockHomeFeed: true,
+      limitHomeFeed: false,
       blockShorts: true,
       redirectShorts: true,
       blockRecommended: true,
@@ -429,6 +437,7 @@ const RAW_PACKS = [
       'Disable hover previews'
     ],
     settings: {
+      filterMode: 'blocklist',
       blockShorts: true,
       redirectShorts: true,
       blockIrrelevantSearchResults: true,

@@ -11,9 +11,17 @@ if (typeof globalThis !== 'undefined' && !globalThis.browser && globalThis.chrom
 
 
 class StorageManager {
-  static getTodayString(resetHour = 4, now = Date.now()) {
+  static legacyEndScreenKeys = ['blockEndScreenVideowall', 'blockEndScreenCards', 'disableAnnotations'];
+
+  static getActivityDate(resetHour = 4, now = Date.now()) {
     const h = (Number.isFinite(resetHour) && resetHour >= 0 && resetHour <= 23) ? resetHour : 4;
-    const d = new Date(now - h * 3600000);
+    // Compare the local clock before doing calendar arithmetic on 23/25-hour days.
+    const d = new Date(now);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - Number(d.getHours() < h), 12);
+  }
+
+  static getTodayString(resetHour = 4, now = Date.now()) {
+    const d = StorageManager.getActivityDate(resetHour, now);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
     const dd = String(d.getDate()).padStart(2, '0');
@@ -195,8 +203,29 @@ class StorageManager {
   static resetDailyStats() { return this._request({ op: 'resetStats' }); }
   static resetToDefaults() { return this._request({ op: 'reset' }); }
   static importSettings(settings) {
+    // Older standalone downloads used "channels" for both kinds of lists.
+    if (settings?.version === 1 && typeof settings.generated === 'string') {
+      const formats = new Map([
+        ['Study Only YouTube Allowlist', ['channels', 'channelAllowlist', 'allowlist']],
+        ['Brainrot and Drama Channel Blocklist', ['channels', 'channelBlocklist', 'blocklist']],
+        ['YouTube Clickbait and Ragebait Keyword Filter', ['keywords', 'keywordBlocklist', 'blocklist']]
+      ]);
+      const [field, key, filterMode] = formats.get(settings.name) || [];
+      if (!field || !Array.isArray(settings[field])
+          || Object.keys(settings).some(k => !['name', 'version', 'generated', field].includes(k))) {
+        throw new Error('Invalid list download');
+      }
+      return this.updateSettings(this.extractShareableSettings({ filterMode, [key]: settings[field] }));
+    }
     if (settings && Object.hasOwn(settings, 'schemaVersion')) {
-      if (settings.schemaVersion !== 1 || Object.keys(settings).some(k => !['schemaVersion','settings'].includes(k))) throw new Error('Unsupported backup version');
+      if (settings.schemaVersion !== 1) throw new Error('Unsupported backup version');
+      // Website downloads carry preset metadata. Only native backups replace
+      // the entire configuration and reset usage.
+      if (typeof settings.name === 'string' && typeof settings.exportedAt === 'string'
+          && Object.keys(settings).every(k => ['schemaVersion','settings','name','exportedAt'].includes(k))) {
+        return this.updateSettings(this.extractShareableSettings(settings.settings));
+      }
+      if (Object.keys(settings).some(k => !['schemaVersion','settings'].includes(k))) throw new Error('Unsupported backup version');
       settings = settings.settings;
     }
     return this._request({ op: 'import', settings: IYT_validate(settings, true) });
@@ -241,7 +270,7 @@ class StorageManager {
     const next = this._merge({}, current);
     switch (command.op) {
       case 'preset':
-        if (!['balanced','zen','player'].includes(command.name) || !command.updates ||
+        if (!['balanced','antiShorts','study','zen','player'].includes(command.name) || !command.updates ||
             !Object.entries(command.updates).every(([key, value]) => this._presetKey(key) && typeof value === 'boolean')) throw new Error('Invalid preset');
         // Presets use the same validation and lock policy as individual changes.
       case 'update':
@@ -321,7 +350,12 @@ class StorageManager {
       const today = this.getTodayString(resetHour);
       let batches = stored.usage?.batches || [];
       let warningKey = stored.usage?.warningKey || null;
-      if (settings.stats.lastStatsReset !== today) { settings.stats = this.getDefaultSettings().stats; settings.stats.lastStatsReset = today; batches = []; checkUsage = true; }
+      const prior = stored.usage?.stats;
+      if (settings.stats.lastStatsReset !== today) {
+        settings.stats = { ...this.getDefaultSettings().stats, lastStatsReset: today };
+        batches = [];
+        checkUsage = true;
+      }
       if (settings.snoozeUntil && settings.snoozeUntil <= Date.now()) { settings.snoozeUntil = null; checkSettings = true; }
       if (settings.focusSessionUntil && settings.focusSessionUntil <= Date.now()) { settings.focusSessionUntil = null; checkSettings = true; }
       const toBreak = (when = Date.now()) => {
@@ -345,7 +379,10 @@ class StorageManager {
         }
         settings = next;
         checkSettings = true;
-        if (['resetStats', 'reset', 'import'].includes(action.op)) checkUsage = true;
+        if (['resetStats', 'reset', 'import'].includes(action.op)) {
+          settings.stats.lastStatsReset = this.getTodayString(settings.dailyLimit.resetHour);
+          checkUsage = true;
+        } else if (action.op === 'nested' && action.parentKey === 'stats') checkUsage = true;
       };
       if (settings.focusLock.pendingUnlock?.unlocksAt <= Date.now()) {
         const queued = settings.focusLock.pendingUnlock.command;
@@ -366,6 +403,15 @@ class StorageManager {
         if (checkUsage) {
           const usage = { stats: settings.stats, batches, warningKey };
           if (JSON.stringify(usage) !== JSON.stringify(stored.usage)) updates.usage = usage;
+          // Close only the actual stored day. Never fill gaps after a long absence.
+          if (prior?.lastStatsReset < today && /^\d{4}-\d{2}-\d{2}$/.test(prior.lastStatsReset)
+              && Number.isFinite(prior.todayWatchSeconds) && prior.todayWatchSeconds >= 0
+              && (prior.todayWatchSeconds > 0 || IYT_Policy.active(stored.settings))
+              && typeof IYT_Analytics !== 'undefined') {
+            const { analytics = { channels: {}, dailyHistory: {} } } = await browser.storage.local.get('analytics');
+            IYT_Analytics.closeActivityDay(analytics, prior);
+            updates.analytics = analytics;
+          }
         }
         if (Object.keys(updates).length) await browser.storage.local.set(updates);
         if (stored.presetUndo !== undefined) await browser.storage.local.remove('presetUndo');
@@ -492,42 +538,25 @@ class StorageManager {
     });
   }
   static extractShareableSettings(s) {
-    if (!s || typeof s !== 'object') return {};
-    return {
-      blockHomeFeed: Boolean(s.blockHomeFeed),
-      blockChannelHome: Boolean(s.blockChannelHome),
-      limitHomeFeed: Boolean(s.limitHomeFeed),
-      homeRedirect: typeof s.homeRedirect === 'string' ? s.homeRedirect : 'none',
-      blockSidebar: Boolean(s.blockSidebar),
-      blockRecommended: Boolean(s.blockRecommended),
-      blockLiveChat: Boolean(s.blockLiveChat),
-      blockPlaylist: Boolean(s.blockPlaylist),
-      blockEndScreens: Boolean(s.blockEndScreens ?? s.blockEndScreenVideowall ?? s.blockEndScreenCards ?? s.disableAnnotations ?? true),
-      blockComments: Boolean(s.blockComments),
-      blockMixPlaylists: Boolean(s.blockMixPlaylists),
-      blockMerch: Boolean(s.blockMerch),
-      blockVideoInfo: Boolean(s.blockVideoInfo),
-      blockVideoButtons: Boolean(s.blockVideoButtons),
-      blockChannelInfo: Boolean(s.blockChannelInfo),
-      blockVideoDescription: Boolean(s.blockVideoDescription),
-      blockIrrelevantSearchResults: Boolean(s.blockIrrelevantSearchResults),
-      blockExploreAndTrending: Boolean(s.blockExploreAndTrending),
-      blockShorts: Boolean(s.blockShorts),
-      redirectShorts: Boolean(s.redirectShorts),
-      blockSubscriptionsFeed: Boolean(s.blockSubscriptionsFeed),
-      disableAutoplay: Boolean(s.disableAutoplay),
-      disableHoverPreviews: Boolean(s.disableHoverPreviews),
-      fullWindowPlayer: Boolean(s.fullWindowPlayer),
-      hideThumbnails: Boolean(s.hideThumbnails),
-      neutralThumbnails: Boolean(s.neutralThumbnails),
-      grayscaleMode: Boolean(s.grayscaleMode),
-      filterMode: ['blocklist', 'allowlist'].includes(s.filterMode) ? s.filterMode : 'blocklist',
-      allowlistAction: 'hide',
-      channelBlocklist: Array.isArray(s.channelBlocklist) ? [...s.channelBlocklist] : [],
-      keywordBlocklist: Array.isArray(s.keywordBlocklist) ? [...s.keywordBlocklist] : [],
-      channelAllowlist: Array.isArray(s.channelAllowlist) ? [...s.channelAllowlist] : [],
-      keywordAllowlist: Array.isArray(s.keywordAllowlist) ? [...s.keywordAllowlist] : []
-    };
+    if (!s || typeof s !== 'object' || Array.isArray(s)) throw new Error('Invalid preset settings');
+    const keys = [
+      'blockHomeFeed', 'blockChannelHome', 'limitHomeFeed', 'homeRedirect', 'blockSidebar',
+      'blockRecommended', 'blockLiveChat', 'blockPlaylist', 'blockEndScreens', 'blockComments',
+      'blockMixPlaylists', 'blockMerch', 'blockVideoInfo', 'blockVideoButtons', 'blockChannelInfo',
+      'blockVideoDescription', 'blockIrrelevantSearchResults', 'blockExploreAndTrending',
+      'blockShorts', 'redirectShorts', 'blockSubscriptionsFeed', 'disableAutoplay',
+      'disableHoverPreviews', 'fullWindowPlayer', 'hideThumbnails', 'neutralThumbnails',
+      'grayscaleMode', 'filterMode', 'allowlistAction', 'channelBlocklist', 'keywordBlocklist',
+      'channelAllowlist', 'keywordAllowlist'
+    ];
+    // A shared preset is a patch. Validate the supplied fields without importing
+    // defaults for missing keys or exposing private settings in exported codes.
+    const fields = keys.filter(key => Object.hasOwn(s, key));
+    const legacy = this.legacyEndScreenKeys.filter(key => Object.hasOwn(s, key));
+    if (!fields.length && !legacy.length) throw new Error('No shareable settings in preset');
+    const validated = IYT_validate(Object.fromEntries([...fields, ...legacy].map(key => [key, s[key]])));
+    if (legacy.length && !fields.includes('blockEndScreens')) fields.push('blockEndScreens');
+    return Object.fromEntries(fields.map(key => [key, validated[key]]));
   }
 
   static async exportShareableSetup(name = 'My Intentional YT Setup') {
