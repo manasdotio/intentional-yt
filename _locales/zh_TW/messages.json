@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "已封鎖 $1"
   },
+  "focus_session_start": {
+    "message": "開始專注"
+  },
+  "focus_duration_minutes": {
+    "message": "專注時間（分鐘）"
+  },
+  "video_session_heading": {
+    "message": "僅一部影片"
+  },
   "focus_session_title": {
     "message": "焦點會話"
   },

@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 ब्लॉक किया गया"
   },
+  "focus_session_start": {
+    "message": "फ़ोकस शुरू करें"
+  },
+  "focus_duration_minutes": {
+    "message": "फ़ोकस की अवधि मिनटों में"
+  },
+  "video_session_heading": {
+    "message": "एक वीडियो"
+  },
   "focus_session_title": {
     "message": "फोकस सत्र"
   },

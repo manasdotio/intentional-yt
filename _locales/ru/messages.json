@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 заблокирован"
   },
+  "focus_session_start": {
+    "message": "Начать сеанс"
+  },
+  "focus_duration_minutes": {
+    "message": "Длительность сеанса в минутах"
+  },
+  "video_session_heading": {
+    "message": "Одно видео"
+  },
   "focus_session_title": {
     "message": "Сеанс фокусировки"
   },

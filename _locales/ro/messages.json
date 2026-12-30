@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 blocat"
   },
+  "focus_session_start": {
+    "message": "Începe sesiunea"
+  },
+  "focus_duration_minutes": {
+    "message": "Durata sesiunii în minute"
+  },
+  "video_session_heading": {
+    "message": "Un singur videoclip"
+  },
   "focus_session_title": {
     "message": "Sesiune de focalizare"
   },

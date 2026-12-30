@@ -524,10 +524,12 @@ function applyUIMode(mode) {
   if (btnSimple) {
     btnSimple.classList.toggle('active', isSimple);
     btnSimple.setAttribute('aria-checked', isSimple ? 'true' : 'false');
+    btnSimple.tabIndex = isSimple ? 0 : -1;
   }
   if (btnAdvanced) {
     btnAdvanced.classList.toggle('active', !isSimple);
     btnAdvanced.setAttribute('aria-checked', !isSimple ? 'true' : 'false');
+    btnAdvanced.tabIndex = isSimple ? -1 : 0;
   }
 }
 
@@ -546,6 +548,8 @@ function applyActiveTabDOM(tabName) {
     const isActive = btn.getAttribute('data-tab') === tabName;
     btn.classList.toggle('active', isActive);
     btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    btn.tabIndex = isActive ? 0 : -1;
+    if (isActive) btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   });
 
   document.querySelectorAll('#scroll .tab-panel').forEach(panel => {
@@ -1306,7 +1310,8 @@ function renderProtectionStatus() {
     lockSwitch.disabled = running || !!videoPhase;
     if (running || videoPhase) lockSwitch.checked = false;
     $('focus-session-lock-row').hidden = running;
-    $('focus-session-actions').hidden = locked;
+    $('focus-session-actions').hidden = !!videoPhase;
+    $('focus-duration-options').hidden = running;
   }
   const master = $('toggle-extensionEnabled');
   if (master) master.disabled = locked;
@@ -1319,13 +1324,14 @@ function renderProtectionStatus() {
 
   const customInput = $('input-focus-custom');
   const customStartBtn = $('btn-focus-custom-start');
-  const customRow = $('focus-custom-row');
   const activePill = $('focus-active-pill');
   const activeCountdown = $('focus-active-countdown');
 
   if (customInput) customInput.disabled = running || !!videoPhase;
-  if (customStartBtn) customStartBtn.disabled = running || !!videoPhase;
-  if (customRow) customRow.hidden = running;
+  if (customStartBtn) {
+    customStartBtn.disabled = running || !!videoPhase;
+    customStartBtn.hidden = running;
+  }
   if (activePill) {
     activePill.hidden = !running;
     if (running && activeCountdown) {
@@ -1790,15 +1796,13 @@ async function renderProState() {
     const headerPill = $('btn-header-pro');
     const headerText = $('hd-pro-text');
     if (headerPill) {
+      headerPill.hidden = isPreview;
       headerPill.classList.toggle('is-pro', isPro);
       headerPill.classList.toggle('is-trial', isTrial);
       headerPill.classList.toggle('is-preview', isPreview);
       if (isTrial) {
         headerPill.title = `Intentional YT 7-Day Pro Trial (${daysLeft}d left) · Core blockers stay Free Forever`;
         if (headerText) headerText.textContent = `TRIAL · ${daysLeft}D`;
-      } else if (isPreview) {
-        headerPill.title = 'Open Pro Preview · Upcoming Pro tools unlocked free while in beta';
-        if (headerText) headerText.textContent = 'BETA';
       } else if (isPro) {
         headerPill.title = 'Intentional YT Lifetime Pro Active';
         if (headerText) headerText.textContent = 'PRO';
@@ -2268,7 +2272,10 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
   browser.storage.local.set({ watchHistory: history }).catch(() => {});
 
   // Generate last 7 days ending today (respecting daily reset hour)
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const language = I18N.getLanguage();
+  const locale = language && language !== 'auto' ? language.replace('_', '-') : undefined;
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const dateLabel = new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'short', day: 'numeric' });
   const daysData = [];
   let weekTotalMins = 0;
   let peakDay = { dayName: 'Today', mins: 0 };
@@ -2286,7 +2293,7 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
     const mins = history[key] || 0;
     weekTotalMins += mins;
     if (mins >= peakDay.mins) {
-      peakDay = { dayName: i === 0 ? 'Today' : dayNames[d.getDay()], mins };
+      peakDay = { dayName: i === 0 ? t('stats_trend_today') : weekday.format(d), mins };
     }
     if (i > 0) {
       const onTarget = IYT_Analytics.focusDayStatus(dailyHist?.[key], focusThresholdMin);
@@ -2294,40 +2301,41 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
       if (onTarget) focusDaysCount++;
     }
     daysData.push({
-      dateStr: key,
-      dayName: dayNames[d.getDay()],
+      dateStr: dateLabel.format(d),
+      dayName: weekday.format(d),
       mins,
       isToday: i === 0
     });
   }
 
-  const maxMins = Math.max(30, ...daysData.map(d => d.mins));
+  const maxMins = Math.max(1, ...daysData.map(d => d.mins));
   const totalEl = $('stats-trend-total');
-  if (totalEl) {
-    totalEl.textContent = weekTotalMins >= 60
-      ? `${(weekTotalMins / 60).toFixed(1)}h this week`
-      : `${weekTotalMins}m this week`;
-  }
+  if (totalEl) totalEl.textContent = fmtTime(weekTotalMins * 60);
 
   const insightEl = $('stats-trend-insight-text');
   let defaultInsightText = '';
   if (insightEl) {
     if (weekTotalMins === 0) {
-      defaultInsightText = 'Clean slate this week · 0 min playback recorded';
+      defaultInsightText = 'Clean slate. Your chart will appear when you start watching.';
     } else {
-      const peakFormatted = peakDay.mins >= 60 ? `${(peakDay.mins / 60).toFixed(1)}h` : `${peakDay.mins}m`;
+      const peakFormatted = fmtTime(peakDay.mins * 60);
       const progress = completedDays ? `${focusDaysCount} of ${completedDays} completed ${completedDays === 1 ? 'day' : 'days'} on target · ` : '';
       defaultInsightText = `${progress}Peak: ${peakDay.dayName} (${peakFormatted})`;
     }
     insightEl.textContent = defaultInsightText;
   }
 
-  chartEl.replaceChildren();
-  for (const item of daysData) {
-    const col = document.createElement('div');
+  chartEl.hidden = weekTotalMins === 0;
+  if (chartEl.hidden) chartEl.replaceChildren();
+  if (chartEl.hidden) return { weekTotalMins: 0, weekDailyAvgMins: 0 };
+  for (const [index, item] of daysData.entries()) {
+    // Reuse the buttons so a watch-time refresh keeps keyboard focus.
+    const col = chartEl.children[index] || document.createElement('button');
+    col.type = 'button';
     col.className = `stats-trend-col${item.isToday ? ' is-today' : ''}`;
     const exactFormatted = fmtTrendMins(item.mins);
-    col.title = `${item.dayName}, ${item.dateStr}: ${item.mins} min watch time`;
+    const detail = `${item.dateStr} · ${fmtTime(item.mins * 60)}`;
+    col.setAttribute('aria-label', detail);
 
     // 1. Exact watch time label above the bar
     const valLabel = document.createElement('span');
@@ -2335,13 +2343,12 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
     valLabel.textContent = exactFormatted;
 
     // 2. Bar track and fill
-    const track = document.createElement('div');
+    const track = document.createElement('span');
     track.className = 'stats-trend-bar-track';
 
-    const fill = document.createElement('div');
+    const fill = document.createElement('span');
     fill.className = 'stats-trend-bar-fill';
-    const heightPct = item.mins > 0 ? Math.max(8, Math.round((item.mins / maxMins) * 100)) : 0;
-    fill.style.height = `${heightPct}%`;
+    fill.style.setProperty('--watch-share', `${(item.mins / maxMins) * 100}%`);
 
     track.appendChild(fill);
 
@@ -2350,26 +2357,16 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
     dayLabel.className = 'stats-trend-day';
     dayLabel.textContent = item.isToday ? (t('stats_trend_today') || 'Today') : item.dayName;
 
-    col.appendChild(valLabel);
-    col.appendChild(track);
-    col.appendChild(dayLabel);
-
-    // Interactive tooltip/insight on hover
-    col.addEventListener('mouseenter', () => {
-      if (insightEl) {
-        const fullTimeStr = item.mins >= 60
-          ? `${Math.floor(item.mins / 60)}h ${item.mins % 60}m`
-          : `${item.mins} min`;
-        insightEl.textContent = `${item.dayName} (${item.dateStr}): ${fullTimeStr} watched`;
-      }
-    });
-    col.addEventListener('mouseleave', () => {
-      if (insightEl && defaultInsightText) {
-        insightEl.textContent = defaultInsightText;
-      }
-    });
-
-    chartEl.appendChild(col);
+    col.replaceChildren(valLabel, track, dayLabel);
+    const showDetail = () => { if (insightEl) insightEl.textContent = detail; };
+    const restore = () => {
+      const focused = chartEl.querySelector(':focus');
+      if (insightEl) insightEl.textContent = focused?.getAttribute('aria-label') || defaultInsightText;
+    };
+    col.onmouseenter = col.onfocus = col.onclick = showDetail;
+    col.onmouseleave = col.onblur = restore;
+    if (!col.parentNode) chartEl.appendChild(col);
+    if (document.activeElement === col) showDetail();
   }
 
   const weekDailyAvgMins = Math.round(weekTotalMins / 7);
@@ -2496,7 +2493,7 @@ async function renderStatsAnalytics(todaySecs, settings) {
   const avgEl = $('stats-daily-avg');
   if (avgEl) {
     const avgM = trendData.weekDailyAvgMins || 0;
-    avgEl.textContent = avgM >= 60 ? `${(avgM / 60).toFixed(1)}h` : `${avgM}m`;
+    avgEl.textContent = fmtTime(avgM * 60);
   }
 
   // 4. Focus Streak & Top Channels via serialized IYT_Analytics
@@ -2547,9 +2544,9 @@ async function renderStatsAnalytics(todaySecs, settings) {
         const share = taggedSeconds > 0 ? Math.round(fsData.studySeconds / taggedSeconds * 100) : null;
         const value = share === null ? '--%' : `${share}%`;
         fsScoreEl.textContent = value;
-        if (kpiScoreEl) kpiScoreEl.textContent = value;
+        if (kpiScoreEl) kpiScoreEl.textContent = share === null ? '—' : value;
         if (fsStatusEl) fsStatusEl.textContent = t(share === null ? 'stats_learning_empty' : 'stats_learning_denominator');
-        if (kpiSubEl) kpiSubEl.textContent = t('stats_learning_denominator');
+        if (kpiSubEl) kpiSubEl.textContent = t(share === null ? 'stats_learning_empty' : 'stats_learning_denominator');
         if (fsBreakdownEl) fsBreakdownEl.textContent = t('stats_learning_breakdown', [
           fmtTrendMins(fsData.studyMinutes), fmtTrendMins(fsData.leisureMinutes),
           fmtTrendMins(Math.round((fsData.unassignedSeconds || 0) / 60))
@@ -2819,6 +2816,7 @@ function renderStatsPanel(s) {
   const panelStatusEl = $('stats-panel-status');
   const heroProgWrap = $('stats-hero-prog-wrap');
   const heroProgFill = $('stats-hero-prog-fill');
+  if (panelStatusEl) panelStatusEl.hidden = !s.dailyLimit?.enabled;
 
   if (s.dailyLimit?.enabled) {
     const limitMin = IYT_Policy.effectiveLimitMinutes(s, _currentIsPro);
@@ -2840,9 +2838,7 @@ function renderStatsPanel(s) {
   } else {
     if (heroProgWrap) heroProgWrap.style.display = 'none';
     if (panelStatusEl) {
-      panelStatusEl.textContent = secs === 0
-        ? 'Mindful day · 0m watched so far'
-        : 'No daily limit active (unrestricted)';
+      panelStatusEl.textContent = '';
       panelStatusEl.classList.remove('status-warning');
     }
   }
@@ -3164,51 +3160,49 @@ function bindAll() {
   $('btn-video-session-start')?.addEventListener('click', startVideoSession);
   $('btn-video-session-finish')?.addEventListener('click', finishVideoSession);
   const sessionLock = $('toggle-focus-session-lock');
-  const startTimedSession = async minutes => {
+  const customInput = $('input-focus-custom');
+  const startButton = $('btn-focus-custom-start');
+  const durations = document.querySelectorAll('[data-focus-minutes]');
+  const syncDuration = () => {
+    for (const button of durations) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset.focusMinutes) === customInput.valueAsNumber));
+    }
+  };
+  for (const button of durations) {
+    button.addEventListener('click', () => {
+      customInput.value = button.dataset.focusMinutes;
+      syncDuration();
+    });
+  }
+  customInput.addEventListener('input', syncDuration);
+  customInput.addEventListener('focus', () => customInput.select());
+  const startTimedSession = async () => {
+    if (startButton.disabled || IYT_Policy.videoSessionPhase(_s)) return;
+    if (!customInput.reportValidity()) return;
+    const minutes = customInput.valueAsNumber;
     const locked = sessionLock.checked;
+    startButton.disabled = true;
     sessionLock.disabled = true;
+    customInput.disabled = true;
+    for (const button of durations) button.disabled = true;
     try {
       renderAll(await StorageManager.startFocusSession(minutes, locked));
-      return true;
     } catch (error) {
       showToast(error.message);
       renderProtectionStatus();
-      return false;
     }
   };
-  document.querySelectorAll('[data-focus-minutes]').forEach(button => {
-    button.addEventListener('click', async () => {
-      if (IYT_Policy.videoSessionPhase(_s)) return;
-      button.disabled = true;
-      await startTimedSession(Number(button.dataset.focusMinutes));
-    });
+  startButton.addEventListener('click', startTimedSession);
+  customInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      startTimedSession();
+    }
   });
   $('btn-end-focus-session').addEventListener('click', async () => {
     try { renderAll(await StorageManager.endFocusSession()); }
     catch (error) { showToast(error.message); }
   });
-  const customInput = $('input-focus-custom');
-  const customStartBtn = $('btn-focus-custom-start');
-  if (customStartBtn && customInput) {
-    const startCustom = async () => {
-      if (IYT_Policy.videoSessionPhase(_s)) return;
-      const mins = customInput.valueAsNumber;
-      if (!Number.isInteger(mins) || mins < 1 || mins > 1440) {
-        showToast('Please enter a duration between 1 and 1440 minutes');
-        customInput.focus();
-        return;
-      }
-      customStartBtn.disabled = true;
-      if (await startTimedSession(mins)) customInput.value = '';
-    };
-    customStartBtn.addEventListener('click', startCustom);
-    customInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        startCustom();
-      }
-    });
-  }
   $('toggle-limitWarning').addEventListener('change', async event => {
     try { renderAll(await StorageManager.updateNestedSetting('dailyLimit', 'warningEnabled', event.target.checked)); }
     catch (error) { showToast(error.message); renderAll(_s); }
@@ -3278,10 +3272,26 @@ function bindAll() {
   });
   document.querySelectorAll('.iyt-modal-overlay').forEach(el => modalObserver.observe(el, { attributes: true, attributeFilter: ['style'] }));
   // Tab Bar navigation
-  document.querySelectorAll('#tab-bar .tab-btn').forEach(btn => {
+  const sidebarTabs = document.querySelectorAll('#tab-bar .tab-btn');
+  sidebarTabs.forEach((btn, index) => {
     btn.addEventListener('click', () => {
       const tab = btn.getAttribute('data-tab');
       if (tab) switchTab(tab);
+    });
+    btn.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const count = sidebarTabs.length;
+      let next;
+      switch (event.key) {
+        case 'ArrowDown': next = (index + 1) % count; break;
+        case 'ArrowUp': next = (index + count - 1) % count; break;
+        case 'Home': next = 0; break;
+        case 'End': next = count - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      sidebarTabs[next].focus();
+      if (next !== index) switchTab(sidebarTabs[next].dataset.tab);
     });
   });
 
@@ -4175,8 +4185,26 @@ function bindAll() {
       if (view) view.style.display = active ? 'block' : 'none';
     }
   };
-  for (const tab of STATS_CHART_TABS) {
-    $(tab.btnId)?.addEventListener('click', () => { activateStatsChartTab(tab.btnId).catch(() => {}); });
+  for (const [index, tab] of STATS_CHART_TABS.entries()) {
+    const button = $(tab.btnId);
+    button?.addEventListener('click', () => { activateStatsChartTab(tab.btnId).catch(() => {}); });
+    button?.addEventListener('keydown', event => {
+      const count = STATS_CHART_TABS.length;
+      const rtl = document.documentElement.dir === 'rtl';
+      let next;
+      switch (event.key) {
+        case 'Home': next = 0; break;
+        case 'End': next = count - 1; break;
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          next = (index + ((event.key === 'ArrowRight') !== rtl ? 1 : -1) + count) % count;
+          break;
+        default: return;
+      }
+      event.preventDefault();
+      // Leave activation to Enter or Space so navigation never opens a Pro prompt.
+      $(STATS_CHART_TABS[next].btnId).focus();
+    });
   }
 
   // KPI Focus Score card click -> scroll to Focus Meter or open Pro Modal if not pro
@@ -4459,15 +4487,20 @@ function bindAll() {
 
 
   // Simple vs Advanced Mode switches
-  $('btn-mode-simple')?.addEventListener('click', async () => {
-    applyUIMode('simple');
-    await browser.storage.local.set({ uiMode: 'simple' });
-  });
-
-  $('btn-mode-advanced')?.addEventListener('click', async () => {
-    applyUIMode('advanced');
-    await browser.storage.local.set({ uiMode: 'advanced' });
-  });
+  for (const button of document.querySelectorAll('#hd .mode-pill-btn')) {
+    button.addEventListener('click', async () => {
+      const uiMode = button.dataset.mode;
+      applyUIMode(uiMode);
+      await browser.storage.local.set({ uiMode });
+    });
+    button.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
+      event.preventDefault();
+      const other = button.dataset.mode === 'simple' ? $('btn-mode-advanced') : $('btn-mode-simple');
+      other.focus();
+      other.click();
+    });
+  }
 
   $('btn-switch-to-advanced')?.addEventListener('click', async () => {
     applyUIMode('advanced');

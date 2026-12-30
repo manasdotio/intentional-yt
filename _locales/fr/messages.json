@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 bloqué"
   },
+  "focus_session_start": {
+    "message": "Démarrer la session"
+  },
+  "focus_duration_minutes": {
+    "message": "Durée de concentration en minutes"
+  },
+  "video_session_heading": {
+    "message": "Une seule vidéo"
+  },
   "focus_session_title": {
     "message": "Session de mise au point"
   },

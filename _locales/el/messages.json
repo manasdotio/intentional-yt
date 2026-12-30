@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "Αποκλείστηκε: $1"
   },
+  "focus_session_start": {
+    "message": "Έναρξη συγκέντρωσης"
+  },
+  "focus_duration_minutes": {
+    "message": "Διάρκεια συγκέντρωσης σε λεπτά"
+  },
+  "video_session_heading": {
+    "message": "Ένα βίντεο"
+  },
   "focus_session_title": {
     "message": "Συνεδρία εστίασης"
   },

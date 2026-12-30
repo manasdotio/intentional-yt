@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 נחסם"
   },
+  "focus_session_start": {
+    "message": "התחלת מיקוד"
+  },
+  "focus_duration_minutes": {
+    "message": "משך המיקוד בדקות"
+  },
+  "video_session_heading": {
+    "message": "סרטון אחד"
+  },
   "focus_session_title": {
     "message": "מפגש פוקוס"
   },

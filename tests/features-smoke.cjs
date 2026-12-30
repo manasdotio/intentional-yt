@@ -39,7 +39,17 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.goto(`chrome-extension://${id}/ui/popup.html`);
     await popup.waitForFunction(() => document.getElementById('toggle-extensionEnabled')?.checked);
 
-    await popup.setViewportSize({ width: 320, height: 680 });
+    for (const width of [540, 320]) {
+      await popup.setViewportSize({ width, height: 680 });
+      const home = await popup.locator('#select-homeFeed').boundingBox();
+      const redirect = await popup.locator('#select-homeRedirect').boundingBox();
+      assert.ok(home && redirect && home.x === redirect.x && home.width === redirect.width,
+        'Home and redirect menus align at ' + width);
+      const switches = await popup.locator('#common-controls .chk:visible').evaluateAll(nodes =>
+        nodes.map(node => [node.offsetWidth, node.offsetHeight, node.getBoundingClientRect().right]));
+      assert.ok(switches.length >= 2);
+      for (const dimensions of switches) assert.deepEqual(dimensions, switches[0]);
+    }
     const search = popup.locator('#input-toggle-search');
     await search.fill('video frame');
     const thumbnails = popup.locator('#select-thumbnails');
@@ -64,6 +74,8 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.locator('#row-blockShorts .row-subtext').count(), 0, 'Hide Shorts does not carry bloated subtitle clutter');
     await popup.locator('#tab-btn-stats').click();
     await popup.waitForFunction(() => document.querySelector('#stats-trend-insight-text')?.textContent.includes('Clean slate'));
+    assert.equal(await popup.locator('#stats-trend-chart').isVisible(), false);
+    assert.equal(await popup.locator('#stats-panel-status').isVisible(), false);
     assert.equal(await popup.locator('#stats-streak-current').innerText(), '0d');
     assert.equal(await popup.locator('#stats-streak-best').innerText(), 'Best: 0d');
     await worker.evaluate(async () => {
@@ -81,6 +93,21 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.locator('#stats-streak-best').innerText(), 'Best: 1d');
     assert.match(await popup.locator('#stats-trend-insight-text').innerText(), /1 of 1 completed day on target/);
     assert.equal(await popup.locator('#pro-member-streak').textContent(), '1d');
+    assert.equal(await popup.locator('#stats-trend-total').textContent(), '1 min');
+    const dayBars = popup.locator('#stats-trend-chart button');
+    assert.equal(await dayBars.count(), 7);
+    await dayBars.nth(5).focus();
+    assert.match(await popup.locator('#stats-trend-insight-text').innerText(), /1 min/);
+    await popup.locator('#btn-chart-tab-days').press('ArrowRight');
+    assert.equal(await popup.evaluate(() => document.activeElement.id), 'btn-chart-tab-hours');
+    assert.equal(await popup.locator('#stats-view-days').isVisible(), true);
+    await popup.setViewportSize({ width: 320, height: 530 });
+    await dayBars.nth(5).click();
+    assert.match(await popup.locator('#stats-trend-insight-text').innerText(), /1 min/);
+    const firstBar = await dayBars.first().boundingBox();
+    const lastBar = await dayBars.last().boundingBox();
+    assert.ok(firstBar.x === lastBar.x && lastBar.y > firstBar.y && lastBar.x + lastBar.width <= 320);
+    await popup.setViewportSize({ width: 540, height: 680 });
     console.log('PASS: fresh and previously inflated streaks agree across Stats, weekly summary and Pro');
     await popup.locator('[data-help="help-stats-focus"]').hover();
     await popup.locator('#setting-help-tooltip').waitFor({ state: 'visible' });
@@ -95,7 +122,15 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.locator('#card-focus-lock').isVisible(), true, 'Focus Lock is accessible in Simple Mode');
     const lock = popup.locator('#toggle-focus-session-lock');
     assert.equal(await lock.isChecked(), false);
+    const minutes = popup.locator('#input-focus-custom');
+    assert.equal(await minutes.inputValue(), '25');
     await popup.locator('[data-focus-minutes="15"]').click();
+    assert.equal(await minutes.inputValue(), '15');
+    assert.equal(await popup.locator('[data-focus-minutes="15"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await popup.locator('#focus-active-pill').isVisible(), false);
+    await popup.locator('#btn-focus-custom-start').click();
+    await popup.locator('#focus-active-pill').waitFor({ state: 'visible' });
+    assert.match(await popup.locator('#focus-active-countdown').textContent(), /15 min remaining/);
     await popup.locator('#btn-end-focus-session').click();
     await lock.waitFor({ state: 'visible' });
     await popup.setViewportSize({ width: 320, height: 680 });
@@ -103,7 +138,12 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.keyboard.press('Space');
     await popup.locator('#focus-session-lock-hint').waitFor({ state: 'visible' });
     assert.equal(await popup.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await popup.locator('#input-focus-custom').fill('17');
+    await minutes.fill('1441');
+    await popup.locator('#btn-focus-custom-start').click();
+    assert.equal(await minutes.evaluate(input => input.validity.rangeOverflow), true);
+    assert.equal(await popup.locator('#focus-active-pill').isVisible(), false);
+    await minutes.fill('17');
+    assert.equal(await popup.locator('[data-focus-minutes][aria-pressed="true"]').count(), 0);
     await popup.locator('#btn-focus-custom-start').click();
     await popup.waitForFunction(() => document.querySelector('#protection-status-session').textContent.includes('Focus locked until'));
     await popup.reload();
@@ -352,7 +392,8 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     });
     await popup.reload();
     if (isPreviewOpen) {
-      await popup.waitForFunction(() => document.getElementById('hd-pro-text')?.textContent === 'BETA');
+      await popup.waitForFunction(() => document.body.classList.contains('is-preview-user'));
+      assert.equal(await popup.locator('#btn-header-pro').isVisible(), false);
       await popup.locator('#tab-btn-focus').click();
       assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), true, 'Open Preview keeps Study exemption active');
       assert.equal(await popup.locator('#row-leisure-cap').isVisible(), true, 'Open Preview keeps leisure cap row visible');

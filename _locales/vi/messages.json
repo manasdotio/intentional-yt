@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "Đã chặn $1"
   },
+  "focus_session_start": {
+    "message": "Bắt đầu tập trung"
+  },
+  "focus_duration_minutes": {
+    "message": "Thời gian tập trung tính bằng phút"
+  },
+  "video_session_heading": {
+    "message": "Một video"
+  },
   "focus_session_title": {
     "message": "Phiên tập trung"
   },

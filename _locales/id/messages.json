@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 diblokir"
   },
+  "focus_session_start": {
+    "message": "Mulai fokus"
+  },
+  "focus_duration_minutes": {
+    "message": "Durasi fokus dalam menit"
+  },
+  "video_session_heading": {
+    "message": "Satu video"
+  },
   "focus_session_title": {
     "message": "Sesi fokus"
   },

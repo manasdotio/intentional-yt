@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "Zablokováno: $1"
   },
+  "focus_session_start": {
+    "message": "Začít soustředění"
+  },
+  "focus_duration_minutes": {
+    "message": "Délka soustředění v minutách"
+  },
+  "video_session_heading": {
+    "message": "Jedno video"
+  },
   "focus_session_title": {
     "message": "Zaměření"
   },

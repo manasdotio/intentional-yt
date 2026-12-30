@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 차단됨"
   },
+  "focus_session_start": {
+    "message": "집중 시작"
+  },
+  "focus_duration_minutes": {
+    "message": "집중 시간(분)"
+  },
+  "video_session_heading": {
+    "message": "동영상 한 개"
+  },
   "focus_session_title": {
     "message": "집중 세션"
   },

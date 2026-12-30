@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 ব্লক করা হয়েছে"
   },
+  "focus_session_start": {
+    "message": "ফোকাস শুরু করুন"
+  },
+  "focus_duration_minutes": {
+    "message": "ফোকাসের সময় মিনিটে"
+  },
+  "video_session_heading": {
+    "message": "একটি ভিডিও"
+  },
   "focus_session_title": {
     "message": "ফোকাস সেশন"
   },

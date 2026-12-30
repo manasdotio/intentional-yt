@@ -3921,7 +3921,8 @@ test('licensing rejects trivial fake keys, validates Dodo API + grace + legacy I
 test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and ships /pro site page', async () => {
   for (const file of ['ui/popup.html', 'ui/options.html']) {
     const html = source(file);
-    assert.ok(html.includes('id="badge-pro-video-session"'), `${file} shows PRO badge on One-Video Session`);
+    assert.ok(html.includes('data-i18n="video_session_start"'));
+    assert.match(JSON.parse(source('_locales/en/messages.json')).video_session_start.message, /Pro/);
     assert.ok(html.includes('id="toggle-limitExemptStudy"'), `${file} includes Study-exempt daily limit control`);
     assert.ok(html.includes('id="pro-trial-trust-text"'), `${file} includes dynamic trial trust pill`);
   }
@@ -4046,7 +4047,7 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
   assert.ok(source('ui/popup.html').includes('id="stats-channels-pro-gate"'));
   assert.ok(source('styles/popup.css').includes('body:not(.is-pro-user) #stats-fs-meter-box'));
 
-  // 4. Open Pro Preview state (Free Beta workspace, BETA badge, micro badges stay visible, no deactivate/buy UI)
+  // 4. Open Pro Preview keeps membership information in Settings.
   currentLicense = {
     isPro: true,
     isTrial: false,
@@ -4057,7 +4058,7 @@ test('Pro UI updates UPGRADE pill cleanly, locks free stats affordances, and shi
     licenseKey: null
   };
   await ctx.renderProState();
-  assert.equal(nodes.get('hd-pro-text').textContent, 'BETA');
+  assert.equal(nodes.get('btn-header-pro').hidden, true);
   assert.equal(nodes.get('settings-pro-badge').textContent, 'Free Beta');
   assert.equal(nodes.get('pro-modal-status-pill').textContent, 'BETA PREVIEW');
   assert.equal(nodes.get('pro-member-state-label').textContent, 'Open Pro Preview Active');
@@ -4439,7 +4440,7 @@ test('UX simplification clarifies modes, unlocks Focus Lock in Simple mode, and 
   for (const name of ['ui/popup.html', 'ui/options.html']) {
     const html = source(name);
     assert.ok(html.includes('<div class="focus-section-card" id="card-focus-lock">'), `${name} exposes Focus Lock in Simple mode`);
-    assert.ok(html.includes('Lock to 1 Video') && html.includes('Timed Focus Mode'), `${name} clearly separates 1-video lock vs timed focus`);
+    assert.match(html, /id="btn-focus-custom-start"[\s\S]*?class="video-session-controls"/, `${name} shows timed focus before the one-video controls`);
     assert.ok(html.includes('id="filter-mode-explanation"') && html.includes('id="study-allowlist-schedule-note"'), `${name} includes context-aware filter explanation and Study Allowlist note`);
     assert.ok(html.includes('id="schedules-paused-hint"'), `${name} includes paused schedules helper hint`);
     assert.ok(html.includes('Guided Setup'), `${name} avoids technical wizard wording`);

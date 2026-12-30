@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 blockerad"
   },
+  "focus_session_start": {
+    "message": "Starta fokus"
+  },
+  "focus_duration_minutes": {
+    "message": "Fokustid i minuter"
+  },
+  "video_session_heading": {
+    "message": "En video"
+  },
   "focus_session_title": {
     "message": "Fokussession"
   },

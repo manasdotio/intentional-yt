@@ -29,7 +29,31 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.goto('chrome-extension://' + worker.url().split('/')[2] + '/ui/popup.html');
     await popup.waitForFunction(() => document.getElementById('toggle-extensionEnabled')?.checked);
     await popup.locator('#btn-dismiss-welcome').click();
-    await popup.locator('#btn-mode-advanced').click();
+    await popup.locator('#btn-mode-simple').press('ArrowRight');
+    assert.equal(await popup.locator('#btn-mode-advanced').getAttribute('aria-checked'), 'true');
+    assert.equal(await popup.evaluate(() => document.activeElement.id), 'btn-mode-advanced');
+    const tabs = popup.locator('#tab-bar');
+    assert.equal(await tabs.getAttribute('aria-orientation'), 'vertical');
+    await popup.setViewportSize({ width: 320, height: 320 });
+    await tabs.locator('[aria-selected="true"]').focus();
+    for (const [key, name] of [
+      ['ArrowDown', 'blocklists'], ['End', 'about'], ['ArrowDown', 'block'],
+      ['ArrowUp', 'about'], ['Home', 'block']
+    ]) {
+      await popup.keyboard.press(key);
+      const active = tabs.locator('[aria-selected="true"]');
+      assert.equal(await active.getAttribute('data-tab'), name);
+      assert.equal(await tabs.locator('[tabindex="0"]').count(), 1);
+      assert.ok(await active.evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        const bar = button.parentElement.getBoundingClientRect();
+        return button === document.activeElement && button.tabIndex === 0 &&
+          bounds.top >= bar.top && bounds.bottom <= bar.bottom;
+      }), 'selected sidebar tab stays focused and visible');
+      assert.ok(await popup.locator('#panel-' + name).isVisible());
+    }
+    await popup.setViewportSize({ width: 540, height: 530 });
+    console.log('PASS sidebar keyboard navigation and short viewport scrolling');
     const before = await popup.evaluate(() => StorageManager.getSettings());
     const destinations = [
       ['daily limit', 'toggle-dailyLimit'], ['block channel', 'input-channel-blocklist'],
@@ -110,11 +134,14 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     // Discoverable for free users (or shows Beta Preview modal when Open Preview is active).
     const isPreviewOpen = await popup.evaluate(() => typeof IYT_Licensing?.isPreviewOpen === 'function' && IYT_Licensing.isPreviewOpen());
     if (isPreviewOpen) {
-      await popup.locator('#btn-header-pro').click();
+      assert.equal(await popup.locator('#btn-header-pro').isVisible(), false);
+      await popup.locator('#tab-btn-settings').click();
+      await popup.locator('#row-open-pro-modal').click();
       await popup.locator('#modal-pro-license').waitFor({ state: 'visible' });
       assert.equal(await popup.locator('#pro-member-workspace').isVisible(), true, 'Open Preview shows guardrail workspace');
       await popup.locator('#btn-close-pro-modal').click();
       await popup.locator('#modal-pro-license').waitFor({ state: 'hidden' });
+      await popup.locator('#tab-btn-block').click();
     } else {
       const trialSnapshot = await popup.evaluate(async () => {
         const prev = await browser.storage.local.get('proTrial');
@@ -214,6 +241,13 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
         await I18N.setLanguage(lang); localizeDOM(); applyTheme(theme);
         document.getElementById('youtube-connection-notice').hidden = false;
       }, { lang, theme });
+      assert.equal(await popup.locator('#hd').evaluate(header => {
+        const brand = header.querySelector('.hd-left').getBoundingClientRect();
+        const controls = header.querySelector('.hd-right').getBoundingClientRect();
+        return (brand.right <= controls.left || controls.right <= brand.left) &&
+          [...header.querySelectorAll('.mode-pill-btn span')].every(label =>
+            label.clientWidth > 0 && label.scrollWidth <= label.clientWidth);
+      }), true, 'mode names fit alongside the logo at 320px');
       const query = await popup.evaluate(() => t('toggle_daily_limit'));
       await popup.locator('#input-toggle-search').fill(query);
       assert.equal(await popup.locator('[data-target="toggle-dailyLimit"]').isVisible(), true);

@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 をブロックしました"
   },
+  "focus_session_start": {
+    "message": "集中を開始"
+  },
+  "focus_duration_minutes": {
+    "message": "集中時間（分）"
+  },
+  "video_session_heading": {
+    "message": "動画1本のみ"
+  },
   "focus_session_title": {
     "message": "フォーカス セッション"
   },

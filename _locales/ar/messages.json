@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "تم حظر $1"
   },
+  "focus_session_start": {
+    "message": "بدء التركيز"
+  },
+  "focus_duration_minutes": {
+    "message": "مدة التركيز بالدقائق"
+  },
+  "video_session_heading": {
+    "message": "فيديو واحد"
+  },
   "focus_session_title": {
     "message": "جلسة التركيز"
   },
@@ -1709,136 +1718,108 @@
     "description": "Label for the About tab in popup navigation"
   },
   "video_session_start": {
-    "message": "Watch only this video · Pro",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "شاهد هذا الفيديو فقط · Pro"
   },
   "video_session_description": {
-    "message": "Commit to this video: only the chosen video can play in its original tab, then all YouTube playback pauses for a mandatory 5-minute break. Finishing now also starts the full break. Maximum session: 24 hours.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يُسمح بتشغيل هذا الفيديو فقط في علامة التبويب الأصلية لمدة أقصاها 24 ساعة. عند انتهاء الفيديو أو إنهاء الجلسة مبكرًا، يتوقف تشغيل يوتيوب بالكامل لمدة 5 دقائق."
   },
   "video_session_finish_now": {
-    "message": "Finish now and take a 5-minute break",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "إنهاء الجلسة الآن وأخذ استراحة لمدة 5 دقائق"
   },
   "video_session_watching": {
-    "message": "Only this video can play in its original tab. Finish now to start your full 5-minute break.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يمكن تشغيل هذا الفيديو فقط في علامة التبويب الأصلية. إذا أنهيت الجلسة الآن، فستبدأ استراحة كاملة لمدة 5 دقائق."
   },
   "video_session_break": {
-    "message": "Mandatory break · $minutes$ min remaining. No skip or PIN override.",
+    "message": "استراحة إلزامية · الوقت المتبقي بالدقائق $minutes$. لا يمكن تخطيها حتى باستخدام رمز PIN.",
     "placeholders": {
       "minutes": {
         "content": "$1"
       }
-    },
-    "description": "English fallback; translation pending native-speaker review."
+    }
   },
   "video_session_ready": {
-    "message": "Ready to commit to the video above.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يمكنك بدء جلسة للفيديو أعلاه."
   },
   "video_session_checking": {
-    "message": "Checking the current video…",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "جارٍ التحقق من الفيديو الحالي…"
   },
   "video_session_badge_watching": {
-    "message": "One video",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "فيديو واحد"
   },
   "video_session_badge_break": {
-    "message": "Break",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "استراحة"
   },
   "video_session_status_watching": {
-    "message": "One-video commitment · maximum deadline $time$.",
+    "message": "جلسة فيديو واحد · تنتهي في موعد أقصاه $time$.",
     "placeholders": {
       "time": {
         "content": "$1"
       }
-    },
-    "description": "English fallback; translation pending native-speaker review."
+    }
   },
   "video_session_status_break": {
-    "message": "Mandatory playback break until $time$.",
+    "message": "استراحة إلزامية حتى $time$.",
     "placeholders": {
       "time": {
         "content": "$1"
       }
-    },
-    "description": "English fallback; translation pending native-speaker review."
+    }
   },
   "video_session_reason_off": {
-    "message": "Turn protection on before starting a one-video session.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "فعّل الحماية قبل بدء جلسة فيديو واحد."
   },
   "video_session_reason_snooze": {
-    "message": "Wait for snooze to end before starting a one-video session.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "انتظر انتهاء الإيقاف المؤقت للحماية قبل بدء جلسة فيديو واحد."
   },
   "video_session_reason_schedule": {
-    "message": "An active schedule prevents starting a one-video session.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يمنع الجدول النشط بدء جلسة فيديو واحد."
   },
   "video_session_reason_budget": {
-    "message": "Your daily playback budget has been reached.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "بلغت حد المشاهدة اليومي."
   },
   "video_session_reason_active_session": {
-    "message": "A session or mandatory break is already active. Timed sessions and one-video sessions cannot overlap.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "هناك جلسة أو استراحة إلزامية قيد التنفيذ. لا يمكن الجمع بين جلسة مؤقتة وجلسة فيديو واحد."
   },
   "video_session_reason_nonvideo": {
-    "message": "Open a YouTube video in the current tab to start.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "افتح فيديو على يوتيوب في علامة التبويب الحالية للبدء."
   },
   "video_session_reason_options": {
-    "message": "No current video on this settings page. Open a YouTube video, then use the extension popup.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "لا يوجد فيديو في صفحة الإعدادات. افتح فيديو على يوتيوب، ثم استخدم نافذة الإضافة المنبثقة."
   },
   "video_session_reason_loading": {
-    "message": "Wait for the video and its details to finish loading, then try again.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "انتظر اكتمال تحميل الفيديو وتفاصيله ثم حاول مجددًا."
   },
   "video_session_reason_no_receiver": {
-    "message": "Cannot connect to this YouTube tab. Reload it, wait for it to load, then try again.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يتعذر الاتصال بعلامة تبويب يوتيوب هذه. أعد تحميلها وانتظر اكتمال التحميل ثم حاول مجددًا."
   },
   "video_session_reason_unsupported": {
-    "message": "Use a regular YouTube watch-page video. Live videos, Shorts and miniplayer are not supported.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "افتح فيديو في صفحة المشاهدة العادية على يوتيوب. لا تتوفر هذه الميزة للبث المباشر أو الفيديوهات القصيرة أو المشغّل المصغّر."
   },
   "video_session_reason_ads": {
-    "message": "Wait for the ad to finish before starting a one-video session.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "انتظر انتهاء الإعلان قبل بدء جلسة فيديو واحد."
   },
   "video_session_reason_unavailable": {
-    "message": "This video is not available for a one-video session. Check the current tab and try again.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "لا يمكن بدء جلسة لهذا الفيديو. تحقق من علامة التبويب الحالية ثم حاول مجددًا."
   },
   "video_session_notice_cancelled": {
-    "message": "A queued protection change was cancelled because a one-video commitment or mandatory break was active. No PIN can skip this break.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "أُلغي تغيير معلّق للحماية بسبب وجود جلسة فيديو واحد أو استراحة إلزامية. لا يمكن تخطي الاستراحة باستخدام رمز PIN."
   },
   "video_session_done": {
-    "message": "You’re done for now",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "انتهت جلستك"
   },
   "video_session_other": {
-    "message": "Only the chosen video can play in its original tab.",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "يمكن تشغيل الفيديو المحدد فقط في علامة التبويب الأصلية."
   },
   "video_session_break_remaining": {
-    "message": "Playback is paused for $remaining$.",
+    "message": "وقت التوقف المتبقي عن المشاهدة $remaining$.",
     "placeholders": {
       "remaining": {
         "content": "$1"
       }
-    },
-    "description": "English fallback; translation pending native-speaker review."
+    }
   },
   "video_session_working": {
-    "message": "Starting your break…",
-    "description": "English fallback; translation pending native-speaker review."
+    "message": "جارٍ بدء الاستراحة…"
   },
   "stats_learning_share": {
     "message": "Learning share",

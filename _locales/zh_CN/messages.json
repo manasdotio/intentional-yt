@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "已屏蔽 $1"
   },
+  "focus_session_start": {
+    "message": "开始专注"
+  },
+  "focus_duration_minutes": {
+    "message": "专注时长（分钟）"
+  },
+  "video_session_heading": {
+    "message": "仅一个视频"
+  },
   "focus_session_title": {
     "message": "焦点会话"
   },

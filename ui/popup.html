@@ -15,19 +15,17 @@
     <div class="hd-left">
       <img src="../icons/icon.png" alt="Intentional YT" title="Intentional YT" class="hd-icon" />
       <span class="hd-name" data-i18n="header_title">Intentional YT</span>
-      <button type="button" id="btn-header-pro" class="hd-pro-pill" title="Intentional YT Lifetime Pro" aria-label="Lifetime Pro">
+      <button type="button" id="btn-header-pro" hidden class="hd-pro-pill" title="Intentional YT Lifetime Pro" aria-label="Lifetime Pro">
         <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5L14.4 9.6L21.5 12L14.4 14.4L12 21.5L9.6 14.4L2.5 12L9.6 9.6L12 2.5Z"/></svg>
         <span id="hd-pro-text">PRO</span>
       </button>
     </div>
     <div class="hd-right">
       <div class="mode-switch-pill" role="radiogroup" aria-label="Display Mode">
-        <button type="button" class="mode-pill-btn active" id="btn-mode-simple" data-mode="simple" aria-checked="true" role="radio" title="Clean view: top blockers, Filters & Focus tools" aria-label="Simple mode">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <button type="button" class="mode-pill-btn active" id="btn-mode-simple" data-mode="simple" aria-checked="true" role="radio" title="Clean view: top blockers, Filters & Focus tools">
           <span data-i18n="mode_simple">Simple</span>
         </button>
-        <button type="button" class="mode-pill-btn" id="btn-mode-advanced" data-mode="advanced" aria-checked="false" role="radio" title="Show every toggle, player tweak & backup setting" aria-label="Advanced mode">
-          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button type="button" class="mode-pill-btn" id="btn-mode-advanced" data-mode="advanced" aria-checked="false" role="radio" title="Show every toggle, player tweak & backup setting" tabindex="-1">
           <span data-i18n="mode_advanced">Advanced</span>
         </button>
       </div>
@@ -42,28 +40,28 @@
   <!-- ── Main Layout: Sidebar Navigation + Content Area ────── -->
   <div id="main-layout">
     <!-- Sidebar Tab Navigation -->
-    <nav id="tab-bar" role="tablist" aria-label="Navigation Tabs">
+    <nav id="tab-bar" role="tablist" aria-orientation="vertical" aria-label="Navigation Tabs">
       <button type="button" class="tab-btn active" role="tab" id="tab-btn-block" aria-selected="true" aria-controls="panel-block" data-tab="block" data-i18n-title="tab_block">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         <span data-i18n="tab_block">Block</span>
       </button>
-      <button type="button" class="tab-btn" role="tab" id="tab-btn-blocklists" aria-selected="false" aria-controls="panel-blocklists" data-tab="blocklists" data-i18n-title="tab_blocklists">
+      <button type="button" class="tab-btn" role="tab" tabindex="-1" id="tab-btn-blocklists" aria-selected="false" aria-controls="panel-blocklists" data-tab="blocklists" data-i18n-title="tab_blocklists">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span data-i18n="tab_blocklists">Filters</span>
       </button>
-      <button type="button" class="tab-btn" role="tab" id="tab-btn-focus" aria-selected="false" aria-controls="panel-focus" data-tab="focus" data-i18n-title="tab_focus">
+      <button type="button" class="tab-btn" role="tab" tabindex="-1" id="tab-btn-focus" aria-selected="false" aria-controls="panel-focus" data-tab="focus" data-i18n-title="tab_focus">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span data-i18n="tab_focus">Focus</span>
       </button>
-      <button type="button" class="tab-btn" role="tab" id="tab-btn-stats" aria-selected="false" aria-controls="panel-stats" data-tab="stats" data-i18n-title="tab_stats">
+      <button type="button" class="tab-btn" role="tab" tabindex="-1" id="tab-btn-stats" aria-selected="false" aria-controls="panel-stats" data-tab="stats" data-i18n-title="tab_stats">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
         <span data-i18n="tab_stats">Stats</span>
       </button>
-      <button type="button" class="tab-btn" role="tab" id="tab-btn-settings" aria-selected="false" aria-controls="panel-settings" data-tab="settings" data-i18n-title="tab_settings">
+      <button type="button" class="tab-btn" role="tab" tabindex="-1" id="tab-btn-settings" aria-selected="false" aria-controls="panel-settings" data-tab="settings" data-i18n-title="tab_settings">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span data-i18n="tab_settings">Settings</span>
       </button>
-      <button type="button" class="tab-btn" role="tab" id="tab-btn-about" aria-selected="false" aria-controls="panel-about" data-tab="about" data-i18n-title="tab_about">
+      <button type="button" class="tab-btn" role="tab" tabindex="-1" id="tab-btn-about" aria-selected="false" aria-controls="panel-about" data-tab="about" data-i18n-title="tab_about">
         <svg class="tab-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span data-i18n="tab_about">About</span>
       </button>
@@ -175,8 +173,8 @@
 
       <div id="common-controls" class="common-controls">
         <label class="row" id="row-blockShorts">
-          <div class="row-badge badge-red" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+          <div class="row-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
           </div>
           <span class="row-text" data-i18n="toggle_block_shorts">Hide Shorts</span>
           <input type="checkbox" class="chk" id="toggle-blockShorts" />
@@ -184,14 +182,14 @@
         <label class="row sub-row" id="row-redirectShorts" data-setting="redirectShorts">
           <div class="row-text-group">
             <span class="row-text" data-i18n="toggle_redirect_shorts">Open Shorts as Normal Videos</span>
-            <span class="row-subtext" data-i18n="desc_redirect_shorts">Plays Shorts in the regular player</span>
+            <span id="help-toggle-redirectShorts" hidden class="setting-help-text" data-i18n="desc_redirect_shorts">Plays Shorts in the regular player</span>
           </div>
-          <input type="checkbox" class="chk" id="toggle-redirectShorts">
+          <input type="checkbox" class="chk" id="toggle-redirectShorts" aria-describedby="help-toggle-redirectShorts">
         </label>
         <div class="row home-feed-choice" data-setting="homeFeed">
-          <div class="home-feed-left" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;">
-            <div class="row-badge badge-blue" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <div class="home-feed-left">
+            <div class="row-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
             </div>
             <label class="row-text" id="label-select-homeFeed" for="select-homeFeed" data-i18n="home_feed_label">Home page videos</label>
             <span id="home-feed-description" class="setting-help-text" hidden data-i18n="home_feed_description">Choose how many videos appear on the home page. The 15-video limit stops infinite scrolling.</span>
@@ -201,7 +199,7 @@
         <div class="row home-feed-choice sub-row" id="row-homeRedirect" data-setting="homeRedirect" style="display:none">
           <div class="row-text-group">
             <label class="row-text" id="label-select-homeRedirect" for="select-homeRedirect" data-i18n="home_redirect_label">Redirect Homepage</label>
-            <span id="home-redirect-description" class="row-subtext" data-i18n="home_redirect_description">When home feed is hidden</span>
+            <span id="home-redirect-description" hidden class="setting-help-text" data-i18n="home_redirect_description">When home feed is hidden</span>
           </div>
           <select id="select-homeRedirect" aria-describedby="home-redirect-description">
             <option value="none" data-i18n="home_redirect_none">Stay on blank Home</option>
@@ -211,8 +209,8 @@
           </select>
         </div>
         <label class="row" id="row-blockRecommended">
-          <div class="row-badge badge-indigo" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <div class="row-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M6 20h12"/><path d="m10 7 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
           </div>
           <span class="row-text" data-i18n="toggle_block_recommended">Hide Suggested Videos</span>
           <input type="checkbox" class="chk" id="toggle-blockRecommended" />
@@ -250,7 +248,7 @@
               </label><label class="row advanced-only">
                 <span class="row-text" data-i18n="toggle_block_irrelevant_search">Hide extra sections in search</span>
                 <input type="checkbox" class="chk" id="toggle-blockIrrelevantSearchResults">
-              </label><label class="row sub-row advanced-only">
+              </label><label class="row advanced-only">
                 <span class="row-text" data-i18n="toggle_block_mix_playlists">Hide mix playlists</span>
                 <input type="checkbox" class="chk" id="toggle-blockMixPlaylists">
               </label><label class="row advanced-only">
@@ -460,45 +458,39 @@
         <section class="focus-section-card focus-session-card" id="focus-session-card" aria-labelledby="focus-session-title">
           <div class="setting-label"><h2 id="focus-session-title" class="focus-card-title" data-i18n="focus_session_title">Focus session</h2><button type="button" class="setting-help" aria-labelledby="focus-session-title" aria-describedby="help-focus-session" data-help="help-focus-session"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button></div>
           <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Uses your current protections. Schedules and daily limits still apply.</p>
-          <div class="video-session-controls">
-            <div class="focus-sub-header">
-              <span class="focus-sub-title">Lock to 1 Video</span>
-              <span class="badge-pro-micro" id="badge-pro-video-session">PRO</span>
-            </div>
-            <div class="video-session-start-row" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-              <button type="button" class="btn-secondary" id="btn-video-session-start" data-i18n="video_session_start" aria-describedby="video-session-description video-session-status">Watch only this video</button>
-            </div>
-            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Lets you watch only this 1 video, then takes a 5-minute break.</p>
-            <p id="video-session-title" class="video-session-title" hidden></p>
-            <p id="video-session-status" class="video-session-copy" role="status" aria-live="polite" data-i18n="video_session_checking">Checking the current video…</p>
-            <button type="button" class="btn-secondary" id="btn-video-session-finish" hidden data-i18n="video_session_finish_now">Finish now and take a 5-minute break</button>
-          </div>
-          <div class="focus-sub-header focus-timer-sub-header">
-            <span class="focus-sub-title">Timed Focus Mode</span>
-          </div>
-          <label class="focus-session-lock" id="focus-session-lock-row">
-            <span data-i18n="focus_session_lock">Lock until session ends</span>
-            <input type="checkbox" class="chk" role="switch" id="toggle-focus-session-lock" aria-describedby="focus-session-lock-hint" autocomplete="off">
-          </label>
-          <p class="focus-session-lock-hint" id="focus-session-lock-hint" data-i18n="focus_session_lock_hint">You can’t end a locked session early or weaken protections, even with a PIN.</p>
           <div class="focus-session-actions" id="focus-session-actions">
-            <button type="button" class="btn-secondary" data-focus-minutes="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</button>
-            <button type="button" class="btn-secondary" data-focus-minutes="25" data-i18n="time_option_minutes" data-i18n-arg="25">25 min</button>
-            <button type="button" class="btn-secondary" data-focus-minutes="45" data-i18n="time_option_minutes" data-i18n-arg="45">45 min</button>
-            <button type="button" class="btn-secondary" data-focus-minutes="60" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</button>
-            <div class="focus-custom-row" id="focus-custom-row">
-              <div class="focus-custom-field">
-                <input type="number" id="input-focus-custom" min="1" max="1440" placeholder="Custom" aria-label="Custom focus duration in minutes">
+            <div class="focus-duration-options" id="focus-duration-options" role="group" aria-labelledby="focus-session-title">
+              <button type="button" class="btn-secondary" data-focus-minutes="15" aria-pressed="false" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</button>
+              <button type="button" class="btn-secondary" data-focus-minutes="25" aria-pressed="true" data-i18n="time_option_minutes" data-i18n-arg="25">25 min</button>
+              <button type="button" class="btn-secondary" data-focus-minutes="45" aria-pressed="false" data-i18n="time_option_minutes" data-i18n-arg="45">45 min</button>
+              <button type="button" class="btn-secondary" data-focus-minutes="60" aria-pressed="false" data-i18n="time_option_minutes" data-i18n-arg="60">60 min</button>
+              <label class="focus-custom-field">
+                <input type="number" id="input-focus-custom" min="1" max="1440" step="1" value="25" required inputmode="numeric" aria-label="Focus duration in minutes" data-i18n-aria="focus_duration_minutes">
                 <span class="focus-custom-unit" data-i18n="time_unit_min">min</span>
-              </div>
-              <button type="button" class="btn-secondary" id="btn-focus-custom-start">Start</button>
+              </label>
             </div>
-            <button type="button" class="btn-secondary" id="btn-end-focus-session" hidden data-i18n="focus_session_end">End session</button>
+            <label class="focus-session-lock" id="focus-session-lock-row">
+              <span data-i18n="focus_session_lock">Lock until session ends</span>
+              <input type="checkbox" class="chk" role="switch" id="toggle-focus-session-lock" aria-describedby="focus-session-lock-hint" autocomplete="off">
+            </label>
+            <p class="focus-session-lock-hint" id="focus-session-lock-hint" data-i18n="focus_session_lock_hint">You can’t end a locked session early or weaken protections, even with a PIN.</p>
+            <button type="button" class="btn-primary" id="btn-focus-custom-start" data-i18n="focus_session_start">Start focus</button>
           </div>
           <div class="focus-active-pill" id="focus-active-pill" hidden>
             <div class="focus-active-pulse"></div>
             <svg class="focus-active-lock" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>
             <span class="focus-active-text" id="focus-active-countdown">Focus session active</span>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-end-focus-session" hidden data-i18n="focus_session_end">End session</button>
+          <div class="video-session-controls">
+            <div class="focus-sub-header">
+              <span class="focus-sub-title" data-i18n="video_session_heading">One video</span>
+            </div>
+            <p id="video-session-description" class="video-session-copy" data-i18n="video_session_description">Lets you watch only this 1 video, then takes a 5-minute break.</p>
+            <p id="video-session-title" class="video-session-title" hidden></p>
+            <p id="video-session-status" class="video-session-copy" role="status" aria-live="polite" data-i18n="video_session_checking">Checking the current video…</p>
+            <button type="button" class="btn-secondary" id="btn-video-session-start" data-i18n="video_session_start" aria-describedby="video-session-description video-session-status">Watch only this video</button>
+            <button type="button" class="btn-secondary" id="btn-video-session-finish" hidden data-i18n="video_session_finish_now">Finish now and take a 5-minute break</button>
           </div>
         </section>
 
@@ -506,7 +498,7 @@
         <div class="focus-section-card" id="card-focus-intent">
           <div class="focus-card-header" data-card="intent" role="button" tabindex="0" aria-expanded="true">
             <div class="focus-card-header-left">
-              <div class="focus-card-icon-box icon-box-emerald">
+              <div class="focus-card-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
               </div>
               <div class="focus-card-title-wrap">
@@ -569,7 +561,7 @@
         <div class="focus-section-card" id="card-focus-time">
           <div class="focus-card-header" data-card="time" role="button" tabindex="0" aria-expanded="true">
             <div class="focus-card-header-left">
-              <div class="focus-card-icon-box icon-box-violet">
+              <div class="focus-card-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               </div>
               <div class="focus-card-title-wrap">
@@ -698,7 +690,7 @@
         <div class="focus-section-card" id="card-focus-lock">
           <div class="focus-card-header" data-card="lock" role="button" tabindex="0" aria-expanded="true">
             <div class="focus-card-header-left">
-              <div class="focus-card-icon-box icon-box-amber">
+              <div class="focus-card-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </div>
               <div class="focus-card-title-wrap">
@@ -768,7 +760,7 @@
         <div class="focus-section-card" id="card-focus-schedule">
           <div class="focus-card-header" data-card="schedule" role="button" tabindex="0" aria-expanded="true">
             <div class="focus-card-header-left">
-              <div class="focus-card-icon-box icon-box-indigo">
+              <div class="focus-card-icon-box">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
               </div>
               <div class="focus-card-title-wrap">
@@ -802,7 +794,7 @@
                 <!-- Profile 1: Deep Work -->
                 <div class="schedule-profile-card" data-profile="work" id="profile-card-work">
                   <div class="profile-card-top">
-                    <span class="profile-card-icon icon-box-blue" aria-hidden="true">
+                    <span class="profile-card-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                     </span>
                     <span class="profile-card-badge">Mon–Fri 9a–5p</span>
@@ -817,7 +809,7 @@
                 <!-- Profile 2: Evening Wind-Down -->
                 <div class="schedule-profile-card" data-profile="evening" id="profile-card-evening">
                   <div class="profile-card-top">
-                    <span class="profile-card-icon icon-box-amber" aria-hidden="true">
+                    <span class="profile-card-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/></svg>
                     </span>
                     <span class="profile-card-badge">Daily 7p–10p</span>
@@ -832,7 +824,7 @@
                 <!-- Profile 3: Night Lockdown -->
                 <div class="schedule-profile-card" data-profile="night" id="profile-card-night">
                   <div class="profile-card-top">
-                    <span class="profile-card-icon icon-box-indigo" aria-hidden="true">
+                    <span class="profile-card-icon" aria-hidden="true">
                       <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
                     </span>
                     <span class="profile-card-badge">Daily 11p–7a</span>
@@ -954,16 +946,14 @@
               <span data-i18n="stats_dashboard_title">Today's YouTube Playback</span>
               <button type="button" class="setting-help setting-help-mini" aria-label="About watch time tracking" aria-describedby="help-stats-playback" data-help="help-stats-playback"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button>
             </div>
-            <span class="stats-live-indicator">Live</span>
           </div>
           <div id="help-stats-playback" class="setting-help-text" hidden>Counts only time you're actively watching (ignores paused tabs). Change the daily reset time anytime under Focus → Daily Limit.</div>
 
           <div class="stats-hero-body">
             <div class="stats-metric-row">
               <span class="stats-hero-num" id="stats-panel-time">0 min</span>
-              <span class="stats-hero-unit" data-i18n="stats_unit_watchtime">total watch time</span>
             </div>
-            <div class="stats-hero-status" id="stats-panel-status">No daily limit configured</div>
+            <div class="stats-hero-status" id="stats-panel-status" hidden></div>
             <div class="stats-reset-note" id="stats-reset-hour-note">Resets daily at 4:00 AM</div>
             <div class="stats-hero-progress-wrap" id="stats-hero-prog-wrap" style="display:none">
               <div class="stats-hero-prog-bar">
@@ -989,7 +979,7 @@
           <!-- KPI 1: Focus Streak -->
           <div class="stats-kpi-card" id="kpi-streak-card">
             <div class="stats-kpi-top">
-              <div class="stats-kpi-icon-wrap icon-amber">
+              <div class="stats-kpi-icon-wrap">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
               </div>
               <span class="stats-kpi-label">Streak</span>
@@ -1003,7 +993,7 @@
           <!-- KPI 2: Daily Average -->
           <div class="stats-kpi-card" id="kpi-avg-card">
             <div class="stats-kpi-top">
-              <div class="stats-kpi-icon-wrap icon-blue">
+              <div class="stats-kpi-icon-wrap">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
               </div>
               <span class="stats-kpi-label">Daily Avg</span>
@@ -1017,11 +1007,10 @@
           <!-- KPI 3: Focus Score (Pro) -->
           <div class="stats-kpi-card" id="kpi-focus-card">
             <div class="stats-kpi-top">
-              <div class="stats-kpi-icon-wrap icon-green">
+              <div class="stats-kpi-icon-wrap">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
               </div>
               <span class="stats-kpi-label" data-i18n="stats_learning_share">Learning share</span>
-              <span class="badge-pro-micro">PRO</span>
               <button type="button" class="setting-help setting-help-mini" data-i18n-aria="stats_learning_share" aria-label="Learning share" aria-describedby="help-stats-focus" data-help="help-stats-focus"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button>
             </div>
             <div class="stats-kpi-val" id="stats-kpi-focus-score">--%</div>
@@ -1039,13 +1028,13 @@
               <span class="stats-activity-title">Activity Trends</span>
               <button type="button" class="setting-help setting-help-mini" aria-label="About Activity Trends" aria-describedby="help-stats-activity" data-help="help-stats-activity"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button>
             </div>
-            <div class="stats-chart-segmented" role="tablist">
-              <button type="button" class="chart-tab-btn is-active" id="btn-chart-tab-days" role="tab" aria-selected="true">7 Days</button>
-              <button type="button" class="chart-tab-btn" id="btn-chart-tab-hours" role="tab" aria-selected="false">
+            <div class="stats-chart-segmented" role="tablist" aria-label="Activity trends">
+              <button type="button" class="chart-tab-btn is-active" id="btn-chart-tab-days" aria-controls="stats-view-days" role="tab" aria-selected="true">7 Days</button>
+              <button type="button" class="chart-tab-btn" id="btn-chart-tab-hours" aria-controls="stats-view-hours" role="tab" aria-selected="false">
                 <span data-i18n="stats_busiest_hours">Busiest viewing hours</span>
                 <span class="badge-pro-micro">PRO</span>
               </button>
-              <button type="button" class="chart-tab-btn" id="btn-chart-tab-progress" role="tab" aria-selected="false">
+              <button type="button" class="chart-tab-btn" id="btn-chart-tab-progress" aria-controls="stats-view-progress" role="tab" aria-selected="false">
                 <span>Progress</span>
                 <span class="badge-pro-micro">PRO</span>
               </button>
@@ -1054,19 +1043,19 @@
           <div id="help-stats-activity" class="setting-help-text" hidden data-i18n="stats_busiest_help">Shows your watch time for each day of the week, or which hours of the day you watch most. Click 'Set schedule' to block your busiest hours.</div>
 
           <!-- View 1: 7-Day Activity -->
-          <div class="stats-chart-view" id="stats-view-days">
+          <div class="stats-chart-view" id="stats-view-days" role="tabpanel" aria-labelledby="btn-chart-tab-days">
             <div class="stats-view-meta">
-              <span class="stats-view-sub">Past 7 days playback</span>
-              <span class="stats-trend-badge" id="stats-trend-total">0m this week</span>
+              <span class="stats-view-sub" data-i18n="stats_busiest_period">Last 7 days · total</span>
+              <span class="stats-trend-badge" id="stats-trend-total">0 min</span>
             </div>
-            <div class="stats-trend-chart" id="stats-trend-chart"></div>
+            <div class="stats-trend-chart" id="stats-trend-chart" role="group" aria-labelledby="btn-chart-tab-days" hidden></div>
             <div class="stats-trend-insight" id="stats-trend-insight">
               <span id="stats-trend-insight-text">Comparing your last 7 days of YouTube playback</span>
             </div>
           </div>
 
           <!-- View 2: 24-Hour Peak Hours Heatmap (PRO) -->
-          <div class="stats-chart-view" id="stats-view-hours" style="display:none">
+          <div class="stats-chart-view" id="stats-view-hours" role="tabpanel" aria-labelledby="btn-chart-tab-hours" style="display:none">
             <div class="stats-view-meta">
               <span class="stats-view-sub" data-i18n="stats_busiest_subtitle">Playback by hour of day</span>
               <span class="stats-trend-badge" data-i18n="stats_busiest_period">Last 7 days · total</span>
@@ -1095,7 +1084,7 @@
           </div>
 
           <!-- View 3: Weekly & 30-Day Progress Report (PRO) -->
-          <div class="stats-chart-view" id="stats-view-progress" style="display:none">
+          <div class="stats-chart-view" id="stats-view-progress" role="tabpanel" aria-labelledby="btn-chart-tab-progress" style="display:none">
             <div class="stats-view-meta">
               <span class="stats-view-sub">Weekly &amp; 30-day progress</span>
               <span class="stats-trend-badge" id="stats-progress-delta-badge">Tracking</span>
@@ -1230,7 +1219,7 @@
             <!-- About Intentional YT Navigation Row -->
             <div class="settings-row settings-nav-row" id="row-open-about" role="button" tabindex="0" title="View extension info, version, and support">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-blue">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1248,7 +1237,7 @@
             <!-- Appearance / Theme Row -->
             <div class="settings-row">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-violet">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1270,7 +1259,7 @@
             <div id="row-appearance-presets" class="settings-row settings-row-stacked">
               <div class="settings-row-header">
                 <div class="settings-row-left">
-                  <div class="settings-icon-box icon-box-slate">
+                  <div class="settings-icon-box">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
                   </div>
                   <div class="settings-row-meta">
@@ -1310,7 +1299,7 @@
             <!-- Relocated Language Row -->
             <div class="settings-row">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-indigo">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1355,7 +1344,7 @@
             <!-- Onboarding Setup Wizard Row -->
             <div class="settings-row">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-emerald">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1380,7 +1369,7 @@
             <!-- Backup & Restore Row -->
             <div class="settings-row">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-emerald">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1405,7 +1394,7 @@
             <!-- 1-Click Shareable Preset Row -->
             <div class="settings-row">
               <div class="settings-row-left">
-                <div class="settings-icon-box icon-box-blue">
+                <div class="settings-icon-box">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 </div>
                 <div class="settings-row-meta">
@@ -1480,7 +1469,7 @@
           <!-- Row: Rate on Web Store -->
           <a id="link-rate-store" href="https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg/reviews" target="_blank" rel="noopener noreferrer" class="about-row-link" title="Leave a review on Web Store">
             <div class="about-row-left">
-              <span class="row-badge badge-amber">
+              <span class="row-badge">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
               </span>
               <div class="about-row-meta">
@@ -1496,7 +1485,7 @@
           <!-- Row: Support on Ko-fi -->
           <a id="link-support-kofi" href="https://ko-fi.com/manasio" target="_blank" rel="noopener noreferrer" class="about-row-link" title="Support on Ko-fi">
             <div class="about-row-left">
-              <span class="row-badge badge-coral">
+              <span class="row-badge">
                 <img src="../icons/kofi-cup.png" alt="" class="kofi-cup-icon" width="16" height="13" />
               </span>
               <div class="about-row-meta">
@@ -1512,7 +1501,7 @@
           <!-- Row: Feedback & Ideas -->
           <a id="link-feedback" href="https://forms.gle/EFixUed5F5bmVvFX7" target="_blank" rel="noopener noreferrer" class="about-row-link" title="Submit feedback and feature ideas">
             <div class="about-row-left">
-              <span class="row-badge badge-blue">
+              <span class="row-badge">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               </span>
               <div class="about-row-meta">
@@ -1529,7 +1518,7 @@
           <div class="about-section-header">Privacy &amp; Architecture</div>
           
           <div class="about-info-row">
-            <span class="row-badge badge-green">
+            <span class="row-badge">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </span>
             <div class="about-row-meta">
@@ -1541,7 +1530,7 @@
           <div class="about-divider"></div>
 
           <div class="about-info-row">
-            <span class="row-badge badge-purple">
+            <span class="row-badge">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </span>
             <div class="about-row-meta">
@@ -1557,7 +1546,7 @@
 
           <a href="https://github.com/manasdotio/intentional-yt" target="_blank" rel="noopener noreferrer" class="about-row-link" title="View Source on GitHub">
             <div class="about-row-left">
-              <span class="row-badge badge-slate">
+              <span class="row-badge">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
               </span>
               <div class="about-row-meta">
@@ -1572,7 +1561,7 @@
 
           <a href="https://www.intentionalyt.me/privacy" target="_blank" rel="noopener noreferrer" class="about-row-link" title="View Privacy Policy">
             <div class="about-row-left">
-              <span class="row-badge badge-slate">
+              <span class="row-badge">
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               </span>
               <div class="about-row-meta">

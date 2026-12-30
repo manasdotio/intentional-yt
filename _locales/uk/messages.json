@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 заблоковано"
   },
+  "focus_session_start": {
+    "message": "Почати сеанс"
+  },
+  "focus_duration_minutes": {
+    "message": "Тривалість сеансу у хвилинах"
+  },
+  "video_session_heading": {
+    "message": "Одне відео"
+  },
   "focus_session_title": {
     "message": "Зосереджений сеанс"
   },

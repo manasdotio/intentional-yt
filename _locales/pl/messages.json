@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "Zablokowano: $1"
   },
+  "focus_session_start": {
+    "message": "Rozpocznij sesję"
+  },
+  "focus_duration_minutes": {
+    "message": "Czas skupienia w minutach"
+  },
+  "video_session_heading": {
+    "message": "Jeden film"
+  },
   "focus_session_title": {
     "message": "Sesja fokusowa"
   },

@@ -1252,6 +1252,15 @@
   "channel_blocked": {
     "message": "Blocked $1"
   },
+  "focus_session_start": {
+    "message": "Start focus"
+  },
+  "focus_duration_minutes": {
+    "message": "Focus duration in minutes"
+  },
+  "video_session_heading": {
+    "message": "One video"
+  },
   "focus_session_title": {
     "message": "Focus session"
   },

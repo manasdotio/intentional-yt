@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "$1 engellendi"
   },
+  "focus_session_start": {
+    "message": "Odaklanmayı başlat"
+  },
+  "focus_duration_minutes": {
+    "message": "Dakika cinsinden odaklanma süresi"
+  },
+  "video_session_heading": {
+    "message": "Tek video"
+  },
   "focus_session_title": {
     "message": "Odaklanma oturumu"
   },

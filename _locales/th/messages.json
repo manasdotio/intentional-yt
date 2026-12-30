@@ -1220,6 +1220,15 @@
   "channel_blocked": {
     "message": "บล็อก $1 แล้ว"
   },
+  "focus_session_start": {
+    "message": "เริ่มโฟกัส"
+  },
+  "focus_duration_minutes": {
+    "message": "ระยะเวลาโฟกัสเป็นนาที"
+  },
+  "video_session_heading": {
+    "message": "วิดีโอเดียว"
+  },
   "focus_session_title": {
     "message": "เซสชั่นโฟกัส"
   },
