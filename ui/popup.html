@@ -604,7 +604,7 @@
 
             <div class="focus-card-divider"></div>
 
-            <div class="row row-tier1">
+            <div class="row row-tier1" id="row-daily-limit">
               <div class="row-text-group">
                 <label class="row-text" id="label-toggle-dailyLimit" for="toggle-dailyLimit" data-i18n="toggle_daily_limit">Daily limit</label>
                 <span id="help-toggle-dailyLimit" class="row-subtext" data-i18n="desc_daily_limit">Pauses YouTube when your daily time runs out</span>
@@ -613,7 +613,7 @@
             </div>
             <div class="time-expand daily-limit-expand" id="daily-limit-expand">
               <div class="config-row daily-limit-main-row">
-                <span class="time-hint" data-i18n="time_hint_stop_after">Stop after</span>
+                <label class="time-hint" for="select-dailyLimitMinutes" data-i18n="time_hint_stop_after">Stop after</label>
                 <div class="daily-limit-controls">
                   <select class="time-sel" id="select-dailyLimitMinutes">
                     <option value="15" data-i18n="time_option_minutes" data-i18n-arg="15">15 min</option>
@@ -625,8 +625,8 @@
                     <option value="custom" data-i18n="time_option_custom">Custom...</option>
                   </select>
                   <div class="custom-time-wrap" id="daily-limit-custom-wrap" style="display:none">
-                    <input type="number" class="time-input" id="input-dailyLimitCustom" min="1" max="1440" placeholder="min" data-i18n-placeholder="time_placeholder_min" />
-                    <span class="time-unit" data-i18n="time_unit_min">min</span>
+                    <input type="number" class="time-input" id="input-dailyLimitCustom" aria-labelledby="label-toggle-dailyLimit daily-limit-unit" min="1" max="1440" placeholder="min" data-i18n-placeholder="time_placeholder_min" />
+                    <span class="time-unit" id="daily-limit-unit" data-i18n="time_unit_min">min</span>
                   </div>
                 </div>
               </div>

@@ -4680,8 +4680,19 @@ function bindAll() {
   });
 
   // Stats dashboard action buttons
-  $('btn-stats-goto-focus')?.addEventListener('click', () => {
-    switchTab('focus');
+  $('btn-stats-goto-focus')?.addEventListener('click', async () => {
+    await switchTab('focus');
+    if (_activeTab !== 'focus') return;
+    if ($('card-focus-time').classList.contains('collapsed')) {
+      await toggleFocusCard('time');
+    }
+    if (_activeTab !== 'focus') return;
+    const toggle = $('toggle-dailyLimit');
+    const duration = $('select-dailyLimitMinutes');
+    const target = !toggle.checked ? toggle
+      : duration.value === 'custom' ? $('input-dailyLimitCustom') : duration;
+    $('row-daily-limit').scrollIntoView({ block: 'start' });
+    target.focus({ preventScroll: true });
   });
   $('btn-stats-panel-reset')?.addEventListener('click', async () => {
     await StorageManager.resetDailyStats();

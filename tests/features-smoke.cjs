@@ -171,8 +171,34 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.setViewportSize({ width: 540, height: 680 });
     console.log('PASS: timed session lock, popup reload, rejected weakening and automatic release');
     const toggleDaily = popup.locator('#toggle-dailyLimit');
+    const configureLimit = async target => {
+      await popup.locator('#card-focus-time .focus-card-header').click();
+      await popup.locator('#card-focus-time.collapsed').waitFor();
+      await popup.locator('#tab-btn-stats').click();
+      await popup.locator('#btn-stats-goto-focus').click();
+      await popup.waitForFunction(id => document.activeElement.id === id, target);
+      assert.equal(await popup.locator('#card-focus-time .focus-card-header').getAttribute('aria-expanded'), 'true');
+      assert.ok(await popup.evaluate(() => {
+        const viewport = document.querySelector('#scroll').getBoundingClientRect();
+        const row = document.querySelector('#row-daily-limit').getBoundingClientRect();
+        return row.top >= viewport.top && row.top <= viewport.top + 16 &&
+          document.activeElement.getBoundingClientRect().bottom <= viewport.bottom;
+      }), 'Daily limit and its focused control are in view');
+    };
+    await configureLimit('toggle-dailyLimit');
+    assert.equal(await toggleDaily.isChecked(), false, 'navigation does not enable the limit');
     if (!(await toggleDaily.isChecked())) await toggleDaily.check();
     await popup.locator('#daily-limit-expand.open').waitFor({ state: 'visible' });
+    await popup.setViewportSize({ width: 320, height: 530 });
+    await configureLimit('select-dailyLimitMinutes');
+    await popup.locator('#select-dailyLimitMinutes').selectOption('custom');
+    await popup.locator('#input-dailyLimitCustom').fill('37');
+    await popup.waitForFunction(async () => (await StorageManager.getSettings()).dailyLimit.limitMinutes === 37);
+    await configureLimit('input-dailyLimitCustom');
+    assert.equal(await popup.locator('#input-dailyLimitCustom').inputValue(), '37');
+    await popup.locator('#select-dailyLimitMinutes').selectOption('60');
+    await popup.setViewportSize({ width: 540, height: 680 });
+    console.log('PASS: Configure Limit opens the exact control for disabled, preset and custom limits');
     const toggleExempt = popup.locator('#toggle-limitExemptStudy');
     if (!(await toggleExempt.isChecked())) await toggleExempt.check();
     await popup.locator('#row-leisure-cap').waitFor({ state: 'visible' });

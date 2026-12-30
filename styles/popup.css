@@ -2901,6 +2901,16 @@ body.ext-off .about-wrap {
 
 .time-expand.open { display: flex; }
 
+#row-daily-limit {
+  scroll-margin-block-start: 12px;
+  border-radius: 8px;
+}
+
+#row-daily-limit:focus-within,
+#row-daily-limit:has(+ #daily-limit-expand .daily-limit-main-row:focus-within) {
+  background: var(--accent-subtle);
+}
+
 .focus-card-body .daily-limit-expand.open {
   display: flex;
   flex-direction: column;
