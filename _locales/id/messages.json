@@ -241,6 +241,9 @@
     "message": "mnt",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Aktifkan batas harian untuk mengatur pengecualian bagi channel belajar."
+  },
   "toggle_daily_limit": {
     "message": "Batas harian",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Arahkan kursor ke video YouTube mana pun untuk memblokir saluran dalam 1 klik!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Hapus semua entri dari daftar ini? Tindakan ini tidak dapat dibatalkan."
+  },
   "btn_clear_all": {
     "message": "Hapus semua",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Gunakan tautan channel YouTube, nama channel, atau @handle. Tautan video dan playlist tidak bisa digunakan di sini."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "“$ITEM$” ditambahkan ke daftar channel yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "“$ITEM$” dihapus dari daftar channel yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” sudah ada di daftar channel yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Daftar channel yang diizinkan telah dikosongkan"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "“$ITEM$” ditambahkan ke daftar kata kunci yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "“$ITEM$” dihapus dari daftar kata kunci yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” sudah ada di daftar kata kunci yang diizinkan",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Daftar kata kunci yang diizinkan telah dikosongkan"
   },
   "toast_channel_added": {
     "message": "Menambahkan \"$NAME$\" ke saluran yang diblokir",

@@ -760,12 +760,83 @@ function streakStore(initial = {}) {
   return env;
 }
 
+test('one playback write updates usage, hours and channels exactly once, including retries and exempt time', async () => {
+  const { manager, state, writes, analytics } = streakStore();
+  const day = manager.getTodayString();
+  await manager.updateSetting('exemptStudyChannels', true);
+  writes.length = 0;
+  const batch = { channelId: '@one', channelName: 'One', hour: 10, resetId: '' };
+  await Promise.all([manager.recordWatch(15, 'one', day, batch), manager.recordWatch(15, 'one', day, batch)]);
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].usage.stats.todayWatchSeconds, 15);
+  assert.equal(writes[0].analytics.dailyHistory[day].totalSeconds, 15);
+  await analytics.getHourlyDistribution();
+  await analytics.updateStreaks();
+  await manager.recordWatch(12, 'study', day, { ...batch, channelId: '@study', exempt: true });
+  await manager.recordWatch(3, 'other', day, { ...batch, channelId: 'unknown' });
+  assert.equal(state.usage.stats.todayWatchSeconds, 18);
+  assert.equal(state.analytics.dailyHistory[day].totalSeconds, 30);
+  assert.equal(state.analytics.dailyHistory[day].hours[10], 30);
+  assert.deepEqual(state.analytics.dailyHistory[day].channels, { '@one': 15, '@study': 12 });
+});
+
+test('Reset Today removes only the active day, preserving tags, previous totals and batch deduplication', async () => {
+  const env = streakStore();
+  const { manager, analytics, state } = env;
+  const yesterday = '2026-11-09', today = '2026-11-10';
+  await manager.updateNestedSetting('dailyLimit', 'resetHour', 6);
+  await analytics.recordChannelWatch(180, '@games', 'Games', yesterday, 11);
+  await analytics.recordChannelWatch(300, '@games', 'Games', today, 18);
+  await analytics.recordChannelWatch(600, '@study', 'Lessons', today, 19);
+  await analytics.setChannelTag('@study', 'study');
+  await manager.recordWatch(300, 'original', today);
+  state.watchHistory = { [yesterday]: 3, [today]: 5 };
+  state.usage.warningKey = today + ':10';
+  env.at(11, 5, 59);
+  env.writes.length = 0;
+  await manager.resetDailyStats();
+  assert.equal(env.writes.length, 1);
+  assert.equal(state.usage.stats.todayWatchSeconds, 0);
+  assert.equal(state.usage.warningKey, null);
+  assert.deepEqual(state.watchHistory, { [yesterday]: 3 });
+  assert.equal(state.analytics.dailyHistory[today], undefined);
+  assert.equal(state.analytics.channels['@games'].seconds, 180);
+  assert.equal(state.analytics.channels['@games'].lastSeen, yesterday);
+  assert.equal(state.analytics.channels['@study'].seconds, 0);
+  assert.equal(await analytics.getChannelTag('@study'), 'study');
+  assert.equal((await analytics.getHourlyDistribution(1, 6)).peakWindow.hasData, false);
+  assert.equal((await analytics.getHourlyDistribution(7, 6)).hours[11].seconds, 180);
+  const stale = { channelId: '@games', hour: 18, resetId: '' };
+  await manager.recordWatch(300, 'late', today, stale);
+  await manager.recordWatch(60, 'late-study', today, { ...stale, exempt: true });
+  assert.equal(state.analytics.dailyHistory[today], undefined, 'late batches cannot restore old totals');
+  await manager.recordWatch(300, 'original', today);
+  await manager.recordWatch(20, 'new', today, { ...stale, resetId: state.usage.stats.resetId });
+  assert.equal(state.usage.stats.todayWatchSeconds, 20);
+  assert.equal(state.analytics.dailyHistory[today].totalSeconds, 20);
+});
+
+test('Focus Lock defers clearing exempt watch history until the authorized reset runs', async () => {
+  const env = streakStore();
+  const { manager, analytics, state } = env;
+  const today = manager.getTodayString();
+  await locked(env);
+  await analytics.recordChannelWatch(90, '@lesson', 'Lesson', today, 10);
+  await assert.rejects(manager.resetDailyStats(), { code: 'LOCKED' });
+  await manager.queueUnlock({ op: 'resetStats' }, '1234');
+  assert.equal(state.analytics.dailyHistory[today].totalSeconds, 90);
+  state.settings.focusLock.pendingUnlock.unlocksAt = env.context.timestamp - 1;
+  await manager.execute({ op: 'reconcile' });
+  assert.equal(state.analytics.dailyHistory[today], undefined);
+  assert.equal(state.analytics.channels['@lesson'], undefined);
+});
+
 test('opening Stats cannot create a streak or keep a fabricated best on a fresh profile', async () => {
   const env = streakStore();
   const { analytics, manager, state } = env;
   const empty = { focusStreak: 0, longestStreak: 0, lastFocusDay: '' };
   await manager.getSettings();
-  await analytics.syncTodayTotal(0, manager.getTodayString());
+  await analytics.getDailyHistory();
   assert.deepEqual(clone(await analytics.updateStreaks()), empty);
   assert.equal(state.analytics, undefined);
   state.analytics = {
@@ -896,6 +967,41 @@ test('Focus Lock rejects every audited weakening path centrally', async () => {
   ];
   for(const command of commands) await assert.rejects(m.execute(command),e=>e.code==='LOCKED',JSON.stringify(command));
   await m.updateNestedSetting('dailyLimit','limitMinutes',15);
+});
+
+test('delayed Clear all keeps entries added after confirmation across worker restarts', async () => {
+  for (const key of ['channelBlocklist', 'keywordBlocklist', 'channelAllowlist', 'keywordAllowlist']) {
+    const env = store();
+    const allow = key.endsWith('Allowlist');
+    await env.manager.updateSettings({ filterMode: allow ? 'allowlist' : 'blocklist', [key]: ['first'] });
+    await locked(env);
+    await assert.rejects(env.manager.clearList(key, ['first']), { code: 'LOCKED' });
+    const cmd = key === 'channelBlocklist' ? { op: 'update', updates: { [key]: [] } }
+      : { op: 'clearList', key, items: ['first'] };
+    await env.manager.queueUnlock(cmd, '1234');
+    if (allow) env.state.settings[key].push('later');
+    else await env.manager.changeList(key, 'later');
+    env.state.settings.focusLock.pendingUnlock.unlocksAt = Date.now() - 1;
+    const restarted = store(env.state);
+    await restarted.manager.execute({ op: 'reconcile' });
+    assert.deepEqual(restarted.state.settings[key], ['later']);
+    assert.equal(restarted.state.settings.focusLock.pendingUnlock, null);
+  }
+});
+
+test('a large pending Clear all snapshot does not invalidate stored preferences', async () => {
+  const env = store();
+  const items = Array.from({ length: 900 }, (_, i) => String(i).padStart(160, 'x'));
+  await env.manager.updateSetting('keywordBlocklist', items);
+  await locked(env);
+  await env.manager.queueUnlock({ op: 'clearList', key: 'keywordBlocklist', items }, '1234');
+  const restarted = store(env.state);
+  await restarted.manager.changeList('keywordBlocklist', 'keep');
+  assert.equal(restarted.state.settingsRecovery, undefined);
+  assert.equal(restarted.state.settings.keywordBlocklist.length, 901);
+  restarted.state.settings.focusLock.pendingUnlock.unlocksAt = Date.now() - 1;
+  await restarted.manager.execute({ op: 'reconcile' });
+  assert.deepEqual(restarted.state.settings.keywordBlocklist, ['keep']);
 });
 
 test('PIN deadlines survive context restart and apply once without a popup', async () => {
@@ -1149,6 +1255,22 @@ function timerHarness(overrides = {}, sessionFixture = false) {
     async change(patch){settings={...settings,...patch};for(const fn of changes)await fn({settings:{newValue:settings}});}
   };
 }
+
+test('Reset Today discards unflushed playback and restarts timing on the playing video', async () => {
+  const h = timerHarness();
+  const sent = [];
+  h.context.StorageManager.recordWatch = async (seconds, id, day, playback) => {
+    sent.push([seconds, playback.resetId]);
+    return clone(h.settings());
+  };
+  await h.timer.attach();
+  await h.tick(12);
+  await h.change({ stats: { ...h.settings().stats, resetId: 'fresh' } });
+  await h.tick(4);
+  assert.deepEqual(sent, []);
+  await h.tick(11);
+  assert.deepEqual(sent, [[15, 'fresh']]);
+});
 
 test('one-video UI presents restrictions and unavailable states without changing settings', async () => {
   const env=store(), settings=env.manager.getDefaultSettings(), nodes=new Map();
@@ -4141,13 +4263,16 @@ test('exemptStudyChannels lets Pro Study-tagged channels bypass daily limit with
     IYT_Licensing: { isPro: async () => true },
     IYT_Analytics: {
       getChannelTag: async chId => chId === currentChannel.id ? currentChannel.tag : 'unassigned',
-      recordChannelWatch: async (secs, id) => { analyticsLogs.push({ secs, id }); }
     },
     I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
     StorageManager: {
       getTodayString: () => env.manager.getTodayString(),
       getSettings: async () => clone(settings),
-      recordWatch: async secs => { settings.stats.todayWatchSeconds += secs; return clone(settings); }
+      recordWatch: async (secs, id, day, playback) => {
+        analyticsLogs.push({ secs, id: playback.channelId });
+        if (!playback.exempt) settings.stats.todayWatchSeconds += secs;
+        return clone(settings);
+      }
     },
     performance: { now: () => now },
     getComputedStyle: () => ({ position: 'relative' }),
@@ -4268,13 +4393,15 @@ test('leisureLimitMinutes split cap keeps Study unlimited while enforcing strict
     IYT_Licensing: { isPro: async () => true },
     IYT_Analytics: {
       getChannelTag: async chId => chId === currentChannel.id ? currentChannel.tag : 'unassigned',
-      recordChannelWatch: async () => {}
     },
     I18N: { async setLanguage() {}, getMessage: (_k, _s, fb) => fb, getDirection: () => 'ltr' },
     StorageManager: {
       getTodayString: () => env.manager.getTodayString(),
       getSettings: async () => clone(settings),
-      recordWatch: async secs => { settings.stats.todayWatchSeconds += secs; return clone(settings); }
+      recordWatch: async (secs, id, day, playback) => {
+        if (!playback.exempt) settings.stats.todayWatchSeconds += secs;
+        return clone(settings);
+      }
     },
     performance: { now: () => now },
     getComputedStyle: () => ({ position: 'relative' }),

@@ -241,6 +241,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Activează limita zilnică pentru a seta excepții pentru canalele de studiu."
+  },
   "toggle_daily_limit": {
     "message": "Limită zilnică",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Treceți cursorul peste orice videoclip pe YouTube pentru a bloca canalele cu 1 clic!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Ștergi toate intrările din această listă? Acțiunea nu poate fi anulată."
+  },
   "btn_clear_all": {
     "message": "Șterge tot",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Folosește un link către un canal YouTube, numele canalului sau @handle. Linkurile către videoclipuri și playlisturi nu funcționează aici."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "„$ITEM$” a fost adăugat în lista de canale permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "„$ITEM$” a fost eliminat din lista de canale permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "„$ITEM$” este deja în lista de canale permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Lista de canale permise a fost golită"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "„$ITEM$” a fost adăugat în lista de cuvinte cheie permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "„$ITEM$” a fost eliminat din lista de cuvinte cheie permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "„$ITEM$” este deja în lista de cuvinte cheie permise",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Lista de cuvinte cheie permise a fost golită"
   },
   "toast_channel_added": {
     "message": "Adăugat \"$NAME$\" la canalele blocate",

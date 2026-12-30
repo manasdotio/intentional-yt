@@ -241,6 +241,9 @@
     "message": "Min.",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Aktiviere das Tageslimit, um Ausnahmen für Lernkanäle einzurichten."
+  },
   "toggle_daily_limit": {
     "message": "Tägliches Limit",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Bewege die Maus über ein beliebiges Video auf YouTube, um Kanäle mit 1 Klick zu blockieren!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Alle Einträge aus dieser Liste entfernen? Das lässt sich nicht rückgängig machen."
+  },
   "btn_clear_all": {
     "message": "Alle löschen",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Gib einen YouTube-Kanallink, Kanalnamen oder @Handle ein. Video- und Playlist-Links funktionieren hier nicht."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "„$ITEM$“ zur Liste für erlaubte Kanäle hinzugefügt",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "„$ITEM$“ aus der Liste für erlaubte Kanäle entfernt",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "„$ITEM$“ steht bereits auf der Liste für erlaubte Kanäle",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Liste für erlaubte Kanäle geleert"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "„$ITEM$“ zur Liste für erlaubte Keywords hinzugefügt",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "„$ITEM$“ aus der Liste für erlaubte Keywords entfernt",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "„$ITEM$“ steht bereits auf der Liste für erlaubte Keywords",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Liste für erlaubte Keywords geleert"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" zu blockierten Kanälen hinzugefügt",

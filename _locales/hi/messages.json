@@ -241,6 +241,9 @@
     "message": "मिनट",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "पढ़ाई वाले चैनलों को छूट देने के लिए दैनिक सीमा चालू करें।"
+  },
   "toggle_daily_limit": {
     "message": "दैनिक सीमा",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "YouTube पर किसी भी वीडियो पर होवर करें और नए ब्लॉक बटन से 1 क्लिक में चैनल ब्लॉक करें!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "इस सूची की सभी प्रविष्टियाँ हटाएँ? इस कार्रवाई को पूर्ववत नहीं किया जा सकता।"
+  },
   "btn_clear_all": {
     "message": "सभी साफ़ करें",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "YouTube चैनल का लिंक, चैनल का नाम या @handle इस्तेमाल करें। वीडियो और प्लेलिस्ट के लिंक यहाँ काम नहीं करेंगे।"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "अनुमत चैनलों की सूची में “$ITEM$” जोड़ा गया",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "अनुमत चैनलों की सूची से “$ITEM$” हटाया गया",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” पहले से ही अनुमत चैनलों की सूची में है",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "अनुमत चैनलों की सूची खाली की गई"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "अनुमत कीवर्ड की सूची में “$ITEM$” जोड़ा गया",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "अनुमत कीवर्ड की सूची से “$ITEM$” हटाया गया",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” पहले से ही अनुमत कीवर्ड की सूची में है",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "अनुमत कीवर्ड की सूची खाली की गई"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" को ब्लॉक चैनलों में जोड़ा गया",

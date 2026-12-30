@@ -241,6 +241,9 @@
     "message": "phút",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Bật giới hạn hằng ngày để thiết lập ngoại lệ cho các kênh học tập."
+  },
   "toggle_daily_limit": {
     "message": "Giới hạn hàng ngày",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Di chuột qua bất kỳ video nào trên YouTube để chặn kênh chỉ với 1 lần nhấp!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Xóa tất cả các mục trong danh sách này? Bạn không thể hoàn tác thao tác này."
+  },
   "btn_clear_all": {
     "message": "Xóa tất cả",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Dùng liên kết kênh YouTube, tên kênh hoặc @tên_người_dùng. Liên kết video và danh sách phát không dùng được ở đây."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "Đã thêm “$ITEM$” vào danh sách kênh được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "Đã xóa “$ITEM$” khỏi danh sách kênh được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” đã có trong danh sách kênh được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Đã xóa toàn bộ danh sách kênh được phép"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "Đã thêm “$ITEM$” vào danh sách từ khóa được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "Đã xóa “$ITEM$” khỏi danh sách từ khóa được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” đã có trong danh sách từ khóa được phép",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Đã xóa toàn bộ danh sách từ khóa được phép"
   },
   "toast_channel_added": {
     "message": "Đã thêm \"$NAME$\" vào danh sách kênh bị chặn",

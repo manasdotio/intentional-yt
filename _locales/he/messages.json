@@ -241,6 +241,9 @@
     "message": "דק'",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "כדי להגדיר חריגים לערוצי לימוד, יש להפעיל את המגבלה היומית."
+  },
   "toggle_daily_limit": {
     "message": "מגבלה יומית",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "רחף מעל כל סרטון ב-YouTube כדי לחסום ערוצים בלחיצה אחת!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "להסיר את כל הפריטים מהרשימה הזו? לא ניתן לבטל את הפעולה."
+  },
   "btn_clear_all": {
     "message": "נקה הכל",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "יש להזין קישור לערוץ YouTube, שם ערוץ או ‎@handle. קישורים לסרטונים ולפלייליסטים לא יעבדו כאן."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "„$ITEM$” נוסף לרשימת הערוצים המורשים",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "„$ITEM$” הוסר מרשימת הערוצים המורשים",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "„$ITEM$” כבר ברשימת הערוצים המורשים",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "רשימת הערוצים המורשים נוקתה"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "„$ITEM$” נוסף לרשימת מילות המפתח המורשות",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "„$ITEM$” הוסר מרשימת מילות המפתח המורשות",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "„$ITEM$” כבר ברשימת מילות המפתח המורשות",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "רשימת מילות המפתח המורשות נוקתה"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" נוסף לערוצים החסומים",

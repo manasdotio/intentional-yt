@@ -241,6 +241,9 @@
     "message": "นาที",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "เปิดขีดจำกัดรายวันเพื่อตั้งค่าข้อยกเว้นสำหรับช่องเพื่อการศึกษา"
+  },
   "toggle_daily_limit": {
     "message": "จำกัดเวลารายวัน",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "วางเมาส์เหนือวิดีโอใดๆ บน YouTube เพื่อบล็อกช่องใน 1 คลิกด้วยปุ่มใหม่!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "ลบรายการทั้งหมดออกจากลิสต์นี้ไหม การดำเนินการนี้ไม่สามารถย้อนกลับได้"
+  },
   "btn_clear_all": {
     "message": "ล้างทั้งหมด",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "ใช้ลิงก์ช่อง YouTube ชื่อช่อง หรือ @แฮนเดิล ลิงก์วิดีโอและเพลย์ลิสต์ใช้ที่นี่ไม่ได้"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "เพิ่ม “$ITEM$” ในรายการช่องที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "นำ “$ITEM$” ออกจากรายการช่องที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” อยู่ในรายการช่องที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "ล้างรายการช่องที่อนุญาตแล้ว"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "เพิ่ม “$ITEM$” ในรายการคีย์เวิร์ดที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "นำ “$ITEM$” ออกจากรายการคีย์เวิร์ดที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” อยู่ในรายการคีย์เวิร์ดที่อนุญาตแล้ว",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "ล้างรายการคีย์เวิร์ดที่อนุญาตแล้ว"
   },
   "toast_channel_added": {
     "message": "เพิ่ม \"$NAME$\" ไปยังช่องที่บล็อกแล้ว",

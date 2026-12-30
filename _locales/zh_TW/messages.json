@@ -241,6 +241,9 @@
     "message": "分鐘",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "開啟每日上限，即可設定學習頻道的例外規則。"
+  },
   "toggle_daily_limit": {
     "message": "每日時間上限",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "在YouTube上將滑鼠懸停於任何影片，即可使用全新封鎖按鈕一鍵封鎖頻道！",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "要移除此清單中的所有項目嗎？此操作無法復原。"
+  },
   "btn_clear_all": {
     "message": "清除全部",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "請輸入 YouTube 頻道連結、頻道名稱或 @帳號。此處不支援影片和播放清單連結。"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "已將「$ITEM$」加入頻道允許清單",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "已從頻道允許清單移除「$ITEM$」",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "「$ITEM$」已在頻道允許清單中",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "已清空頻道允許清單"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "已將「$ITEM$」加入關鍵字允許清單",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "已從關鍵字允許清單移除「$ITEM$」",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "「$ITEM$」已在關鍵字允許清單中",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "已清空關鍵字允許清單"
   },
   "toast_channel_added": {
     "message": "已將「$NAME$」加入封鎖頻道",

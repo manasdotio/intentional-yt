@@ -241,6 +241,9 @@
     "message": "分",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "学習チャンネルを制限の対象外にするには、1 日の上限を有効にしてください。"
+  },
   "toggle_daily_limit": {
     "message": "1日の制限時間",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "YouTube上の動画にカーソルを合わせると、新しい「ブロック」ボタンで1クリックでチャンネルを除外できます！",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "このリストの項目をすべて削除しますか？この操作は取り消せません。"
+  },
   "btn_clear_all": {
     "message": "すべてクリア",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "YouTube チャンネルのリンク、チャンネル名、または @ハンドルを入力してください。動画や再生リストのリンクはここでは使えません。"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "「$ITEM$」をチャンネルの許可リストに追加しました",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "「$ITEM$」をチャンネルの許可リストから削除しました",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "「$ITEM$」はすでにチャンネルの許可リストにあります",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "チャンネルの許可リストを空にしました"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "「$ITEM$」をキーワードの許可リストに追加しました",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "「$ITEM$」をキーワードの許可リストから削除しました",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "「$ITEM$」はすでにキーワードの許可リストにあります",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "キーワードの許可リストを空にしました"
   },
   "toast_channel_added": {
     "message": "「$NAME$」をブロックリストに追加しました",

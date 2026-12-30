@@ -241,6 +241,9 @@
     "message": "د",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "فعّل الحد اليومي لإعداد استثناءات قنوات الدراسة."
+  },
   "toggle_daily_limit": {
     "message": "الحد اليومي",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "مرر المؤشر فوق أي فيديو على YouTube لحظر القنوات بنقرة واحدة باستخدام زر الحظر الجديد!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "هل تريد إزالة جميع العناصر من هذه القائمة؟ لا يمكن التراجع عن هذا الإجراء."
+  },
   "btn_clear_all": {
     "message": "مسح الكل",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "استخدم رابط قناة YouTube أو اسم القناة أو ‎@handle. روابط الفيديوهات وقوائم التشغيل لا تعمل هنا."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "تمت إضافة «$ITEM$» إلى قائمة القنوات المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "تمت إزالة «$ITEM$» من قائمة القنوات المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "«$ITEM$» موجود بالفعل في قائمة القنوات المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "تم مسح قائمة القنوات المسموح بها"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "تمت إضافة «$ITEM$» إلى قائمة الكلمات الرئيسية المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "تمت إزالة «$ITEM$» من قائمة الكلمات الرئيسية المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "«$ITEM$» موجود بالفعل في قائمة الكلمات الرئيسية المسموح بها",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "تم مسح قائمة الكلمات الرئيسية المسموح بها"
   },
   "toast_channel_added": {
     "message": "تمت إضافة \"$NAME$\" إلى القنوات المحظورة",

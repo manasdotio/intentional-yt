@@ -327,15 +327,15 @@ let _focusTickerInterval = null;
 
 // Reuse the translated control labels so search follows the selected language.
 const SEARCH_DESTINATIONS = [
-  { tab: 'blocklists', target: 'input-channel-blocklist', label: 'section_channel_blocklist', aliases: 'block channel channels creator handle url filter' },
-  { tab: 'blocklists', target: 'input-keyword-blocklist', label: 'section_keyword_blocklist', aliases: 'block keyword keywords words title description descriptions snippet topic filter' },
-  { tab: 'blocklists', target: 'toggle-enableQuickBlock', label: 'filters_quick_block_title', aliases: 'quick block buttons channel' },
+  { tab: 'blocklists', target: 'input-channel-blocklist', filter: 'channel', aliases: 'channel channels creator handle url filter' },
+  { tab: 'blocklists', target: 'input-keyword-blocklist', filter: 'keyword', aliases: 'keyword keywords words title description descriptions snippet topic filter' },
+  { tab: 'blocklists', target: 'toggle-enableQuickBlock', filter: 'quick', aliases: 'quick buttons channel' },
   { tab: 'focus', target: 'toggle-intentGateEnabled', label: 'toggle_intent_gate', aliases: 'intent gate mindful pause breathe goal autopilot pro check' },
   { tab: 'focus', target: 'toggle-dailyLimit', label: 'toggle_daily_limit', aliases: 'daily limit timer time watch budget minutes stop' },
   { tab: 'focus', target: 'toggle-softReminder', label: 'toggle_soft_reminder', aliases: 'break reminder reminders time interval' },
   { tab: 'focus', target: 'toggle-focusLockEnabled', label: 'toggle_focus_lock', aliases: 'focus lock pin password cooldown unlock protect settings' },
   { tab: 'focus', target: 'toggle-scheduledBlockingEnabled', label: 'toggle_scheduled_blocking', aliases: 'schedule scheduled blocking hours days strict' },
-  { tab: 'focus', target: 'btn-end-focus-session', label: 'focus_session_title', aliases: 'focus session study 15 25 45 60 minutes custom', selector: '[data-focus-minutes="25"]' }
+  { tab: 'focus', target: 'focus-session-card', label: 'focus_session_title', aliases: 'focus session study 15 25 45 60 minutes custom', selector: '[data-focus-minutes="25"]:enabled' }
 ];
 
 function renderSearchShortcuts(queryTerms) {
@@ -345,9 +345,10 @@ function renderSearchShortcuts(queryTerms) {
   container.replaceChildren();
   if (queryTerms.length) {
     for (const destination of SEARCH_DESTINATIONS) {
-      const label = t(destination.label) || '';
+      const label = destination.filter ? filterControlLabel(destination.filter) : t(destination.label) || '';
       const tabLabel = t('tab_' + destination.tab) || destination.tab;
-      const terms = (label + ' ' + tabLabel + ' ' + destination.aliases).toLowerCase();
+      const mode = destination.filter ? (_s?.filterMode === 'allowlist' ? 'allowlist' : 'blocklist') : '';
+      const terms = [label, tabLabel, destination.aliases, mode].join(' ').toLowerCase();
       if (!queryTerms.every(term => terms.includes(term))) continue;
       const button = document.createElement('button');
       button.type = 'button';
@@ -363,7 +364,7 @@ function renderSearchShortcuts(queryTerms) {
         if (input) input.value = '';
         filterToggles('');
         await switchTab(destination.tab);
-        const target = destination.selector ? document.querySelector(destination.selector) : $(destination.target);
+        const target = (destination.selector && document.querySelector(destination.selector)) || $(destination.target);
         if (!target) return;
         const card = target.closest('.focus-section-card');
         if (card?.classList.contains('collapsed')) {
@@ -621,6 +622,11 @@ function isFocusLockActive() {
 
 function friendlyCommandLabel(command) {
   if (!command) return getSettingFriendlyName('focusLock');
+  if (command.op === 'clearList') {
+    const type = command.key.startsWith('channel') ? 'channel' : 'keyword';
+    const list = command.key.endsWith('Allowlist') ? 'allowlist' : 'blocklist';
+    return t('btn_clear_all') + ' · ' + t(`section_${type}_${list}`);
+  }
   if (command.updates && Object.keys(command.updates).length === 2
       && 'hideThumbnails' in command.updates && 'neutralThumbnails' in command.updates) {
     return t('thumbnail_label');
@@ -871,6 +877,12 @@ function getListSettingKey(type) {
   return isAllow ? 'keywordAllowlist' : 'keywordBlocklist';
 }
 
+function listToastMessage(settingKey, action, item) {
+  const type = settingKey.startsWith('channel') ? 'channel' : 'keyword';
+  const list = settingKey.endsWith('Allowlist') ? `allowlist_${type}` : type;
+  return t(`toast_${list}_${action}`, item === undefined ? undefined : [item]);
+}
+
 function renderBlocklist(type, items) {
   const chipsList = $(`${type}-blocklist-chips`);
   const emptyState = $(`${type}-blocklist-empty`);
@@ -879,7 +891,6 @@ function renderBlocklist(type, items) {
   if (!chipsList || !emptyState) return;
 
   const currentKey = getListSettingKey(type);
-  const isAllow = _s?.filterMode === 'allowlist';
   const list = Array.isArray(items) ? items : (_s?.[currentKey] || []);
   if (type === 'keyword') updateKeywordPacksUI(list);
 
@@ -932,7 +943,7 @@ function renderBlocklist(type, items) {
 
       broadcastSettingsToTabs(_s);
       renderBlocklist(type, updatedList);
-      showToast(t(`toast_${type}_removed`, [item]) || `Removed "${item}" from list`, 3200, 'top');
+      showToast(listToastMessage(settingKey, 'removed', item), 3200, 'top');
     });
 
     chip.appendChild(textSpan);
@@ -987,11 +998,10 @@ async function handleAddBlocklistEntry(type) {
   }
 
   const settingKey = getListSettingKey(type);
-  const isAllow = _s?.filterMode === 'allowlist';
   const currentList = Array.isArray(_s?.[settingKey]) ? [..._s[settingKey]] : [];
 
   if (currentList.includes(cleanVal)) {
-    showToast(t(`toast_${type}_exists`, [cleanVal]) || `"${cleanVal}" is already in the list`);
+    showToast(listToastMessage(settingKey, 'exists', cleanVal));
     input.focus();
     input.select();
     return;
@@ -1005,21 +1015,7 @@ async function handleAddBlocklistEntry(type) {
   input.value = '';
   broadcastSettingsToTabs(_s);
   renderBlocklist(type, currentList);
-  showToast(t(`toast_${type}_added`, [cleanVal]) || `Added "${cleanVal}" to list`, 3200, 'top');
-}
-
-async function handleClearBlocklist(type) {
-  const settingKey = getListSettingKey(type);
-  const isAllow = _s?.filterMode === 'allowlist';
-  const currentList = Array.isArray(_s?.[settingKey]) ? _s[settingKey] : [];
-  if (currentList.length === 0) return;
-
-  await StorageManager.updateSetting(settingKey, []);
-  if (_s) _s[settingKey] = [];
-
-  broadcastSettingsToTabs(_s);
-  renderBlocklist(type, []);
-  showToast(t(`toast_${type}_cleared`) || `Cleared all ${type}s`);
+  showToast(listToastMessage(settingKey, 'added', cleanVal), 3200, 'top');
 }
 
 function renderFilterMode() {
@@ -1050,11 +1046,11 @@ function renderFilterMode() {
 
   const channelTitle = $('channel-filter-title');
   if (channelTitle) {
-    channelTitle.textContent = isAllow ? (t('section_channel_allowlist') || 'Channel Allowlist') : (t('section_channel_blocklist') || 'Channel Blocklist');
+    channelTitle.textContent = filterControlLabel('channel');
   }
   const keywordTitle = $('keyword-filter-title');
   if (keywordTitle) {
-    keywordTitle.textContent = isAllow ? (t('section_keyword_allowlist') || 'Keyword Allowlist') : (t('section_keyword_blocklist') || 'Keyword Blocklist');
+    keywordTitle.textContent = filterControlLabel('keyword');
   }
 
   const channelInput = $('input-channel-blocklist');
@@ -1077,7 +1073,7 @@ function renderFilterMode() {
 
   const quickBlockLabel = $('quick-block-label');
   if (quickBlockLabel) {
-    quickBlockLabel.textContent = isAllow ? (t('filters_quick_allow_title') || 'Show Allow buttons') : (t('filters_quick_block_title') || 'Show Block buttons');
+    quickBlockLabel.textContent = filterControlLabel('quick');
   }
   const quickBlockDesc = $('help-quick-block');
   if (quickBlockDesc) {
@@ -1086,6 +1082,16 @@ function renderFilterMode() {
 
   renderBlocklist('channel', _s?.[getListSettingKey('channel')] || []);
   renderBlocklist('keyword', _s?.[getListSettingKey('keyword')] || []);
+}
+
+function filterControlLabel(type) {
+  const allow = _s?.filterMode === 'allowlist';
+  if (type === 'quick') {
+    return allow ? (t('filters_quick_allow_title') || 'Show Allow buttons')
+      : (t('filters_quick_block_title') || 'Show Block buttons');
+  }
+  const list = allow ? 'Allowlist' : 'Blocklist';
+  return t(`section_${type}_${list.toLowerCase()}`) || `${type === 'channel' ? 'Channel' : 'Keyword'} ${list}`;
 }
 
 /* ── Master Render ───────────────────────────────────── */
@@ -2261,15 +2267,7 @@ async function renderStatsTrend(todaySecs, focusThresholdMin = 30, resetHour = 4
   const todayMins = Math.round((todaySecs || 0) / 60);
   history[todayStr] = todayMins;
 
-  // Prune history to last 14 days
-  const keys = Object.keys(history).sort();
-  if (keys.length > 14) {
-    const keep = keys.slice(-14);
-    const pruned = {};
-    for (const k of keep) pruned[k] = history[k];
-    history = pruned;
-  }
-  browser.storage.local.set({ watchHistory: history }).catch(() => {});
+  // Legacy watchHistory is read-only here. A late render must not undo Reset Today.
 
   // Generate last 7 days ending today (respecting daily reset hour)
   const language = I18N.getLanguage();
@@ -2499,7 +2497,6 @@ async function renderStatsAnalytics(todaySecs, settings) {
   // 4. Focus Streak & Top Channels via serialized IYT_Analytics
   const todayStr = StorageManager.getTodayString(resetHour);
   try {
-    await IYT_Analytics.syncTodayTotal(todaySecs || 0, todayStr);
     const streaks = await IYT_Analytics.updateStreaks(resetHour, FOCUS_THRESHOLD_MIN);
     const streak = streaks?.focusStreak || 0;
     const longest = streaks?.longestStreak || 0;
@@ -2745,20 +2742,30 @@ async function renderStatsAnalytics(todaySecs, settings) {
   }
 }
 
+function hasLeisureCap(s) {
+  return _currentIsPro && s.exemptStudyChannels && Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0;
+}
+
 function renderWatchBarStats(s) {
   const secs = s.stats?.todayWatchSeconds || 0;
   const timeFormatted = fmtTime(secs);
 
   const statsTimeEl = $('stats-time');
   if (statsTimeEl) statsTimeEl.textContent = timeFormatted;
+  const counter = $('watch-capsule');
+  if (counter) counter.disabled = s.extensionEnabled === false;
 
   const progWrap = $('watch-prog-wrap');
   const progEl = $('prog-fill');
   const limitLabelEl = $('stats-limit-label');
+  if (limitLabelEl) {
+    limitLabelEl.disabled = s.extensionEnabled === false;
+    limitLabelEl.title = t('stats_btn_set_limit') || 'Configure Limit';
+  }
 
   if (s.dailyLimit?.enabled) {
     const limitMin = IYT_Policy.effectiveLimitMinutes(s, _currentIsPro);
-    const isLeisureCap = !!(_currentIsPro && s.exemptStudyChannels && Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0 && limitMin !== (s.dailyLimit.limitMinutes || 60));
+    const isLeisureCap = hasLeisureCap(s);
     const pct = Math.min(100, Math.round((secs / (limitMin * 60)) * 100));
 
     if (progWrap) progWrap.style.display = 'block';
@@ -2772,9 +2779,6 @@ function renderWatchBarStats(s) {
         ? `${pct}% of ${limitMin}m leisure`
         : (t('stats_limit_progress', [String(pct), String(limitMin)]) || `${pct}% of ${limitMin}m`);
       limitLabelEl.classList.remove('limit-unrestricted');
-      limitLabelEl.title = isLeisureCap
-        ? `${limitMin}m leisure cap (Study channels unlimited)`
-        : `${limitMin} minute daily limit`;
     }
   } else {
     // When no daily limit is active, hide the arbitrary progress bar
@@ -2786,7 +2790,6 @@ function renderWatchBarStats(s) {
     if (limitLabelEl) {
       limitLabelEl.textContent = t('stats_no_limit') || 'No Limit';
       limitLabelEl.classList.add('limit-unrestricted');
-      limitLabelEl.title = 'Click to set a daily limit';
     }
   }
 }
@@ -2820,7 +2823,7 @@ function renderStatsPanel(s) {
 
   if (s.dailyLimit?.enabled) {
     const limitMin = IYT_Policy.effectiveLimitMinutes(s, _currentIsPro);
-    const isLeisureCap = !!(_currentIsPro && s.exemptStudyChannels && Number.isInteger(s.leisureLimitMinutes) && s.leisureLimitMinutes > 0 && limitMin !== (s.dailyLimit.limitMinutes || 60));
+    const isLeisureCap = hasLeisureCap(s);
     const pct = Math.min(100, Math.round((secs / (limitMin * 60)) * 100));
 
     if (heroProgWrap) heroProgWrap.style.display = 'block';
@@ -4105,11 +4108,12 @@ function bindAll() {
     const end = btn?.dataset.end;
     if (!start || !end || btn.disabled) return;
 
-    switchTab('focus');
-    const schedCard = $('card-focus-schedule');
-    if (schedCard && !schedCard.classList.contains('is-expanded')) {
-      schedCard.querySelector('.focus-card-header')?.click();
+    await switchTab('focus');
+    if (_activeTab !== 'focus') return;
+    if ($('card-focus-schedule').classList.contains('collapsed')) {
+      await toggleFocusCard('schedule');
     }
+    if (_activeTab !== 'focus') return;
     openScheduleForm();
     const labelInput = $('schedule-input-label');
     const startInput = $('schedule-input-start');
@@ -4118,10 +4122,7 @@ function bindAll() {
     if (startInput) startInput.value = start;
     if (endInput) endInput.value = end;
 
-    const formWrap = $('schedule-form-wrap');
-    if (formWrap) {
-      formWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
+    $('schedule-form-wrap').scrollIntoView({ block: 'start' });
     showToast(t('stats_busiest_schedule_prefill'));
   });
 
@@ -4236,14 +4237,7 @@ function bindAll() {
     switchTab('stats');
   });
 
-  // Watch bar unrestricted limit click -> navigate to Focus tab
-  $('stats-limit-label')?.addEventListener('click', () => {
-    if ($('stats-limit-label')?.classList.contains('limit-unrestricted')) {
-      switchTab('focus');
-    } else {
-      switchTab('stats');
-    }
-  });
+  $('stats-limit-label')?.addEventListener('click', () => openDailyLimit({ fromFooter: true }));
 
   // Appearance / Theme selector in Settings tab
   const themeSel = $('select-themeMode');
@@ -4680,7 +4674,7 @@ function bindAll() {
   });
 
   // Stats dashboard action buttons
-  $('btn-stats-goto-focus')?.addEventListener('click', async () => {
+  async function openDailyLimit({ study = false, fromFooter = false } = {}) {
     await switchTab('focus');
     if (_activeTab !== 'focus') return;
     if ($('card-focus-time').classList.contains('collapsed')) {
@@ -4688,12 +4682,24 @@ function bindAll() {
     }
     if (_activeTab !== 'focus') return;
     const toggle = $('toggle-dailyLimit');
+    if (fromFooter && toggle.checked && hasLeisureCap(_s)) {
+      $('row-leisure-cap').scrollIntoView({ block: 'center' });
+      $('select-leisureLimitMinutes').focus({ preventScroll: true });
+      return;
+    }
+    if (study && toggle.checked) {
+      $('row-limit-exempt-study').scrollIntoView({ block: 'center' });
+      $('toggle-limitExemptStudy').focus({ preventScroll: true });
+      return;
+    }
     const duration = $('select-dailyLimitMinutes');
     const target = !toggle.checked ? toggle
       : duration.value === 'custom' ? $('input-dailyLimitCustom') : duration;
     $('row-daily-limit').scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
-  });
+    if (study) showToast(t('study_limit_setup_hint'));
+  }
+  $('btn-stats-goto-focus')?.addEventListener('click', () => openDailyLimit());
   $('btn-stats-panel-reset')?.addEventListener('click', async () => {
     await StorageManager.resetDailyStats();
     showToast(t('stats_reset_toast') || 'Daily watch time reset');
@@ -4734,6 +4740,7 @@ function bindAll() {
     if (jumpRow) {
       const targetKey = jumpRow.dataset.proJump;
       closeProModal();
+      if (targetKey === 'study-limit') return openDailyLimit({ study: true });
       if (targetKey === 'analytics') {
         switchTab('stats');
         return;
@@ -4745,16 +4752,11 @@ function bindAll() {
         return;
       }
       switchTab('focus').then(() => {
-        const cardMap = {
-          intent: 'card-focus-intent',
-          'study-limit': 'card-focus-time'
-        };
         const targetIdMap = {
           intent: 'card-focus-intent',
-          'study-limit': 'row-limit-exempt-study',
           'one-video': 'btn-video-session-start'
         };
-        const card = cardMap[targetKey] ? $(cardMap[targetKey]) : null;
+        const card = targetKey === 'intent' ? $('card-focus-intent') : null;
         if (card?.classList.contains('collapsed')) {
           card.classList.remove('collapsed');
           card.querySelector('.focus-card-header')?.setAttribute('aria-expanded', 'true');
@@ -4803,8 +4805,43 @@ function bindAll() {
   });
 
   // Clear all buttons
-  $('btn-clear-channels')?.addEventListener('click', () => handleClearBlocklist('channel'));
-  $('btn-clear-keywords')?.addEventListener('click', () => handleClearBlocklist('keyword'));
+  const clearDialog = $('confirm-clear-list');
+  let pendingClear = null;
+  for (const type of ['channel', 'keyword']) {
+    $('btn-clear-' + type + 's')?.addEventListener('click', () => {
+      const key = getListSettingKey(type);
+      const items = _s[key];
+      if (!items?.length) return;
+      pendingClear = { type, key, mode: _s.filterMode, items: [...items] };
+      $('clear-list-title').textContent = `${filterControlLabel(type)} (${items.length})`;
+      clearDialog.showModal();
+    });
+  }
+  const listChanged = settings => {
+    const { key, mode, items } = pendingClear;
+    return settings.filterMode !== mode || settings[key]?.length !== items.length ||
+      items.some((item, index) => settings[key][index] !== item);
+  };
+  $('btn-cancel-clear-list')?.addEventListener('click', () => clearDialog.close());
+  clearDialog?.addEventListener('click', event => {
+    if (event.target !== clearDialog) return;
+    const box = clearDialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) clearDialog.close();
+  });
+  clearDialog?.addEventListener('close', () => {
+    if (!clearDialog.open) pendingClear = null;
+  });
+  $('btn-confirm-clear-list')?.addEventListener('click', async () => {
+    if (!clearDialog.open || !pendingClear) return;
+    const { type, key, items } = pendingClear;
+    clearDialog.close();
+    _s = await StorageManager.clearList(key, items);
+    broadcastSettingsToTabs(_s);
+    renderFilterMode();
+    $(`input-${type}-blocklist`).focus();
+    showToast(listToastMessage(key, 'cleared'));
+  });
 
   // Filter Mode & Allowlist Action selectors
   $('btn-mode-blocklist')?.addEventListener('click', async () => {
@@ -4844,6 +4881,7 @@ function bindAll() {
 
   // Global Escape key dismisses modals, '/' focuses search
   document.addEventListener('keydown', e => {
+    if (clearDialog?.open) return;
     if (e.key === 'Escape') {
       hidePinModals();
       hideConfirmResetModal();
@@ -4871,8 +4909,16 @@ function bindAll() {
     if (changes.usage?.newValue) _latestUsageStats = changes.usage.newValue.stats;
     if (changes.usage?.newValue && !changes.settings) {
       if (_s) { _s.stats = changes.usage.newValue.stats; renderStats(_s); renderProtectionStatus(); }
+    } else if (changes.analytics && _s && !changes.settings) {
+      // Exempt study time can change or reset without changing the daily budget.
+      const day = StorageManager.getTodayString(_s.dailyLimit?.resetHour ?? 4);
+      const { oldValue, newValue } = changes.analytics;
+      if (oldValue?.dailyHistory?.[day]?.totalSeconds !== newValue?.dailyHistory?.[day]?.totalSeconds) {
+        renderStats(_s);
+      }
     }
     if (changes.settings?.newValue) {
+      if (clearDialog?.open && listChanged(changes.settings.newValue)) clearDialog.close();
       const newSettings = await StorageManager.getSettings();
       if (
         changes.settings.oldValue?.themeMode !== newSettings.themeMode ||

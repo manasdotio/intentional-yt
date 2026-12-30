@@ -241,6 +241,9 @@
     "message": "分钟",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "开启每日限额，即可设置学习频道豁免。"
+  },
   "toggle_daily_limit": {
     "message": "每日时间上限",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "在YouTube上悬停任意视频，即可使用新屏蔽按钮一键屏蔽频道！",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "要移除此列表中的所有条目吗？此操作无法撤销。"
+  },
   "btn_clear_all": {
     "message": "清空全部",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "请输入 YouTube 频道链接、频道名称或 @账号。此处不支持视频和播放列表链接。"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "已将“$ITEM$”添加到频道允许列表",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "已从频道允许列表移除“$ITEM$”",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$”已在频道允许列表中",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "已清空频道允许列表"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "已将“$ITEM$”添加到关键词允许列表",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "已从关键词允许列表移除“$ITEM$”",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$”已在关键词允许列表中",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "已清空关键词允许列表"
   },
   "toast_channel_added": {
     "message": "已将 \"$NAME$\" 加入屏蔽频道",

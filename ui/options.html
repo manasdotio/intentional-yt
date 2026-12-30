@@ -369,7 +369,7 @@
         <span class="search-empty-sub" data-i18n="search_no_results_sub">Try searching for Shorts, Comments, Feed, or Autoplay</span>
       </div>
 
-      <div id="setting-search-shortcuts" class="setting-search-shortcuts advanced-only" hidden></div>
+      <div id="setting-search-shortcuts" class="setting-search-shortcuts" hidden></div>
       </div><!-- /#setting-controls -->
     </div><!-- /#panel-block -->
 
@@ -455,7 +455,7 @@
     <!-- ── TAB 3: FOCUS ────────────────────────────────────────── -->
     <div id="panel-focus" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-focus">
       <div class="focus-cards-wrap">
-        <section class="focus-section-card focus-session-card" id="focus-session-card" aria-labelledby="focus-session-title">
+        <section class="focus-section-card focus-session-card" id="focus-session-card" aria-labelledby="focus-session-title" tabindex="-1">
           <div class="setting-label"><h2 id="focus-session-title" class="focus-card-title" data-i18n="focus_session_title">Focus session</h2><button type="button" class="setting-help" aria-labelledby="focus-session-title" aria-describedby="help-focus-session" data-help="help-focus-session"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r=".8" fill="currentColor" stroke="none"/></svg></button></div>
           <p id="help-focus-session" class="setting-help-text" hidden data-i18n="focus_session_description">Uses your current protections. Schedules and daily limits still apply.</p>
           <div class="focus-session-actions" id="focus-session-actions">
@@ -1590,15 +1590,15 @@
        ─────────────────────────────────────────────────────────────── -->
   <footer id="watch-bar">
     <div class="watch-bar-left">
-      <div class="watch-capsule" id="watch-capsule" title="Today's Watch Time">
+      <button type="button" class="watch-capsule" id="watch-capsule" data-i18n-title="tab_stats" title="Stats">
         <svg class="watch-capsule-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span class="watch-capsule-label" data-i18n="stats_title_today">Today</span>
         <span id="stats-time" class="watch-capsule-time">0 min</span>
-      </div>
+      </button>
     </div>
     <div class="watch-bar-center">
       <div class="prog" id="watch-prog-wrap"><div id="prog-fill"></div></div>
-      <span id="stats-limit-label" class="watch-limit-badge" data-i18n="stats_no_limit">no limit</span>
+      <button type="button" id="stats-limit-label" class="watch-limit-badge" data-i18n="stats_no_limit">no limit</button>
     </div>
   </footer>
 
@@ -1663,6 +1663,17 @@
       </div>
     </div>
   </div>
+
+  <dialog id="confirm-clear-list" class="iyt-modal-card" aria-labelledby="clear-list-title" aria-describedby="clear-list-prompt">
+    <div class="iyt-modal-header">
+      <h2 class="iyt-modal-title" id="clear-list-title"></h2>
+    </div>
+    <p class="verify-prompt-text" id="clear-list-prompt" data-i18n="confirm_clear_list">Remove every entry from this list? This can’t be undone.</p>
+    <div class="iyt-modal-footer">
+      <button type="button" id="btn-cancel-clear-list" class="btn-secondary" data-i18n="focus_lock_btn_cancel" autofocus>Cancel</button>
+      <button type="button" id="btn-confirm-clear-list" class="btn-primary btn-danger-solid" data-i18n="btn_clear_all">Clear all</button>
+    </div>
+  </dialog>
 
   <!-- Reset Defaults Confirmation Modal (replaces native window.confirm) -->
   <div id="modal-confirm-reset" class="iyt-modal-overlay" style="display:none">

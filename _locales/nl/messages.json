@@ -241,6 +241,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Schakel de daglimiet in om uitzonderingen voor studiekanalen in te stellen."
+  },
   "toggle_daily_limit": {
     "message": "Dagelijkse limiet",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Beweeg over een video op YouTube om kanalen in 1 klik te blokkeren met de nieuwe Blokkeer-knop!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Alle vermeldingen uit deze lijst verwijderen? Dit kan niet ongedaan worden gemaakt."
+  },
   "btn_clear_all": {
     "message": "Alles wissen",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Gebruik een YouTube-kanaallink, kanaalnaam of @handle. Links naar video's en afspeellijsten werken hier niet."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "‘$ITEM$’ toegevoegd aan de lijst met toegestane kanalen",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "‘$ITEM$’ verwijderd uit de lijst met toegestane kanalen",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "‘$ITEM$’ staat al op de lijst met toegestane kanalen",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Lijst met toegestane kanalen leeggemaakt"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "‘$ITEM$’ toegevoegd aan de lijst met toegestane zoekwoorden",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "‘$ITEM$’ verwijderd uit de lijst met toegestane zoekwoorden",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "‘$ITEM$’ staat al op de lijst met toegestane zoekwoorden",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Lijst met toegestane zoekwoorden leeggemaakt"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" toegevoegd aan geblokkeerde kanalen",

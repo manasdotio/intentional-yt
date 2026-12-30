@@ -241,6 +241,9 @@
     "message": "λεπτά",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Ενεργοποίησε το ημερήσιο όριο για να ορίσεις εξαιρέσεις για κανάλια μελέτης."
+  },
   "toggle_daily_limit": {
     "message": "Ημερήσιο όριο",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Τοποθετήστε τον κέρσορα πάνω από οποιοδήποτε βίντεο στο YouTube για να αποκλείσετε κανάλια με 1 κλικ!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Να αφαιρεθούν όλες οι καταχωρίσεις από αυτή τη λίστα; Η ενέργεια δεν αναιρείται."
+  },
   "btn_clear_all": {
     "message": "Εκκαθάριση όλων",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Χρησιμοποιήστε σύνδεσμο καναλιού YouTube, όνομα καναλιού ή @handle. Οι σύνδεσμοι βίντεο και λιστών αναπαραγωγής δεν λειτουργούν εδώ."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "Το «$ITEM$» προστέθηκε στη λίστα επιτρεπόμενων καναλιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "Το «$ITEM$» αφαιρέθηκε από τη λίστα επιτρεπόμενων καναλιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "Το «$ITEM$» υπάρχει ήδη στη λίστα επιτρεπόμενων καναλιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Η λίστα επιτρεπόμενων καναλιών εκκαθαρίστηκε"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "Το «$ITEM$» προστέθηκε στη λίστα επιτρεπόμενων λέξεων-κλειδιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "Το «$ITEM$» αφαιρέθηκε από τη λίστα επιτρεπόμενων λέξεων-κλειδιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "Το «$ITEM$» υπάρχει ήδη στη λίστα επιτρεπόμενων λέξεων-κλειδιών",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Η λίστα επιτρεπόμενων λέξεων-κλειδιών εκκαθαρίστηκε"
   },
   "toast_channel_added": {
     "message": "Προστέθηκε το \"$NAME$\" στα αποκλεισμένα κανάλια",

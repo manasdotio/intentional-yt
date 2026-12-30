@@ -72,7 +72,7 @@ const IYT_Timer = (() => {
   function _pendingSeconds() {
     let total = 0;
     for (const b of _pendingBatches.values()) {
-      if (b.day === _day) total += b.seconds;
+      if (b.day === _day && !b.exempt) total += b.seconds;
     }
     return total;
   }
@@ -267,7 +267,18 @@ const IYT_Timer = (() => {
     const next = v?.phase === 'watching' ? v.sessionDeadline : v?.breakUntil;
     if (next > Date.now()) _sessionDeadlineTimer = setTimeout(() => { _syncCurrentSettings().catch(handleTimerError); }, Math.min(2147483647, next - Date.now() + 25));
   }
+  function discardResetPlayback(settings) {
+    if (!_settings || (_settings.stats?.resetId ?? '') === (settings.stats?.resetId ?? '')) return;
+    _batchAccumulator = 0;
+    _pendingBatches.clear();
+    _lastTick = performance.now();
+    _lastMediaTime = _video?.currentTime || 0;
+    _warnedBudget = null;
+    _baseWatchSeconds = settings.stats.todayWatchSeconds;
+  }
+
   async function _syncSession(settings) {
+    discardResetPlayback(settings);
     ++_settingsGeneration;
     _settings = settings;
     if (_completionPending && (settings.videoSession?.token !== _completionPending || settings.videoSession?.phase !== 'watching')) _completionPending = null;
@@ -843,30 +854,25 @@ const IYT_Timer = (() => {
     if (_contextInvalidated || seconds <= 0) return Promise.resolve();
     const id = _batchPrefix + ':' + (++_batchSequence);
     const channelInfo = _getChannelInfo();
-    const batch = { seconds, day: _day, channelId: channelInfo.id, channelName: channelInfo.name };
-    if (_studyChannelExempt && _settings?.exemptStudyChannels) {
-      if (typeof IYT_Analytics !== 'undefined' && batch.channelId && batch.channelId !== 'unknown') {
-        IYT_Analytics.recordChannelWatch(seconds, batch.channelId, batch.channelName, batch.day, new Date().getHours()).catch(() => {});
-      }
-      return Promise.resolve();
-    }
+    const batch = {
+      seconds, day: _day, channelId: channelInfo.id, channelName: channelInfo.name,
+      hour: new Date().getHours(), resetId: _settings?.stats?.resetId ?? '',
+      exempt: Boolean(_studyChannelExempt && _settings?.exemptStudyChannels)
+    };
     _pendingBatches.set(id, batch);
     async function send(attempt = 0) {
-      if (_contextInvalidated) return;
+      if (_contextInvalidated || !_pendingBatches.has(id)) return;
       try {
         const generation = _settingsGeneration;
-        const response = await StorageManager.recordWatch(seconds, id, batch.day);
+        const response = await StorageManager.recordWatch(seconds, id, batch.day, batch);
         const settings = generation === _settingsGeneration || !_settings ? response : _settings;
         _pendingBatches.delete(id);
         ++_settingsGeneration;
+        discardResetPlayback(settings);
         _settings = settings;
         _baseWatchSeconds = settings.stats.todayWatchSeconds;
         _day = StorageManager.getTodayString(settings?.dailyLimit?.resetHour);
         if (_isLimitExceeded()) { _video?.pause(); _showLimitOverlay(); }
-        // Record per-channel analytics with hour bucket (best-effort, non-blocking)
-        if (typeof IYT_Analytics !== 'undefined' && batch.channelId && batch.channelId !== 'unknown') {
-          IYT_Analytics.recordChannelWatch(seconds, batch.channelId, batch.channelName, batch.day, new Date().getHours()).catch(() => {});
-        }
       } catch (error) {
         if (/Extension context invalidated|Receiving end does not exist|Could not establish connection|sendMessage/i.test(String(error?.stack || error?.message || error || '')) || error?.code === 'CONTEXT_INVALIDATED' || (error instanceof TypeError)) {
           handleTimerError(error);
@@ -1101,6 +1107,7 @@ const IYT_Timer = (() => {
     }
     await I18N.setLanguage(settings.userLanguage || 'auto');
     if (generation !== _attachGeneration || id !== _getVideoId() || !_validRoute()) return;
+    discardResetPlayback(settings);
     _settings = settings;
     _video = video;
     _attachedId = id;

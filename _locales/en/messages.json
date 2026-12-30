@@ -229,6 +229,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Turn on Daily Limit to set up Study channel exemptions."
+  },
   "toggle_daily_limit": {
     "message": "Daily limit",
     "description": "Toggle label for daily total playback time limit"
@@ -459,6 +462,9 @@
     "message": "Hover over any video on YouTube to block channels in 1 click with the new Block button!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Remove every entry from this list? This can’t be undone."
+  },
   "btn_clear_all": {
     "message": "Clear all",
     "description": "Button to clear all items in a blocklist"
@@ -525,6 +531,36 @@
   },
   "channel_input_invalid": {
     "message": "Use a YouTube channel link, channel name or @handle. Video and playlist links won't work here."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "Added “$ITEM$” to the channel allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "Removed “$ITEM$” from the channel allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” is already in the channel allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Cleared the channel allowlist"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "Added “$ITEM$” to the keyword allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "Removed “$ITEM$” from the keyword allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” is already in the keyword allowlist",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Cleared the keyword allowlist"
   },
   "toast_channel_added": {
     "message": "Added \"$NAME$\" to blocked channels",

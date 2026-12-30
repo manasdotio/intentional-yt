@@ -29,6 +29,26 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.goto('chrome-extension://' + worker.url().split('/')[2] + '/ui/popup.html');
     await popup.waitForFunction(() => document.getElementById('toggle-extensionEnabled')?.checked);
     await popup.locator('#btn-dismiss-welcome').click();
+    const simpleSearch = popup.locator('#input-toggle-search');
+    for (const [query, destination] of [
+      ['daily limit', '#toggle-dailyLimit'],
+      ['focus session', '[data-focus-minutes="25"]'],
+      ['keyword', '#input-keyword-blocklist']
+    ]) {
+      await simpleSearch.fill(query);
+      assert.equal(await popup.locator('#simple-mode-banner').isVisible(), false);
+      assert.equal(await popup.locator('#setting-search-shortcuts').isVisible(), true);
+      await simpleSearch.press('ArrowDown');
+      await popup.keyboard.press('Enter');
+      await popup.waitForFunction(selector => document.querySelector(selector) === document.activeElement, destination);
+      assert.equal(await popup.locator('#btn-mode-simple').getAttribute('aria-checked'), 'true');
+      await popup.locator('#tab-btn-block').click();
+    }
+    await simpleSearch.fill('zzzznomatch');
+    assert.equal(await popup.locator('#search-no-results').isVisible(), true);
+    await simpleSearch.press('Escape');
+    assert.equal(await popup.locator('#simple-mode-banner').isVisible(), true);
+    console.log('PASS Simple mode shows cross-tab results and preserves the selected mode');
     await popup.locator('#btn-mode-simple').press('ArrowRight');
     assert.equal(await popup.locator('#btn-mode-advanced').getAttribute('aria-checked'), 'true');
     assert.equal(await popup.evaluate(() => document.activeElement.id), 'btn-mode-advanced');
@@ -59,7 +79,7 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       ['daily limit', 'toggle-dailyLimit'], ['block channel', 'input-channel-blocklist'],
       ['keyword', 'input-keyword-blocklist'], ['quick block', 'toggle-enableQuickBlock'],
       ['break reminder', 'toggle-softReminder'], ['focus lock', 'toggle-focusLockEnabled'],
-      ['schedule', 'toggle-scheduledBlockingEnabled'], ['study', 'btn-end-focus-session']
+      ['schedule', 'toggle-scheduledBlockingEnabled'], ['study', 'focus-session-card']
     ];
     for (const [query, target] of destinations) {
       await popup.locator('#tab-btn-block').click();
@@ -73,7 +93,7 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       await popup.locator('#input-toggle-search').fill(query);
       assert.equal(await popup.locator('#search-no-results').isVisible(), false);
       await popup.locator('.setting-search-shortcut[data-target="' + target + '"]').press('Enter');
-      const expected = target === 'btn-end-focus-session' ? '[data-focus-minutes="25"]' : '#' + target;
+      const expected = target === 'focus-session-card' ? '[data-focus-minutes="25"]' : '#' + target;
       assert.equal(await popup.locator(expected).isVisible(), true, query);
       assert.equal(await popup.locator(expected).evaluate(el => el === document.activeElement), true, query);
     }
@@ -128,6 +148,80 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await channelInput.press('Enter');
     await popup.waitForFunction(() => document.getElementById('toast-message').textContent.includes('already'));
     assert.equal(await popup.evaluate(async () => (await StorageManager.getSettings()).channelBlocklist.filter(entry => entry === '@study.channel').length), 1);
+    const expectToast = message => popup.waitForFunction(
+      expected => document.getElementById('toast-message').textContent === expected, message, { timeout: 4000 }
+    );
+    await expectToast('"@study.channel" is already in the channel blocklist');
+    const checkFilterSearch = async (mode, action) => {
+      await popup.waitForFunction(mode => document.getElementById('btn-mode-' + mode).getAttribute('aria-checked') === 'true', mode.toLowerCase());
+      for (const [query, target, heading, label] of [
+        ['keyword', 'input-keyword-blocklist', 'keyword-filter-title', 'Keyword ' + mode],
+        ['channel ' + mode, 'input-channel-blocklist', 'channel-filter-title', 'Channel ' + mode],
+        ['quick ' + action, 'toggle-enableQuickBlock', 'quick-block-label', 'Show ' + action + ' buttons']
+      ]) {
+        await popup.locator('#tab-btn-block').click();
+        await popup.locator('#input-toggle-search').fill(query);
+        const result = popup.locator(`.setting-search-shortcut[data-target="${target}"]`);
+        assert.equal(await result.locator('span').textContent({ timeout: 4000 }), label);
+        await result.press('Enter');
+        await popup.waitForFunction(id => document.activeElement.id === id, target, { timeout: 4000 });
+        assert.equal(await popup.locator('#' + heading).textContent(), label);
+        assert.equal(await popup.evaluate(async () => (await StorageManager.getSettings()).filterMode), mode.toLowerCase());
+      }
+    };
+    await popup.locator('#btn-mode-allowlist').click();
+    await checkFilterSearch('Allowlist', 'Allow');
+    const dialog = popup.locator('#confirm-clear-list');
+    const confirmClear = popup.locator('#btn-confirm-clear-list');
+    const cancelClear = popup.locator('#btn-cancel-clear-list');
+    await popup.setViewportSize({ width: 320, height: 530 });
+    for (const [type, item] of [['channel', '@study.channel'], ['keyword', 'algebra']]) {
+      const input = popup.locator(`#input-${type}-blocklist`);
+      const add = async () => {
+        await input.fill(item);
+        await input.press('Enter');
+      };
+      await add();
+      await expectToast(`Added “${item}” to the ${type} allowlist`);
+      await add();
+      await expectToast(`“${item}” is already in the ${type} allowlist`);
+      await popup.locator(`#${type}-blocklist-chips .blocklist-chip-remove`).click();
+      await expectToast(`Removed “${item}” from the ${type} allowlist`);
+      await add();
+      await expectToast(`Added “${item}” to the ${type} allowlist`);
+      const clear = popup.locator(`#btn-clear-${type}s`);
+      await clear.click();
+      assert.equal(await popup.locator('#clear-list-title').textContent(), type === 'channel' ? 'Channel Allowlist (1)' : 'Keyword Allowlist (1)');
+      assert.equal(await cancelClear.evaluate(el => el === document.activeElement), true);
+      assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= innerWidth));
+      await cancelClear.click();
+      await clear.click();
+      await popup.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden', timeout: 4000 });
+      await clear.click();
+      await popup.mouse.click(2, 2);
+      await dialog.waitFor({ state: 'hidden', timeout: 4000 });
+      assert.deepEqual(await popup.evaluate(async type => (await StorageManager.getSettings())[type + 'Allowlist'], type), [item]);
+      await clear.click();
+      await confirmClear.click();
+      await expectToast(`Cleared the ${type} allowlist`);
+      assert.equal(await input.evaluate(el => el === document.activeElement), true);
+    }
+    await popup.setViewportSize({ width: 540, height: 530 });
+    await popup.locator('#btn-mode-blocklist').click();
+    await checkFilterSearch('Blocklist', 'Block');
+    console.log('PASS search labels and destinations follow both filter modes without changing them');
+    await popup.locator('#channel-blocklist-chips .blocklist-chip-remove').waitFor();
+    await popup.locator('#btn-clear-channels').click();
+    await worker.evaluate(() => StorageManager.changeList('channelBlocklist', '@another'));
+    await dialog.waitFor({ state: 'hidden', timeout: 4000 });
+    await popup.locator('#channel-blocklist-chips .blocklist-chip-remove').nth(1).waitFor();
+    await popup.locator('#btn-clear-channels').click();
+    assert.equal(await popup.locator('#clear-list-title').textContent(), 'Channel Blocklist (2)');
+    await confirmClear.press('Enter');
+    await popup.waitForFunction(async () => (await StorageManager.getSettings()).channelBlocklist.length === 0);
+    console.log('PASS Clear all requires confirmation, cancels safely and dismisses stale list prompts');
+    console.log('PASS channel and keyword allowlist notifications for add, duplicate, remove and clear');
     await popup.locator('#tab-btn-block').click();
     console.log('PASS invalid channel links never save; correction, valid channel links and duplicate handling work');
 
@@ -197,7 +291,66 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.locator('#tab-btn-stats').click();
     assert.equal(await popup.locator('[data-i18n="stats_learning_share"]').first().textContent(),'Learning share');
     assert.equal(await popup.locator('[data-i18n="stats_busiest_hours"]').textContent(),'Busiest viewing hours');
+    await popup.locator('#btn-chart-tab-hours').click();
+    await popup.locator('#stats-heatmap-chart .heatmap-bar-col').first().waitFor({ state: 'attached', timeout: 5000 });
     assert.equal(await popup.locator('#btn-heatmap-schedule').isDisabled(),true,'no invented window without data');
+    await popup.evaluate(async () => {
+      const today = StorageManager.getTodayString();
+      for (const hour of [19, 20]) {
+        await IYT_Analytics.recordChannelWatch(900, '@test', 'Test', today, hour);
+      }
+    });
+    assert.equal(await popup.evaluate(async () => (await IYT_Analytics.getHourlyDistribution()).peakWindow.startStr), '19:00');
+    await popup.locator('#btn-heatmap-schedule:enabled').waitFor({ timeout: 5000 });
+    const header = popup.locator('#card-focus-schedule .focus-card-header');
+    const schedulesBefore = await popup.evaluate(async () => (await StorageManager.getSettings()).scheduledBlocking);
+    for (const expanded of ['true', 'false']) {
+      await popup.locator('#tab-btn-focus').click();
+      if (await header.getAttribute('aria-expanded') !== expanded) await header.click();
+      assert.equal(await header.getAttribute('aria-expanded'), expanded);
+      await popup.locator('#tab-btn-stats').click();
+      await popup.locator('#btn-chart-tab-hours').click();
+      await popup.locator('#btn-heatmap-schedule').click({ timeout: 5000 });
+      await popup.locator('#schedule-form-wrap').waitFor({ state: 'visible', timeout: 5000 });
+      assert.equal(await header.getAttribute('aria-expanded'), 'true');
+      assert.equal(await popup.evaluate(() => document.activeElement.id), 'schedule-input-label');
+      assert.equal(await popup.locator('#schedule-input-start').inputValue(), '19:00');
+      assert.equal(await popup.locator('#schedule-input-end').inputValue(), '21:00');
+      assert.deepEqual(await popup.evaluate(async () => (await StorageManager.getSettings()).scheduledBlocking), schedulesBefore);
+      await popup.locator('#btn-cancel-schedule').click();
+    }
+    console.log('PASS Set Schedule opens and prefills the form from either card state without changing saved schedules');
+    await popup.locator('#tab-btn-stats').click();
+    await popup.locator('#btn-chart-tab-hours').click();
+    await popup.locator('#btn-heatmap-schedule:enabled').waitFor();
+    await popup.locator('#btn-stats-panel-reset').click();
+    await popup.locator('#btn-heatmap-schedule:disabled').waitFor({ timeout: 5000 });
+    assert.equal(await popup.locator('#stats-heatmap-chart .heatmap-bar:not([hidden])').count(), 0);
+    assert.equal(await popup.evaluate(async () => (await IYT_Analytics.getHourlyDistribution()).peakWindow.hasData), false);
+    console.log('PASS Reset Today refreshes hourly data even with a zero budget counter');
+    const playback = await popup.evaluate(async () => {
+      const { stats } = await StorageManager.getSettings();
+      const batch = { channelId: '@lesson', hour: 11, resetId: stats.resetId };
+      await StorageManager.recordWatch(15, 'lesson', stats.lastStatsReset, batch);
+      await StorageManager.recordWatch(15, 'lesson', stats.lastStatsReset, batch);
+      return batch;
+    });
+    await popup.locator('#btn-heatmap-schedule:enabled').waitFor({ timeout: 5000 });
+    const readTotals = () => popup.evaluate(async () => {
+      const { usage, analytics } = await browser.storage.local.get(['usage', 'analytics']);
+      const day = analytics.dailyHistory[usage.stats.lastStatsReset];
+      return [usage.stats.todayWatchSeconds, day?.totalSeconds, day?.hours[11], day?.channels['@lesson']];
+    });
+    assert.deepEqual(await readTotals(), [15, 15, 15, 15]);
+    await popup.locator('#btn-stats-panel-reset').click();
+    await popup.locator('#btn-heatmap-schedule:disabled').waitFor({ timeout: 5000 });
+    await popup.evaluate(async batch => {
+      const { stats } = await StorageManager.getSettings();
+      await StorageManager.recordWatch(15, 'late', stats.lastStatsReset, batch);
+      await StorageManager.recordWatch(5, 'fresh', stats.lastStatsReset, { ...batch, resetId: stats.resetId });
+    }, playback);
+    assert.deepEqual(await readTotals(), [5, 5, 5, 5]);
+    console.log('PASS open Stats counts retries once and rejects late playback across consecutive resets');
     const options=await context.newPage();
     await options.goto('chrome-extension://'+worker.url().split('/')[2]+'/ui/options.html');
     await options.waitForFunction(()=>typeof _s!=='undefined' && _s);

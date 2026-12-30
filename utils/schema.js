@@ -5,6 +5,11 @@ globalThis.IYT_validate = function (input, portable = false) {
   const fail = path => { throw new Error(`Invalid setting: ${path}`); };
   const object = v => v && typeof v === 'object' && !Array.isArray(v);
   if (!object(input)) fail('settings');
+  // The worker validates and restores pending commands separately. A clear
+  // snapshot can duplicate an entire list and is not part of the preferences.
+  if (!portable && input.focusLock?.pendingUnlock?.command?.op === 'clearList') {
+    input = { ...input, focusLock: { ...input.focusLock, pendingUnlock: null } };
+  }
   if (JSON.stringify(input).length > 250000) fail('file too large');
   const visit = (value, template, path = '') => {
     if (!object(value)) fail(path);

@@ -241,6 +241,9 @@
     "message": "dk",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Ders kanallarına istisna tanımlamak için günlük sınırı açın."
+  },
   "toggle_daily_limit": {
     "message": "Günlük limit",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "YouTube'da herhangi bir videonun üzerine gelerek kanalları tek tıkla engelleyin!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Bu listedeki tüm öğeler kaldırılsın mı? Bu işlem geri alınamaz."
+  },
   "btn_clear_all": {
     "message": "Tümünü temizle",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "YouTube kanal bağlantısı, kanal adı veya @kullanıcıadı kullanın. Video ve oynatma listesi bağlantıları burada çalışmaz."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "“$ITEM$” izin verilen kanallar listesine eklendi",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "“$ITEM$” izin verilen kanallar listesinden kaldırıldı",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” zaten izin verilen kanallar listesinde",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "İzin verilen kanallar listesi temizlendi"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "“$ITEM$” izin verilen anahtar kelimeler listesine eklendi",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "“$ITEM$” izin verilen anahtar kelimeler listesinden kaldırıldı",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” zaten izin verilen anahtar kelimeler listesinde",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "İzin verilen anahtar kelimeler listesi temizlendi"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" engellenen kanallara eklendi",

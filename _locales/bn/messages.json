@@ -241,6 +241,9 @@
     "message": "মিনিট",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "পড়াশোনার চ্যানেলগুলোকে ছাড় দিতে দৈনিক সীমা চালু করুন।"
+  },
   "toggle_daily_limit": {
     "message": "দৈনিক সীমা",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "ইউটিউবে যেকোনো ভিডিওর উপর মাউস রেখে নতুন ব্লক বাটনে ১ ক্লিকে চ্যানেল ব্লক করুন!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "এই তালিকা থেকে সব এন্ট্রি সরাবেন? এই কাজটি ফিরিয়ে নেওয়া যাবে না।"
+  },
   "btn_clear_all": {
     "message": "সব মুছুন",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "YouTube চ্যানেলের লিঙ্ক, চ্যানেলের নাম বা @handle ব্যবহার করুন। ভিডিও ও প্লেলিস্টের লিঙ্ক এখানে কাজ করবে না।"
+  },
+  "toast_allowlist_channel_added": {
+    "message": "অনুমোদিত চ্যানেলের তালিকায় “$ITEM$” যোগ করা হয়েছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "অনুমোদিত চ্যানেলের তালিকা থেকে “$ITEM$” সরানো হয়েছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "“$ITEM$” ইতিমধ্যেই অনুমোদিত চ্যানেলের তালিকায় আছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "অনুমোদিত চ্যানেলের তালিকা খালি করা হয়েছে"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "অনুমোদিত কীওয়ার্ডের তালিকায় “$ITEM$” যোগ করা হয়েছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "অনুমোদিত কীওয়ার্ডের তালিকা থেকে “$ITEM$” সরানো হয়েছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "“$ITEM$” ইতিমধ্যেই অনুমোদিত কীওয়ার্ডের তালিকায় আছে",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "অনুমোদিত কীওয়ার্ডের তালিকা খালি করা হয়েছে"
   },
   "toast_channel_added": {
     "message": "ব্লক চ্যানেলে \"$NAME$\" যোগ করা হয়েছে",

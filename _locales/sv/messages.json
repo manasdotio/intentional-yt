@@ -241,6 +241,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Aktivera dagsgränsen för att ange undantag för studiekanaler."
+  },
   "toggle_daily_limit": {
     "message": "Daglig gräns",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "För muspekaren över valfri video på YouTube för att blockera kanaler med 1 klick!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Ta bort alla poster från den här listan? Det går inte att ångra."
+  },
   "btn_clear_all": {
     "message": "Rensa alla",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Använd en länk till en YouTube-kanal, kanalens namn eller @handle. Länkar till videor och spellistor fungerar inte här."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "Lade till ”$ITEM$” i listan över tillåtna kanaler",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "Tog bort ”$ITEM$” från listan över tillåtna kanaler",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "”$ITEM$” finns redan i listan över tillåtna kanaler",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Listan över tillåtna kanaler har tömts"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "Lade till ”$ITEM$” i listan över tillåtna sökord",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "Tog bort ”$ITEM$” från listan över tillåtna sökord",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "”$ITEM$” finns redan i listan över tillåtna sökord",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Listan över tillåtna sökord har tömts"
   },
   "toast_channel_added": {
     "message": "Lade till \"$NAME$\" bland blockerade kanaler",

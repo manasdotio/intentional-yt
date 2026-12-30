@@ -1302,6 +1302,7 @@ body.mode-simple.is-searching .detailed-header.advanced-only.search-match {
   display: flex !important;
 }
 
+body.is-searching .simple-mode-banner,
 body.mode-advanced .simple-only {
   display: none !important;
 }
@@ -4377,6 +4378,11 @@ body.ext-off .about-wrap {
   }
 }
 
+#confirm-clear-list:not([open]) { display: none; }
+#confirm-clear-list { margin: auto; width: min(320px, 100vw - 24px); }
+#confirm-clear-list::backdrop { background: rgba(0, 0, 0, 0.45); }
+#confirm-clear-list .iyt-modal-footer { flex-wrap: wrap; }
+
 .iyt-modal-header {
   padding-bottom: 10px;
   border-bottom: 0.5px solid var(--rule-section);
@@ -4822,6 +4828,7 @@ body.ext-off .about-wrap {
 
 /* ── Watch Time Inset Capsule ──────────────────────────────── */
 .watch-capsule {
+  font: inherit;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4902,11 +4909,20 @@ body.ext-off .about-wrap {
 }
 
 .watch-limit-badge {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
   font-size: 11px;
   font-weight: 550;
   color: var(--ink-secondary);
   white-space: nowrap;
   letter-spacing: -0.01em;
+}
+
+.watch-limit-badge:hover {
+  color: var(--accent);
 }
 
 .watch-limit-badge.limit-unrestricted {
@@ -4916,7 +4932,6 @@ body.ext-off .about-wrap {
   padding: 2px 7px;
   border-radius: 10px;
   border: 1px solid var(--rule-hairline);
-  cursor: pointer;
   transition: all var(--duration-snap) var(--ease-out-gentle);
 }
 

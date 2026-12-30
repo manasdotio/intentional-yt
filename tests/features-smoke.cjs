@@ -152,6 +152,11 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     assert.equal(await popup.locator('#focus-session-lock-hint').isVisible(), true);
     assert.equal(await popup.locator('#btn-end-focus-session').isVisible(), false);
     assert.equal(await popup.locator('#toggle-extensionEnabled').isDisabled(), true);
+    await popup.locator('#tab-btn-block').click();
+    await popup.locator('#input-toggle-search').fill('focus session');
+    await popup.locator('[data-target="focus-session-card"]').click();
+    await popup.waitForFunction(() => document.activeElement.id === 'focus-session-card');
+    assert.equal(await popup.locator('#focus-active-pill').isVisible(), true);
     const session = await worker.evaluate(async () => {
       const s = await StorageManager.getSettings();
       return { locked: s.focusSessionLocked, until: s.focusSessionUntil, alarm: (await browser.alarms.get('iyt-deadline')).scheduledTime };
@@ -171,11 +176,16 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.setViewportSize({ width: 540, height: 680 });
     console.log('PASS: timed session lock, popup reload, rejected weakening and automatic release');
     const toggleDaily = popup.locator('#toggle-dailyLimit');
-    const configureLimit = async target => {
+    const configureLimit = async (target, fromFooter = false) => {
       await popup.locator('#card-focus-time .focus-card-header').click();
       await popup.locator('#card-focus-time.collapsed').waitFor();
-      await popup.locator('#tab-btn-stats').click();
-      await popup.locator('#btn-stats-goto-focus').click();
+      if (fromFooter) {
+        await popup.locator('#tab-btn-block').click();
+        await popup.locator('button#stats-limit-label').click();
+      } else {
+        await popup.locator('#tab-btn-stats').click();
+        await popup.locator('#btn-stats-goto-focus').click();
+      }
       await popup.waitForFunction(id => document.activeElement.id === id, target);
       assert.equal(await popup.locator('#card-focus-time .focus-card-header').getAttribute('aria-expanded'), 'true');
       assert.ok(await popup.evaluate(() => {
@@ -186,15 +196,42 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
       }), 'Daily limit and its focused control are in view');
     };
     await configureLimit('toggle-dailyLimit');
+    await popup.setViewportSize({ width: 320, height: 530 });
+    await configureLimit('toggle-dailyLimit', true);
+    await popup.locator('#tab-btn-block').click();
+    await popup.locator('#stats-limit-label').press('Enter');
+    await popup.waitForFunction(() => document.activeElement.id === 'toggle-dailyLimit');
+    console.log('PASS: No limit opens Daily Limit by mouse and keyboard without enabling it');
+    const openStudyLimit = async expectedId => {
+      await popup.locator('#card-focus-time .focus-card-header').click();
+      await popup.locator('#card-focus-time.collapsed').waitFor();
+      await popup.locator('#tab-btn-settings').click();
+      await popup.locator('#row-open-pro-modal').click();
+      await popup.locator('[data-pro-jump="study-limit"]').click();
+      await popup.waitForFunction(id => {
+        const control = document.activeElement;
+        const viewport = document.querySelector('#scroll').getBoundingClientRect();
+        const box = control.getBoundingClientRect();
+        return control.id === id && box.height > 0 && box.top >= viewport.top && box.bottom <= viewport.bottom;
+      }, expectedId, { timeout: 5000 });
+      assert.equal(await popup.locator('#modal-pro-license').isVisible(), false);
+    };
+    await openStudyLimit('toggle-dailyLimit');
+    assert.match(await popup.locator('#toast-message').textContent(), /Turn on Daily Limit.*Study/);
     assert.equal(await toggleDaily.isChecked(), false, 'navigation does not enable the limit');
     if (!(await toggleDaily.isChecked())) await toggleDaily.check();
     await popup.locator('#daily-limit-expand.open').waitFor({ state: 'visible' });
+    await openStudyLimit('toggle-limitExemptStudy');
+    assert.equal(await popup.locator('#toggle-limitExemptStudy').isChecked(), false);
+    console.log('PASS: Study Mode Suite targets the visible prerequisite or exemption at 320px');
     await popup.setViewportSize({ width: 320, height: 530 });
     await configureLimit('select-dailyLimitMinutes');
+    await configureLimit('select-dailyLimitMinutes', true);
     await popup.locator('#select-dailyLimitMinutes').selectOption('custom');
     await popup.locator('#input-dailyLimitCustom').fill('37');
     await popup.waitForFunction(async () => (await StorageManager.getSettings()).dailyLimit.limitMinutes === 37);
     await configureLimit('input-dailyLimitCustom');
+    await configureLimit('input-dailyLimitCustom', true);
     assert.equal(await popup.locator('#input-dailyLimitCustom').inputValue(), '37');
     await popup.locator('#select-dailyLimitMinutes').selectOption('60');
     await popup.setViewportSize({ width: 540, height: 680 });
@@ -206,6 +243,15 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.locator('#select-leisureLimitMinutes').selectOption('15');
     await popup.locator('#select-dailyLimitResetHour').selectOption('0');
     await popup.waitForFunction(() => document.getElementById('badge-focus-time').textContent.includes('15'));
+    await popup.locator('#stats-time').click();
+    await popup.locator('#panel-stats.active').waitFor({ timeout: 5000 });
+    await popup.locator('#stats-limit-label').press('Enter');
+    await popup.waitForFunction(() => document.activeElement.id === 'select-leisureLimitMinutes', null, { timeout: 5000 });
+    await popup.locator('button#watch-capsule').press('Space');
+    await popup.locator('#panel-stats.active').waitFor({ timeout: 5000 });
+    await popup.locator('#stats-limit-label').click();
+    await popup.waitForFunction(() => document.activeElement.id === 'select-leisureLimitMinutes', null, { timeout: 5000 });
+    console.log('PASS: footer opens the displayed limit and the watch counter opens Stats by mouse and keyboard');
     const savedSplit = await popup.evaluate(() => StorageManager.getSettings());
     assert.equal(savedSplit.exemptStudyChannels, true);
     assert.equal(savedSplit.dailyLimit.limitMinutes, 60);

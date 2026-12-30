@@ -51,6 +51,27 @@ const IYT_Analytics = (() => {
     pruneHistory(history);
   }
 
+  // Undo only this day's contributions. Channel totals can predate retained history.
+  function clearActivityDay(data, date) {
+    const history = data?.dailyHistory;
+    const day = history?.[date];
+    if (!day) return false;
+    delete history[date];
+    const dates = Object.keys(history).sort().reverse();
+    for (const [id, seconds] of Object.entries(day.channels || {})) {
+      const channel = data.channels?.[id];
+      if (!channel) continue;
+      channel.seconds = Math.max(0, (channel.seconds || 0) - seconds);
+      if (channel.lastSeen === date) {
+        channel.lastSeen = dates.find(key => history[key]?.channels?.[id] > 0) || '';
+      }
+      if (!channel.seconds && channel.tag !== 'study' && channel.tag !== 'leisure') {
+        delete data.channels[id];
+      }
+    }
+    return true;
+  }
+
   function focusDayStatus(day, thresholdMinutes) {
     // A zero from opening Stats in older versions was only a placeholder.
     // A closed budget can legitimately be zero, including exempt study time.
@@ -99,45 +120,48 @@ const IYT_Analytics = (() => {
     return next;
   }
 
+  // The worker commits this mutation alongside the counter and batch ID.
+  function addPlayback(data, { seconds, channelId, channelName, dateStr, hour }) {
+    const day = data.dailyHistory[dateStr] ??= { totalSeconds: 0, channels: {}, hours: {} };
+    day.totalSeconds += seconds;
+    const h = Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : new Date().getHours();
+    day.hours ??= {};
+    day.hours[h] = (day.hours[h] || 0) + seconds;
+    pruneHistory(data.dailyHistory);
+
+    const id = sanitiseChannelId(channelId);
+    if (id === 'unknown' || id === '__proto__') return;
+    day.channels ??= {};
+    day.channels[id] = (Object.hasOwn(day.channels, id) ? day.channels[id] : 0) + seconds;
+    const name = sanitiseName(channelName);
+
+    if (!Object.hasOwn(data.channels, id)) data.channels[id] = { name, seconds: 0, lastSeen: dateStr, tag: 'unassigned' };
+    data.channels[id].seconds += seconds;
+    data.channels[id].lastSeen = dateStr;
+    if (name && name !== 'Unknown') data.channels[id].name = name;
+    if (!data.channels[id].tag) data.channels[id].tag = 'unassigned';
+
+    const channelEntries = Object.entries(data.channels);
+    if (channelEntries.length > MAX_CHANNELS) {
+      const sorted = channelEntries.sort((a, b) => {
+        const aTagged = a[1].tag === 'study' || a[1].tag === 'leisure' ? 1 : 0;
+        const bTagged = b[1].tag === 'study' || b[1].tag === 'leisure' ? 1 : 0;
+        if (aTagged !== bTagged) return bTagged - aTagged;
+        return b[1].seconds - a[1].seconds;
+      });
+      data.channels = Object.fromEntries(sorted.slice(0, MAX_CHANNELS));
+    }
+  }
+
   async function _executeLocal(action, payload = {}) {
     switch (action) {
       case 'recordChannelWatch': {
-        const { seconds, channelId, channelName, dateStr, hour } = payload;
+        const { seconds, dateStr } = payload;
         if (!Number.isFinite(seconds) || seconds <= 0) return null;
         if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
 
-        const id = sanitiseChannelId(channelId);
-        const name = sanitiseName(channelName);
         const data = await _read();
-
-        if (!data.channels[id]) data.channels[id] = { name, seconds: 0, lastSeen: dateStr, tag: 'unassigned' };
-        data.channels[id].seconds += seconds;
-        data.channels[id].lastSeen = dateStr;
-        if (name && name !== 'Unknown') data.channels[id].name = name;
-        if (!data.channels[id].tag) data.channels[id].tag = 'unassigned';
-
-        const channelEntries = Object.entries(data.channels);
-        if (channelEntries.length > MAX_CHANNELS) {
-          const sorted = channelEntries.sort((a, b) => {
-            const aTagged = a[1].tag === 'study' || a[1].tag === 'leisure' ? 1 : 0;
-            const bTagged = b[1].tag === 'study' || b[1].tag === 'leisure' ? 1 : 0;
-            if (aTagged !== bTagged) return bTagged - aTagged;
-            return b[1].seconds - a[1].seconds;
-          });
-          data.channels = Object.fromEntries(sorted.slice(0, MAX_CHANNELS));
-        }
-
-        if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
-        if (!data.dailyHistory[dateStr].hours) data.dailyHistory[dateStr].hours = {};
-        data.dailyHistory[dateStr].totalSeconds += seconds;
-        if (!data.dailyHistory[dateStr].channels[id]) data.dailyHistory[dateStr].channels[id] = 0;
-        data.dailyHistory[dateStr].channels[id] += seconds;
-
-        const h = (Number.isInteger(hour) && hour >= 0 && hour <= 23) ? hour : new Date().getHours();
-        data.dailyHistory[dateStr].hours[h] = (data.dailyHistory[dateStr].hours[h] || 0) + seconds;
-
-        pruneHistory(data.dailyHistory);
-
+        addPlayback(data, payload);
         await _write(data);
         return true;
       }
@@ -171,18 +195,6 @@ const IYT_Analytics = (() => {
         await _write(data);
         return { id, name: data.channels[id].name, tag: safeTag };
       }
-      case 'syncTodayTotal': {
-        const { todaySeconds, dateStr } = payload;
-        if (!Number.isFinite(todaySeconds) || todaySeconds <= 0) return null;
-        if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
-        const data = await _read();
-        if (!data.dailyHistory[dateStr]) data.dailyHistory[dateStr] = { totalSeconds: 0, channels: {}, hours: {} };
-        if (data.dailyHistory[dateStr].totalSeconds >= todaySeconds) return true;
-        data.dailyHistory[dateStr].totalSeconds = todaySeconds;
-        pruneHistory(data.dailyHistory);
-        await _write(data);
-        return true;
-      }
       case 'reset':
         await browser.storage.local.remove(STORAGE_KEY);
         return true;
@@ -207,7 +219,7 @@ const IYT_Analytics = (() => {
 
   /**
    * Record watch seconds for a channel on a given day.
-   * Called by timerToast when flushing a batch.
+   * Live playback goes through StorageManager.recordWatch to commit usage and history together.
    */
   async function recordChannelWatch(seconds, channelId, channelName, dateStr, hour = null) {
     if (!Number.isFinite(seconds) || seconds <= 0) return;
@@ -556,13 +568,6 @@ const IYT_Analytics = (() => {
     return calculateStreaks(data.dailyHistory, resetHour, focusThresholdMin);
   }
 
-  /** Sync today's total from the main stats engine into analytics history. */
-  async function syncTodayTotal(todaySeconds, dateStr) {
-    if (!Number.isFinite(todaySeconds) || todaySeconds <= 0) return;
-    if (typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-    return _dispatchWrite('syncTodayTotal', { todaySeconds, dateStr });
-  }
-
   /** Reset all analytics data (e.g. user requests full reset). */
   async function reset() {
     return _dispatchWrite('reset', {});
@@ -584,6 +589,7 @@ const IYT_Analytics = (() => {
   return {
     _executeLocal,
     closeActivityDay,
+    clearActivityDay,
     focusDayStatus,
     recordChannelWatch,
     setChannelTag,
@@ -598,7 +604,7 @@ const IYT_Analytics = (() => {
     getTopChannels,
     getDailyHistory,
     getStreaks,
-    syncTodayTotal,
+    addPlayback,
     reset
   };
 })();

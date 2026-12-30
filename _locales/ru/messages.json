@@ -241,6 +241,9 @@
     "message": "мин",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Включите дневной лимит, чтобы настроить исключения для учебных каналов."
+  },
   "toggle_daily_limit": {
     "message": "Дневной лимит",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Наведите курсор на любое видео на YouTube, чтобы заблокировать канал в 1 клик с помощью кнопки блокировки!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Удалить все записи из этого списка? Это действие нельзя отменить."
+  },
   "btn_clear_all": {
     "message": "Очистить все",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Введите ссылку на канал YouTube, название канала или @псевдоним. Ссылки на видео и плейлисты здесь не подходят."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "«$ITEM$» добавлено в список разрешённых каналов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "«$ITEM$» удалено из списка разрешённых каналов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "«$ITEM$» уже в списке разрешённых каналов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Список разрешённых каналов очищен"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "«$ITEM$» добавлено в список разрешённых ключевых слов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "«$ITEM$» удалено из списка разрешённых ключевых слов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "«$ITEM$» уже в списке разрешённых ключевых слов",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Список разрешённых ключевых слов очищен"
   },
   "toast_channel_added": {
     "message": "\"$NAME$\" добавлен в заблокированные каналы",

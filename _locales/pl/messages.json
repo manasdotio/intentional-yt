@@ -241,6 +241,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Włącz limit dzienny, aby ustawić wyjątki dla kanałów edukacyjnych."
+  },
   "toggle_daily_limit": {
     "message": "Dzienny limit",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Najedź na dowolny film na YouTube, aby zablokować kanał jednym kliknięciem!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Usunąć wszystkie wpisy z tej listy? Tej operacji nie można cofnąć."
+  },
   "btn_clear_all": {
     "message": "Wyczyść wszystko",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Użyj linku do kanału YouTube, nazwy kanału lub @handle. Linki do filmów i playlist nie działają w tym polu."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "Dodano „$ITEM$” do listy dozwolonych kanałów",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "Usunięto „$ITEM$” z listy dozwolonych kanałów",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "„$ITEM$” jest już na liście dozwolonych kanałów",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Wyczyszczono listę dozwolonych kanałów"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "Dodano „$ITEM$” do listy dozwolonych słów kluczowych",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "Usunięto „$ITEM$” z listy dozwolonych słów kluczowych",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "„$ITEM$” jest już na liście dozwolonych słów kluczowych",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Wyczyszczono listę dozwolonych słów kluczowych"
   },
   "toast_channel_added": {
     "message": "Dodano \"$NAME$\" do zablokowanych kanałów",

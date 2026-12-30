@@ -106,6 +106,7 @@ class StorageManager {
       },
 
       stats: {
+        resetId: '',
         todayWatchSeconds: 0,
         limitDismissedToday: false,
         lastStatsReset: StorageManager.getTodayString()
@@ -242,10 +243,13 @@ class StorageManager {
   static finishVideoNow(token) { return this._request({ op: 'videoFinishNow', token }); }
   static claimLimitWarning() { return this._request({ op: 'claimLimitWarning' }); }
   static changeList(key, value, remove = false) { return this._request({ op: 'list', key, value, remove }); }
+  static clearList(key, items) { return this._request({ op: 'clearList', key, items: [...items] }); }
   static saveSchedule(schedule) { return this._request({ op: 'scheduleSave', schedule }); }
   static deleteSchedule(id) { return this._request({ op: 'scheduleDelete', id }); }
   static setScheduleEnabled(id, enabled) { return this._request({ op: 'scheduleToggle', id, enabled }); }
-  static recordWatch(seconds, batchId, day) { return this._request({ op: 'watch', seconds, batchId, day }); }
+  static recordWatch(seconds, batchId, day, playback) {
+    return this._request({ op: 'watch', seconds, batchId, day, playback });
+  }
   static getFrictionPhrase(lock) {
     if (lock?.phraseType === 'stoic') {
       return "You have power over your mind, not outside events. Realize this, and you will find strength.";
@@ -293,6 +297,14 @@ class StorageManager {
         if (!['dailyLimit','softReminder','focusLock','scheduledBlocking','stats','intentGate'].includes(command.parentKey) || ['pendingUnlock','__proto__','prototype','constructor'].includes(command.childKey)) throw new Error('Invalid nested update');
         if (command.parentKey === 'stats' && command.childKey !== 'limitDismissedToday') throw new Error('Invalid stats update');
         next[command.parentKey] = { ...next[command.parentKey], [command.childKey]: command.value }; break;
+      case 'clearList': {
+        if (!['channelBlocklist','keywordBlocklist','channelAllowlist','keywordAllowlist'].includes(command.key)
+            || !Array.isArray(command.items) || command.items.length > 1000
+            || command.items.some(item => typeof item !== 'string' || item.length > 200)) throw new Error('Invalid list clear');
+        const confirmed = new Set(command.items);
+        next[command.key] = next[command.key].filter(item => !confirmed.has(item));
+        break;
+      }
       case 'list':
         if (!['channelBlocklist','keywordBlocklist','channelAllowlist','keywordAllowlist'].includes(command.key) || typeof command.value !== 'string') throw new Error('Invalid list update');
         next[command.key] = command.remove ? next[command.key].filter(x => x !== command.value) : [...new Set([...next[command.key], command.value])]; break;
@@ -371,6 +383,8 @@ class StorageManager {
       const today = this.getTodayString(resetHour);
       let batches = stored.usage?.batches || [];
       let warningKey = stored.usage?.warningKey || null;
+      let resetDate = null;
+      let watchBatch = null;
       const prior = stored.usage?.stats;
       if (settings.stats.lastStatsReset !== today) {
         settings.stats = { ...this.getDefaultSettings().stats, lastStatsReset: today };
@@ -407,6 +421,11 @@ class StorageManager {
         checkSettings = true;
         if (['resetStats', 'reset', 'import'].includes(action.op)) {
           settings.stats.lastStatsReset = this.getTodayString(settings.dailyLimit.resetHour);
+          if (action.op === 'resetStats') {
+            resetDate = settings.stats.lastStatsReset;
+            settings.stats.resetId = crypto.randomUUID();
+            warningKey = null;
+          }
           checkUsage = true;
         } else if (action.op === 'nested' && action.parentKey === 'stats') checkUsage = true;
       };
@@ -435,13 +454,21 @@ class StorageManager {
           const usage = { stats: settings.stats, batches, warningKey };
           if (JSON.stringify(usage) !== JSON.stringify(stored.usage)) updates.usage = usage;
           // Close only the actual stored day. Never fill gaps after a long absence.
-          if (prior?.lastStatsReset < today && /^\d{4}-\d{2}-\d{2}$/.test(prior.lastStatsReset)
+          const closePrior = prior?.lastStatsReset < today && /^\d{4}-\d{2}-\d{2}$/.test(prior.lastStatsReset)
               && Number.isFinite(prior.todayWatchSeconds) && prior.todayWatchSeconds >= 0
               && (prior.todayWatchSeconds > 0 || IYT_Policy.active(stored.settings))
-              && typeof IYT_Analytics !== 'undefined') {
-            const { analytics = { channels: {}, dailyHistory: {} } } = await browser.storage.local.get('analytics');
-            IYT_Analytics.closeActivityDay(analytics, prior);
-            updates.analytics = analytics;
+              && typeof IYT_Analytics !== 'undefined';
+          if (closePrior || resetDate || watchBatch) {
+            const { analytics = { channels: {}, dailyHistory: {} }, watchHistory } =
+              await browser.storage.local.get(resetDate ? ['analytics', 'watchHistory'] : 'analytics');
+            if (closePrior) IYT_Analytics.closeActivityDay(analytics, prior);
+            const cleared = resetDate && typeof IYT_Analytics !== 'undefined' && IYT_Analytics.clearActivityDay(analytics, resetDate);
+            if (watchBatch) IYT_Analytics.addPlayback(analytics, watchBatch);
+            if (closePrior || cleared || watchBatch) updates.analytics = analytics;
+            if (resetDate && watchHistory && Object.hasOwn(watchHistory, resetDate)) {
+              delete watchHistory[resetDate];
+              updates.watchHistory = watchHistory;
+            }
           }
         }
         if (Object.keys(updates).length) await browser.storage.local.set(updates);
@@ -506,8 +533,13 @@ class StorageManager {
       }
       if (command.op === 'watch') {
         if (!Number.isFinite(command.seconds) || command.seconds <= 0 || command.seconds > 3600 || typeof command.batchId !== 'string' || command.batchId.length > 100) throw new Error('Invalid watch batch');
-        if (command.day === today && !batches.includes(command.batchId)) {
-          settings.stats.todayWatchSeconds += command.seconds;
+        const playback = command.playback;
+        const current = !playback || (playback.resetId ?? '') === (settings.stats.resetId ?? '');
+        if (current && command.day === today && !batches.includes(command.batchId)) {
+          if (playback && typeof IYT_Analytics !== 'undefined') {
+            watchBatch = { ...playback, seconds: command.seconds, dateStr: today };
+          }
+          if (playback?.exempt !== true) settings.stats.todayWatchSeconds += command.seconds;
           batches = [...batches.slice(-99), command.batchId];
           checkUsage = true;
         }
@@ -552,10 +584,19 @@ class StorageManager {
           }
         }
 
-        const proposed = this._mutate(settings, command.command);
-        if (IYT_Policy.commitmentWeakens(settings, proposed, command.command.op, isPro)) throw commitmentError();
+        let requested = command.command;
+        // Older popups send a single empty-list update. Freeze its scope at authorization.
+        if (requested.op === 'update' && Object.keys(requested.updates || {}).length === 1) {
+          const [key] = Object.keys(requested.updates);
+          if (['channelBlocklist','keywordBlocklist','channelAllowlist','keywordAllowlist'].includes(key)
+              && Array.isArray(requested.updates[key]) && !requested.updates[key].length) {
+            requested = { op: 'clearList', key, items: [...settings[key]] };
+          }
+        }
+        const proposed = this._mutate(settings, requested);
+        if (IYT_Policy.commitmentWeakens(settings, proposed, requested.op, isPro)) throw commitmentError();
         const now = Date.now();
-        settings.focusLock.pendingUnlock = { command: command.command, requestedAt: now, unlocksAt: now + lock.cooldownMinutes * 60000 };
+        settings.focusLock.pendingUnlock = { command: requested, requestedAt: now, unlocksAt: now + lock.cooldownMinutes * 60000 };
         checkSettings = true;
         return commit();
       }

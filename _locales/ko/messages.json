@@ -241,6 +241,9 @@
     "message": "분",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "학습 채널을 제외하려면 일일 제한을 켜세요."
+  },
   "toggle_daily_limit": {
     "message": "일일 시청 제한",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "YouTube 동영상 위에 마우스를 올려 새 차단 버튼으로 채널을 1클릭 차단해보세요!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "이 목록에서 모든 항목을 삭제할까요? 이 작업은 되돌릴 수 없습니다."
+  },
   "btn_clear_all": {
     "message": "모두 지우기",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "YouTube 채널 링크, 채널 이름 또는 @핸들을 입력하세요. 동영상 및 재생목록 링크는 여기에서 사용할 수 없습니다."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "채널 허용 목록에 '$ITEM$' 추가됨",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "채널 허용 목록에서 '$ITEM$' 삭제됨",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "'$ITEM$' 항목이 이미 채널 허용 목록에 있습니다",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "채널 허용 목록을 비웠습니다"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "키워드 허용 목록에 '$ITEM$' 추가됨",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "키워드 허용 목록에서 '$ITEM$' 삭제됨",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "'$ITEM$' 항목이 이미 키워드 허용 목록에 있습니다",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "키워드 허용 목록을 비웠습니다"
   },
   "toast_channel_added": {
     "message": "차단 채널 목록에 \"$NAME$\" 추가됨",

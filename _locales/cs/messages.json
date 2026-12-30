@@ -241,6 +241,9 @@
     "message": "min",
     "description": "Unit label beside custom minutes input"
   },
+  "study_limit_setup_hint": {
+    "message": "Chcete-li nastavit výjimky pro studijní kanály, zapněte denní limit."
+  },
   "toggle_daily_limit": {
     "message": "Denní limit",
     "description": "Toggle label for daily total playback time limit"
@@ -467,6 +470,9 @@
     "message": "Najeďte myší na libovolné video na YouTube a zablokujte kanál jedním kliknutím!",
     "description": "Quick tip text at the top of the Filters tab"
   },
+  "confirm_clear_list": {
+    "message": "Odstranit všechny položky z tohoto seznamu? Tuto akci nelze vrátit zpět."
+  },
   "btn_clear_all": {
     "message": "Vymazat vše",
     "description": "Button to clear all items in a blocklist"
@@ -533,6 +539,36 @@
   },
   "channel_input_invalid": {
     "message": "Použijte odkaz na kanál YouTube, název kanálu nebo @handle. Odkazy na videa a playlisty zde nefungují."
+  },
+  "toast_allowlist_channel_added": {
+    "message": "„$ITEM$“ přidáno do seznamu povolených kanálů",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_removed": {
+    "message": "„$ITEM$“ odebráno ze seznamu povolených kanálů",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_exists": {
+    "message": "„$ITEM$“ už je na seznamu povolených kanálů",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_channel_cleared": {
+    "message": "Seznam povolených kanálů byl vymazán"
+  },
+  "toast_allowlist_keyword_added": {
+    "message": "„$ITEM$“ přidáno do seznamu povolených klíčových slov",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_removed": {
+    "message": "„$ITEM$“ odebráno ze seznamu povolených klíčových slov",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_exists": {
+    "message": "„$ITEM$“ už je na seznamu povolených klíčových slov",
+    "placeholders": { "item": { "content": "$1" } }
+  },
+  "toast_allowlist_keyword_cleared": {
+    "message": "Seznam povolených klíčových slov byl vymazán"
   },
   "toast_channel_added": {
     "message": "Přidáno \"$NAME$\" do blokovaných kanálů",
