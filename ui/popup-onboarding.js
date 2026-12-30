@@ -15,7 +15,7 @@ function getSectionActiveCount(secName, s) {
   const toggleKeys = SECTION_TOGGLES[secName] || [];
   let count = 0;
   for (const key of toggleKeys) {
-    if (settings[key]) {
+    if (key === 'thumbnails' ? settings.hideThumbnails || settings.neutralThumbnails : settings[key]) {
       count++;
     }
   }
@@ -265,80 +265,26 @@ function restoreFocusCardState(storedState) {
 
 /* ── Quick Modes / Presets & Quick Strip ───────────────── */
 
-function detectActivePreset(s) {
-  const settings = s || _s;
-  if (!settings) return 'custom';
-  for (const [name, def] of Object.entries(PRESET_DEFINITIONS)) {
-    let match = true;
-    for (const [k, v] of Object.entries(def)) {
-      if (Boolean(settings[k]) !== Boolean(v)) {
-        match = false;
-        break;
-      }
-    }
-    if (match) return name;
-  }
-  return 'custom';
+function updatePresetUI() {
+  // Loading a preset is a one-time action. Always return to the placeholder.
+  const picker = $('select-preset');
+  if (picker) picker.value = '';
 }
 
-function updatePresetUI(s) {
-  // Option A: preset dropdown is a one-shot 'load' action, not a state mirror.
-  // We never sync selectPreset.value to current settings — the placeholder always
-  // shows, eliminating the dual-state confusion between the dropdown and the toggles.
-  const selectPreset = $('select-preset');
-  if (selectPreset && selectPreset.value !== '') {
-    // Reset to placeholder after any external renderAll (e.g. storage sync)
-    selectPreset.value = '';
-  }
-  // Icon and tooltip are static — they describe the action, not current state.
-}
+async function applyPreset(name) {
+  updatePresetUI();
+  if (!Object.hasOwn(PRESET_DEFINITIONS, name)) return;
+  const preset = PRESET_DEFINITIONS[name];
+  if (_s && Object.entries(preset).every(([key, value]) => _s[key] === value)) return;
 
-function getPresetRelaxedKeys(targetPreset) {
-  if (!_s) return [];
-  const relaxed = [];
-  for (const [key, val] of Object.entries(targetPreset)) {
-    if (_s[key] === true && val === false) {
-      relaxed.push(key);
-    }
-  }
-  return relaxed;
-}
-
-async function doApplyPreset(preset, presetName) {
-  const updated = await StorageManager.applyPreset(presetName, preset);
+  // The settings writer handles Focus Lock and queued changes for the entire preset.
+  const updated = await StorageManager.applyPreset(name, preset);
   await dismissWelcomeCard();
   _s = updated;
   broadcastSettingsToTabs(updated);
   renderAll(updated);
-  // Reset dropdown to placeholder — it's a one-shot loader, not a state mirror
-  const selectPreset = $('select-preset');
-  if (selectPreset) selectPreset.value = '';
-  const pLabel = getPresetLabel(presetName);
-  showToast(t('preset_applied', [pLabel]) || `Switched to ${pLabel} mode`);
-}
-
-async function applyPreset(presetName) {
-  // '' is the placeholder option — nothing to do
-  if (!presetName) return;
-
-  const targetPreset = PRESET_DEFINITIONS[presetName];
-  if (!targetPreset) return;
-
-  if (detectActivePreset(_s) === presetName) return;
-
-  const relaxedKeys = getPresetRelaxedKeys(targetPreset);
-  if (isFocusLockActive() && relaxedKeys.length > 0) {
-    await interceptSettingChange(
-      `preset:${presetName}`,
-      presetName,
-      () => { updatePresetUI(_s); },
-      async () => {
-        await doApplyPreset(targetPreset, presetName);
-      }
-    );
-  } else {
-    await doApplyPreset(targetPreset, presetName);
-  }
+  const label = getPresetLabel(name);
+  showToast(t('preset_applied', [label]) || 'Switched to ' + label + ' mode');
 }
 
 /* ── 1st-Run Welcome Card ──────────────────────────────── */

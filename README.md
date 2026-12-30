@@ -113,7 +113,7 @@ Modern YouTube is engineered around hyper-optimized recommendation algorithms de
 
 ### 🧭 Modern Popup Interface & Automation
 - **Tabbed Experience**: Clean division across **Block**, **Filters** (Channel & Keyword lists + 1-Click Quick Block), **Focus** (Limits, Intent Gate, Schedules, Focus Lock), **Stats** (7-day trend & insights), **Settings**, and **About**.
-- **4 One-Click Presets**: **Balanced**, **Anti-Shorts**, **15-Video Cap**, and **Deep Work (Zen)**, with individual controls you can adjust.
+- Choose from **Balanced**, **Anti-Shorts**, and **Deep Work (Zen)**. You can also set a 15-video cap directly in the Home feed controls.
 - **Quick Search Filter**: Instant real-time filtering across all 20+ toggles with keyboard navigation and aliases.
 - **Focus Lock**: Lock toggles for set durations during study or work sessions to avoid impulsive override.
 - **Automated Scheduling**: Automatically activate focus modes during custom daily or weekday time windows.

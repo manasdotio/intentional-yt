@@ -256,9 +256,13 @@ test('daily dismissal and re-enabling persist across reads, watch batches and re
 });
 
 test('every popup preset definition is accepted by the settings writer', async () => {
-  const popup = source('ui/popup.js');
-  const presets = vm.runInNewContext(popup.slice(popup.indexOf('const PRESET_DEFINITIONS'), popup.indexOf('let _s = null')) + ';PRESET_DEFINITIONS');
-  assert.ok(presets.antiShorts);
+  const presets = vm.runInNewContext(source('ui/presets.js') + ';PRESET_DEFINITIONS');
+  assert.deepEqual(Object.keys(presets), ['balanced', 'antiShorts', 'zen']);
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const picker = source(file).match(/<select id="select-preset"[^>]*>([\s\S]*?)<\/select>/)[1];
+    assert.deepEqual(Array.from(picker.matchAll(/<option value="([^"]+)"/g), m => m[1]), Object.keys(presets));
+  }
+  assert.deepEqual(Array.from(source('ui/welcome.html').matchAll(/data-archetype="([^"]+)"/g), m => m[1]), Object.keys(presets));
   for (const [name, updates] of Object.entries(presets)) {
     const m = store().manager;
     await m.applyPreset(name, updates);
@@ -266,6 +270,36 @@ test('every popup preset definition is accepted by the settings writer', async (
     for (const [key, value] of Object.entries(updates)) assert.equal(saved[key], value, name + '.' + key);
   }
   await assert.rejects(store().manager.applyPreset('unknown', presets.antiShorts), /Invalid preset/);
+});
+
+test('all presets preserve channel, video details and grayscale preferences', async () => {
+  const m = store().manager;
+  const preferences = {
+    blockChannelHome: true, blockVideoInfo: true, blockVideoButtons: true,
+    blockChannelInfo: true, blockVideoDescription: true, grayscaleMode: true
+  };
+  await m.updateSettings(preferences);
+  const presets = vm.runInNewContext(source('ui/presets.js') + ';PRESET_DEFINITIONS');
+  for (const [name, preset] of Object.entries(presets)) {
+    const saved = await m.applyPreset(name, preset);
+    for (const key of Object.keys(preferences)) assert.equal(saved[key], true, name + '.' + key);
+  }
+});
+
+test('legacy Study and Video Only changes still finish after Focus Lock cooldown', async () => {
+  for (const [name, key] of [['study', 'neutralThumbnails'], ['player', 'fullWindowPlayer']]) {
+    const env = store();
+    await env.manager.updateSetting('blockPlaylist', true);
+    await locked(env);
+    const command = { op: 'preset', name, updates: { blockPlaylist: false, [key]: true } };
+    await assert.rejects(env.manager.applyPreset(name, command.updates), { code: 'LOCKED' });
+    await env.manager.queueUnlock(command, '1234');
+    env.state.settings.focusLock.pendingUnlock.unlocksAt = Date.now() - 1;
+    const saved = await store(env.state).manager.getSettings();
+    assert.equal(saved[key], true);
+    assert.equal(saved.blockPlaylist, false);
+    assert.equal(saved.focusLock.pendingUnlock, null);
+  }
 });
 
 test('website JSON and setup codes apply only supplied settings for every curated pack', async () => {
@@ -2109,11 +2143,9 @@ test('fullWindowPlayer toggle expands and centers player into empty sidebar spac
   vm.runInContext(blockerSource.slice(0, blockerSource.indexOf('const html = document.documentElement;')), context);
   assert.equal(vm.runInContext('CLASS_MAP', context).fullWindowPlayer, 'iyt-full-window-player');
 
-  // Presets check: player preset includes fullWindowPlayer
   const popupSource = source('ui/popup.js');
   assert.ok(popupSource.includes("'fullWindowPlayer'"), 'popup includes fullWindowPlayer toggle');
   assert.ok(popupSource.includes("toggle_full_window_player"), 'popup binds i18n label');
-  assert.ok(popupSource.includes("fullWindowPlayer: true"), 'player preset enables fullWindowPlayer');
 
   // Verify blocker only applies fullWindowPlayer class if blockRecommended is also true
   assert.ok(blockerSource.includes("key === 'fullWindowPlayer' && !settings.blockRecommended"), 'blocker skips fullWindowPlayer when blockRecommended is false');
@@ -2122,6 +2154,30 @@ test('fullWindowPlayer toggle expands and centers player into empty sidebar spac
   // Verify blocker does not hijack theater mode or fight native 'T' shortcut
   assert.ok(!blockerSource.includes('ensureTheaterMode'), 'blocker does not synthetically force theater mode');
   assert.ok(!blockerSource.includes("button.ytp-size-button"), 'blocker does not synthetically click theater mode buttons');
+});
+
+test('thumbnail modes are exclusive across legacy setups, partial updates and strict schedules', async () => {
+  const env = store();
+  const m = env.manager;
+  const legacy = env.validate({ hideThumbnails: true, neutralThumbnails: true });
+  assert.equal(legacy.hideThumbnails, true);
+  assert.equal(legacy.neutralThumbnails, false);
+  await m.updateSetting('hideThumbnails', true);
+  const neutral = await m.updateSetting('neutralThumbnails', true);
+  assert.equal(neutral.hideThumbnails, false);
+  assert.equal(neutral.neutralThumbnails, true);
+  const scheduled = { ...neutral, scheduledBlocking: { enabled: true, schedules: [
+    { days: [1], startTime: '09:00', endTime: '17:00', mode: 'strict', enabled: true }
+  ] } };
+  const strict = env.policy.effective(scheduled, new Date(2026, 0, 5, 12));
+  assert.equal(strict.hideThumbnails, true);
+  assert.equal(strict.neutralThumbnails, false);
+  assert.equal(env.policy.effective(scheduled, new Date(2026, 0, 5, 18)).neutralThumbnails, true);
+  await locked(env);
+  await assert.rejects(m.updateSetting('neutralThumbnails', false), { code: 'LOCKED' });
+  const hidden = await m.updateSetting('hideThumbnails', true);
+  assert.equal(hidden.neutralThumbnails, false);
+  await assert.rejects(m.updateSetting('neutralThumbnails', true), { code: 'LOCKED' });
 });
 
 test('neutralThumbnails replaces custom thumbnails with clean auto-generated hq2.jpg mid-video frame', async () => {
@@ -2169,15 +2225,13 @@ test('neutralThumbnails replaces custom thumbnails with clean auto-generated hq2
 
   // Popup & UI check
   const popupSource = source('ui/popup.js');
-  assert.ok(popupSource.includes("'neutralThumbnails'"), 'popup includes neutralThumbnails toggle');
   assert.ok(popupSource.includes("toggle_neutral_thumbnails"), 'popup binds i18n label');
-  assert.ok(popupSource.includes("neutralThumbnails: true"), 'study preset enables neutralThumbnails');
 
-  const popupHtml = source('ui/popup.html');
-  assert.ok(popupHtml.includes('id="toggle-neutralThumbnails"'), 'popup.html contains toggle-neutralThumbnails checkbox');
-
-  const optionsHtml = source('ui/options.html');
-  assert.ok(optionsHtml.includes('id="toggle-neutralThumbnails"'), 'options.html contains toggle-neutralThumbnails checkbox');
+  for (const file of ['ui/popup.html', 'ui/options.html']) {
+    const html = source(file);
+    assert.equal(html.match(/id="select-thumbnails"/g)?.length, 1);
+    assert.doesNotMatch(html, /id="toggle-(hide|neutral)Thumbnails"/);
+  }
 
   // Verify all 26 locale files have toggle_neutral_thumbnails and desc_neutral_thumbnails
   for (const lang of fs.readdirSync(path.join(root, '_locales'))) {
@@ -3360,6 +3414,7 @@ test('options.html stays in sync with popup.html and popup lazy tab rendering de
   vm.runInContext(source('utils/analytics.js'), ctx);
   vm.runInContext(source('ui/popup-onboarding.js'), ctx);
   vm.runInContext(source('ui/popup-schedules.js'), ctx);
+  vm.runInContext(source('ui/presets.js'), ctx);
   vm.runInContext(source('ui/popup.js'), ctx);
 
   const settings = ctx.StorageManager.getDefaultSettings();
@@ -3670,7 +3725,9 @@ test('Simple mode supports settings search, preserves main Hide Shorts switch, a
     StorageManager: { getSettings: async () => ({ themeMode: 'auto' }) }
   });
   welcomeCtx.globalThis = welcomeCtx;
+  vm.runInContext(source('ui/presets.js'), welcomeCtx);
   vm.runInContext(source('ui/welcome.js'), welcomeCtx);
+  assert.equal(vm.runInContext('Object.keys(PRESET_DEFINITIONS).every(name => ARCHETYPE_CONFIGS[name].settings === PRESET_DEFINITIONS[name])', welcomeCtx), true);
   await welcomeCtx.initWelcome();
   for (const fn of storageListeners) fn({ welcomeDismissed: { newValue: true } });
   assert.equal(welcomeWindowClosed, true, 'welcome.js closes open welcome tab when dismissed from popup');

@@ -39,6 +39,26 @@ fs.writeFileSync(path.join(extension, 'manifest.json'), JSON.stringify(manifest)
     await popup.goto(`chrome-extension://${id}/ui/popup.html`);
     await popup.waitForFunction(() => document.getElementById('toggle-extensionEnabled')?.checked);
 
+    await popup.setViewportSize({ width: 320, height: 680 });
+    const search = popup.locator('#input-toggle-search');
+    await search.fill('video frame');
+    const thumbnails = popup.locator('#select-thumbnails');
+    await thumbnails.waitFor({ state: 'visible' });
+    const bounds = await thumbnails.boundingBox();
+    assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= 320);
+    for (const mode of ['neutral', 'hidden', 'original']) {
+      await thumbnails.selectOption(mode);
+      await popup.waitForFunction(async mode => {
+        const settings = await StorageManager.getSettings();
+        return settings.hideThumbnails === (mode === 'hidden') &&
+          settings.neutralThumbnails === (mode === 'neutral');
+      }, mode);
+      assert.equal(await thumbnails.inputValue(), mode);
+    }
+    await search.fill('');
+    await popup.setViewportSize({ width: 540, height: 680 });
+    console.log('PASS: thumbnail selector fits at 320px and saves all three modes');
+
     // 1. Simple mode, clutter-free Hide Shorts row, Focus Lock accessible, simplified Learning share tooltip
     assert.equal(await popup.evaluate(() => document.body.classList.contains('mode-simple')), true, 'defaults to Simple Mode');
     assert.equal(await popup.locator('#row-blockShorts .row-subtext').count(), 0, 'Hide Shorts does not carry bloated subtitle clutter');

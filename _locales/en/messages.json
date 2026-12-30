@@ -1258,6 +1258,18 @@
   "focus_session_description": {
     "message": "Uses your current protections. Schedules and daily limits still apply."
   },
+  "thumbnail_label": {
+    "message": "Thumbnails"
+  },
+  "thumbnail_original": {
+    "message": "Original"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutral"
+  },
+  "thumbnail_hidden": {
+    "message": "Hidden"
+  },
   "focus_session_lock": {
     "message": "Lock until session ends"
   },
@@ -1502,7 +1514,7 @@
     "message": "Load a preset…"
   },
   "preset_tooltip_static": {
-    "message": "Balanced = hide Home & Shorts · Anti-Shorts = Shorts only · Deep Work = search-first focus."
+    "message": "Balanced hides Home and Shorts. Anti-Shorts hides Shorts, opens Shorts links in the regular player, caps Home at 15 videos and turns off autoplay. Deep Work keeps search and the player."
   },
   "filter_mode_blocklist": {
     "message": "Blocklist",
@@ -1689,7 +1701,7 @@
     "description": "Toggle label for neutral video frame thumbnail (anti-clickbait)"
   },
   "desc_neutral_thumbnails": {
-    "message": "Replaces clickbait with a video frame",
+    "message": "Neutral uses a video frame instead of the custom image.",
     "description": "Description of neutral video frame thumbnail feature"
   },
   "btn_reload_page": {

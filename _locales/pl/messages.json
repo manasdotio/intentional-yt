@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Rozpocznij sesję na określony czas z wybranymi ustawieniami blokowania. Harmonogramy i limity dzienne nadal obowiązują."
   },
+  "thumbnail_label": {
+    "message": "Miniatury"
+  },
+  "thumbnail_original": {
+    "message": "Oryginalne"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutralne"
+  },
+  "thumbnail_hidden": {
+    "message": "Ukryte"
+  },
   "focus_session_lock": {
     "message": "Zablokuj do końca sesji"
   },

@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Spusťte časově omezenou relaci s vybraným nastavením blokování. Rozvrhy a denní limity stále platí."
   },
+  "thumbnail_label": {
+    "message": "Miniatury"
+  },
+  "thumbnail_original": {
+    "message": "Původní"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutrální"
+  },
+  "thumbnail_hidden": {
+    "message": "Skryté"
+  },
   "focus_session_lock": {
     "message": "Uzamknout do konce relace"
   },

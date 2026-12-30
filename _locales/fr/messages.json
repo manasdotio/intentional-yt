@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Lancez une session chronométrée avec vos réglages de blocage. Les plages horaires et les limites quotidiennes restent actives."
   },
+  "thumbnail_label": {
+    "message": "Miniatures"
+  },
+  "thumbnail_original": {
+    "message": "Originales"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutres"
+  },
+  "thumbnail_hidden": {
+    "message": "Masquées"
+  },
   "focus_session_lock": {
     "message": "Verrouiller jusqu’à la fin de la session"
   },

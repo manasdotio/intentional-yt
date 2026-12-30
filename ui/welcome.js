@@ -16,35 +16,8 @@ let _currentSettings = null;
 
 const ARCHETYPE_CONFIGS = {
   balanced: {
-    name: 'Balanced Focus',
-    settings: {
-      blockHomeFeed: true,
-      blockChannelHome: false,
-      limitHomeFeed: false,
-      blockSidebar: false,
-      blockRecommended: true,
-      blockLiveChat: false,
-      blockPlaylist: false,
-      blockEndScreens: true,
-      blockComments: false,
-      blockMixPlaylists: true,
-      blockMerch: true,
-      blockVideoInfo: false,
-      blockVideoButtons: false,
-      blockChannelInfo: false,
-      blockVideoDescription: false,
-      blockIrrelevantSearchResults: true,
-      blockExploreAndTrending: true,
-      blockShorts: true,
-      redirectShorts: false,
-      blockSubscriptionsFeed: false,
-      disableAutoplay: true,
-      disableHoverPreviews: false,
-      fullWindowPlayer: false,
-      hideThumbnails: false,
-      neutralThumbnails: false,
-      grayscaleMode: false
-    },
+    name: 'Balanced',
+    settings: PRESET_DEFINITIONS.balanced,
     highlights: [
       'Home feed hidden',
       'Shorts removed everywhere',
@@ -54,79 +27,25 @@ const ARCHETYPE_CONFIGS = {
     ]
   },
   antiShorts: {
-    name: 'Anti-Shorts Only',
-    settings: {
-      blockHomeFeed: false,
-      blockChannelHome: false,
-      limitHomeFeed: true,
-      blockSidebar: false,
-      blockRecommended: false,
-      blockLiveChat: false,
-      blockPlaylist: false,
-      blockEndScreens: false,
-      blockComments: false,
-      blockMixPlaylists: false,
-      blockMerch: false,
-      blockVideoInfo: false,
-      blockVideoButtons: false,
-      blockChannelInfo: false,
-      blockVideoDescription: false,
-      blockIrrelevantSearchResults: false,
-      blockExploreAndTrending: false,
-      blockShorts: true,
-      redirectShorts: true,
-      blockSubscriptionsFeed: false,
-      disableAutoplay: true,
-      disableHoverPreviews: false,
-      fullWindowPlayer: false,
-      hideThumbnails: false,
-      neutralThumbnails: false,
-      grayscaleMode: false
-    },
+    name: 'Anti-Shorts',
+    settings: PRESET_DEFINITIONS.antiShorts,
     highlights: [
       'Shorts eliminated on all tabs',
       'Shorts links redirect to regular player',
-      'Home feed capped at 15 calm videos',
+      'Home feed capped at 15 videos',
       'Comments & suggestions stay standard',
-      'Infinite scroll stopped'
+      'Autoplay disabled'
     ]
   },
   zen: {
     name: 'Deep Work (Zen)',
-    settings: {
-      blockHomeFeed: true,
-      blockChannelHome: true,
-      limitHomeFeed: false,
-      blockSidebar: true,
-      blockRecommended: true,
-      blockLiveChat: true,
-      blockPlaylist: true,
-      blockEndScreens: true,
-      blockComments: true,
-      blockMixPlaylists: true,
-      blockMerch: true,
-      blockVideoInfo: false,
-      blockVideoButtons: false,
-      blockChannelInfo: false,
-      blockVideoDescription: false,
-      blockIrrelevantSearchResults: true,
-      blockExploreAndTrending: true,
-      blockShorts: true,
-      redirectShorts: false,
-      blockSubscriptionsFeed: true,
-      disableAutoplay: true,
-      disableHoverPreviews: true,
-      fullWindowPlayer: false,
-      hideThumbnails: true,
-      neutralThumbnails: false,
-      grayscaleMode: false
-    },
+    settings: PRESET_DEFINITIONS.zen,
     highlights: [
       'Pure Google-like search engine for YouTube',
       'Home feed & suggestions stripped',
-      'Comments & notifications hidden',
+      'Comments & live chat hidden',
       'End screens & autoplay blocked',
-      'Zero rabbit holes'
+      'Thumbnails hidden'
     ]
   }
 };
@@ -147,7 +66,7 @@ function applyTheme(mode) {
 }
 
 function updateSummaryUI() {
-  const config = (ARCHETYPE_CONFIGS[_selectedArchetype] || (_selectedArchetype === 'anti-shorts' ? ARCHETYPE_CONFIGS.antiShorts : ARCHETYPE_CONFIGS.balanced)) || ARCHETYPE_CONFIGS.balanced;
+  const config = ARCHETYPE_CONFIGS[_selectedArchetype] || ARCHETYPE_CONFIGS.balanced;
   const nameEl = $('preview-mode-name');
   if (nameEl) nameEl.textContent = config.name;
 

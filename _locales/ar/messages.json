@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "ابدأ جلسة محددة المدة باستخدام إعدادات الحظر التي اخترتها. تظل الجداول والحدود اليومية سارية."
   },
+  "thumbnail_label": {
+    "message": "الصور المصغّرة"
+  },
+  "thumbnail_original": {
+    "message": "أصلية"
+  },
+  "thumbnail_neutral": {
+    "message": "محايدة"
+  },
+  "thumbnail_hidden": {
+    "message": "مخفية"
+  },
   "focus_session_lock": {
     "message": "القفل حتى نهاية الجلسة"
   },

@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Bắt đầu phiên có hẹn giờ bằng cài đặt chặn bạn đã chọn. Lịch và giới hạn hằng ngày vẫn áp dụng."
   },
+  "thumbnail_label": {
+    "message": "Hình thu nhỏ"
+  },
+  "thumbnail_original": {
+    "message": "Gốc"
+  },
+  "thumbnail_neutral": {
+    "message": "Trung tính"
+  },
+  "thumbnail_hidden": {
+    "message": "Ẩn"
+  },
   "focus_session_lock": {
     "message": "Khóa đến khi phiên kết thúc"
   },

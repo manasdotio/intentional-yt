@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Starta en tidsbegränsad session med dina valda blockeringsinställningar. Scheman och dagliga gränser gäller fortfarande."
   },
+  "thumbnail_label": {
+    "message": "Miniatyrbilder"
+  },
+  "thumbnail_original": {
+    "message": "Original"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutrala"
+  },
+  "thumbnail_hidden": {
+    "message": "Dolda"
+  },
   "focus_session_lock": {
     "message": "Lås tills sessionen är slut"
   },

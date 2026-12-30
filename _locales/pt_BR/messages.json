@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Inicie uma sessão com tempo definido usando as configurações de bloqueio escolhidas. Os horários e limites diários continuam valendo."
   },
+  "thumbnail_label": {
+    "message": "Miniaturas"
+  },
+  "thumbnail_original": {
+    "message": "Originais"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutras"
+  },
+  "thumbnail_hidden": {
+    "message": "Ocultas"
+  },
   "focus_session_lock": {
     "message": "Bloquear até o fim da sessão"
   },

@@ -45,7 +45,8 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
 | **Home Feed** | 🚫 Hidden | ⏱️ Limited (15 videos) | 🚫 Hidden |
 | **Shorts (All Surfaces)** | 🚫 Hidden | 🚫 Hidden (Redirect to `/watch`) | 🚫 Hidden |
 | **Sidebar Recommendations** | 🚫 Hidden | ✅ Visible | 🚫 Hidden |
-| **Autoplay & End Screens** | 🚫 Off | 🚫 Off | 🚫 Off |
+| **Autoplay** | 🚫 Off | 🚫 Off | 🚫 Off |
+| **End Screens** | 🚫 Hidden | ✅ Visible | 🚫 Hidden |
 | **Subscriptions Feed** | ✅ Visible | ✅ Visible | 🚫 Hidden |
 | **Comments & Avatars** | ✅ Visible | ✅ Visible | 🚫 Hidden |
 | **Video Playlists** | ✅ Visible | ✅ Visible | 🚫 Hidden |
@@ -53,7 +54,7 @@ Users can switch focus modes instantly from the utility bar in the popup or simu
 | **Search Injection Rows** | 🚫 Hidden | ✅ Visible | 🚫 Hidden |
 
 - **Balanced**: Everyday intentional browsing. Removes algorithmic home and sidebar recommendations while leaving subscriptions, playlists, and comments accessible.
-- **Anti-Shorts**: Targets short-form addiction. Completely strips Shorts and redirects Shorts URLs to the standard desktop player, while capping the home feed to 15 items and keeping normal YouTube features available.
+- **Anti-Shorts** hides Shorts, redirects Shorts links to the regular player, caps Home at 15 videos and disables autoplay. Comments, recommendations and end screens stay visible.
 - **Zen (Deep Work)**: Maximum distraction elimination. Converts YouTube into a silent, search-only research utility with thumbnails, comments, sidebars, and extra feeds stripped.
 - **Custom**: Automatically activates whenever any individual toggle or setting is modified.
 

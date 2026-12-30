@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Inicia una sesión con temporizador y los ajustes de bloqueo que elegiste. Los horarios y límites diarios siguen aplicándose."
   },
+  "thumbnail_label": {
+    "message": "Miniaturas"
+  },
+  "thumbnail_original": {
+    "message": "Originales"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutras"
+  },
+  "thumbnail_hidden": {
+    "message": "Ocultas"
+  },
   "focus_session_lock": {
     "message": "Bloquear hasta que termine la sesión"
   },

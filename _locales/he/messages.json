@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "התחילו הפעלה לזמן מוגדר עם הגדרות החסימה שבחרתם. לוחות הזמנים והמגבלות היומיות עדיין חלים."
   },
+  "thumbnail_label": {
+    "message": "תמונות ממוזערות"
+  },
+  "thumbnail_original": {
+    "message": "מקוריות"
+  },
+  "thumbnail_neutral": {
+    "message": "ניטרליות"
+  },
+  "thumbnail_hidden": {
+    "message": "מוסתרות"
+  },
   "focus_session_lock": {
     "message": "נעילה עד סוף ההפעלה"
   },

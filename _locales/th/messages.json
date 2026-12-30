@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "เริ่มเซสชันแบบจับเวลาด้วยการตั้งค่าการบล็อกที่คุณเลือก ตารางเวลาและขีดจำกัดรายวันยังคงมีผล"
   },
+  "thumbnail_label": {
+    "message": "ภาพขนาดย่อ"
+  },
+  "thumbnail_original": {
+    "message": "ต้นฉบับ"
+  },
+  "thumbnail_neutral": {
+    "message": "เป็นกลาง"
+  },
+  "thumbnail_hidden": {
+    "message": "ซ่อน"
+  },
   "focus_session_lock": {
     "message": "ล็อกจนกว่าจะจบเซสชัน"
   },

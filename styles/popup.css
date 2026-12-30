@@ -967,6 +967,7 @@ body {
 
 /* ── Shell ───────────────────────────────────────────────── */
 #shell {
+  --header-height: 46px;
   display: flex;
   flex-direction: column;
   width: 540px;
@@ -1073,7 +1074,7 @@ body {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border-bottom: 0.5px solid var(--rule-hairline);
-  min-height: 46px;
+  min-height: var(--header-height);
   box-sizing: border-box;
   position: relative;
   z-index: 50;
@@ -4922,6 +4923,12 @@ body.is-pro-user:not(.is-trial-user) .settings-icon-box.icon-box-pro {
   pointer-events: none;
   opacity: 0;
   transition: opacity 220ms ease, transform 220ms ease;
+}
+
+.iyt-toast.toast-top {
+  top: calc(var(--header-height) + 8px);
+  bottom: auto;
+  width: max-content;
 }
 
 .iyt-toast.toast-show {

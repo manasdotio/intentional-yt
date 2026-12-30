@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "使用你选择的屏蔽设置开始定时专注。计划和每日时限仍然有效。"
   },
+  "thumbnail_label": {
+    "message": "缩略图"
+  },
+  "thumbnail_original": {
+    "message": "原始"
+  },
+  "thumbnail_neutral": {
+    "message": "中性"
+  },
+  "thumbnail_hidden": {
+    "message": "隐藏"
+  },
   "focus_session_lock": {
     "message": "锁定至专注结束"
   },

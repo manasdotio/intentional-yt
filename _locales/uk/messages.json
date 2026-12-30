@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Почніть сеанс на визначений час із вибраними налаштуваннями блокування. Розклади та денні ліміти продовжують діяти."
   },
+  "thumbnail_label": {
+    "message": "Мініатюри"
+  },
+  "thumbnail_original": {
+    "message": "Оригінальні"
+  },
+  "thumbnail_neutral": {
+    "message": "Нейтральні"
+  },
+  "thumbnail_hidden": {
+    "message": "Приховані"
+  },
   "focus_session_lock": {
     "message": "Заблокувати до кінця сеансу"
   },

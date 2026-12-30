@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "선택한 차단 설정으로 시간 제한 세션을 시작하세요. 예약과 일일 한도는 계속 적용됩니다."
   },
+  "thumbnail_label": {
+    "message": "썸네일"
+  },
+  "thumbnail_original": {
+    "message": "원본"
+  },
+  "thumbnail_neutral": {
+    "message": "중립"
+  },
+  "thumbnail_hidden": {
+    "message": "숨김"
+  },
   "focus_session_lock": {
     "message": "세션이 끝날 때까지 잠금"
   },

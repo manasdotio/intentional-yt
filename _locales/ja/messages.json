@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "選択したブロック設定で時間制限付きセッションを開始します。スケジュールと1日の上限は引き続き適用されます。"
   },
+  "thumbnail_label": {
+    "message": "サムネイル"
+  },
+  "thumbnail_original": {
+    "message": "オリジナル"
+  },
+  "thumbnail_neutral": {
+    "message": "ニュートラル"
+  },
+  "thumbnail_hidden": {
+    "message": "非表示"
+  },
   "focus_session_lock": {
     "message": "セッション終了までロック"
   },

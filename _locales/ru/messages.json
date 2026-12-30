@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Начните сеанс на заданное время с выбранными настройками блокировки. Расписания и дневные лимиты продолжают действовать."
   },
+  "thumbnail_label": {
+    "message": "Миниатюры"
+  },
+  "thumbnail_original": {
+    "message": "Исходные"
+  },
+  "thumbnail_neutral": {
+    "message": "Нейтральные"
+  },
+  "thumbnail_hidden": {
+    "message": "Скрытые"
+  },
   "focus_session_lock": {
     "message": "Заблокировать до конца сеанса"
   },

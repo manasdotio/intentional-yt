@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Mulai sesi berbatas waktu dengan pengaturan pemblokiran pilihan Anda. Jadwal dan batas harian tetap berlaku."
   },
+  "thumbnail_label": {
+    "message": "Thumbnail"
+  },
+  "thumbnail_original": {
+    "message": "Asli"
+  },
+  "thumbnail_neutral": {
+    "message": "Netral"
+  },
+  "thumbnail_hidden": {
+    "message": "Tersembunyi"
+  },
   "focus_session_lock": {
     "message": "Kunci hingga sesi selesai"
   },

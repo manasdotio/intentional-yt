@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Start een sessie met timer met je gekozen blokkeerinstellingen. Schema’s en daglimieten blijven gelden."
   },
+  "thumbnail_label": {
+    "message": "Miniaturen"
+  },
+  "thumbnail_original": {
+    "message": "Origineel"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutraal"
+  },
+  "thumbnail_hidden": {
+    "message": "Verborgen"
+  },
   "focus_session_lock": {
     "message": "Vergrendelen tot het einde van de sessie"
   },

@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "আপনার বেছে নেওয়া ব্লকিং সেটিংস দিয়ে নির্দিষ্ট সময়ের সেশন শুরু করুন। সময়সূচি ও দৈনিক সীমা বহাল থাকবে।"
   },
+  "thumbnail_label": {
+    "message": "থাম্বনেইল"
+  },
+  "thumbnail_original": {
+    "message": "আসল"
+  },
+  "thumbnail_neutral": {
+    "message": "নিরপেক্ষ"
+  },
+  "thumbnail_hidden": {
+    "message": "লুকানো"
+  },
   "focus_session_lock": {
     "message": "সেশন শেষ হওয়া পর্যন্ত লক রাখুন"
   },

@@ -64,7 +64,8 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     assert.deepEqual(await popup.locator('.accordion-section .sh-label').allTextContents(),
       ['Home & browsing','Watching a video','Navigation & appearance']);
     assert.deepEqual(await popup.evaluate(()=>Object.fromEntries(ACCORDION_SECTIONS.map(name=>[name,
-      [...document.querySelectorAll(`#sec-${name} input.chk`)].map(input=>input.id.replace('toggle-',''))]))),
+      [...document.querySelectorAll(`#sec-${name} :is(input.chk, select)`)]
+        .map(control=>control.id.replace(/^(toggle|select)-/,''))]))),
       await popup.evaluate(()=>SECTION_TOGGLES),'every moved control belongs to the matching section and count');
     const controls = await popup.locator('#setting-controls input.chk, #setting-controls select').evaluateAll(nodes=>nodes.map(node=>node.id));
     assert.equal(new Set(controls).size,controls.length,'controls are not duplicated across page groups');
@@ -115,8 +116,8 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     assert.equal(await helpTooltip.isVisible(),false,'tab switch / outside interaction dismisses help');
     assert.deepEqual(await popup.evaluate(()=>StorageManager.getSettings()),settingsBeforeHelp,'help never changes preferences');
     await popup.locator('#input-toggle-search').fill('video frame');
-    assert.equal(await popup.locator('#toggle-neutralThumbnails').isVisible(),true,'search includes inline descriptions');
-    assert.equal(await popup.locator('#help-toggle-neutralThumbnails').isVisible(),true,'inline setting description renders when row matches');
+    assert.equal(await popup.locator('#select-thumbnails').isVisible(),true,'search includes inline descriptions');
+    assert.equal(await popup.locator('#thumbnail-description').isVisible(),true,'inline setting description renders when row matches');
     console.log('PASS: compact setting help supports hover, keyboard, dismissal and search without changing preferences');
     await popup.locator('#input-toggle-search').fill('shorts');
     assert.equal(await popup.locator('#toggle-blockShorts').isVisible(),true);
@@ -213,6 +214,15 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
     assert.equal(await popup.locator('#preset-change').count(),0,'no preset undo or change-summary card');
     assert.equal(await popup.evaluate(async()=>(await browser.storage.local.get('presetUndo')).presetUndo),undefined);
     console.log('PASS: presets persist without an undo card or saved snapshot');
+
+    await popup.locator('#select-preset').selectOption('antiShorts');
+    await page.waitForFunction(()=>document.documentElement.classList.contains('iyt-limit-home-feed'));
+    const anti = await popup.evaluate(()=>StorageManager.getSettings());
+    assert.ok(anti.blockShorts && anti.redirectShorts && anti.limitHomeFeed && anti.disableAutoplay);
+    assert.ok(!anti.blockHomeFeed && !anti.blockComments && !anti.blockRecommended);
+    await popup.locator('#select-preset').selectOption('antiShorts');
+    assert.equal(await popup.locator('#select-preset').inputValue(), '');
+    console.log('PASS: Anti-Shorts applies the Home cap, redirects and autoplay settings and resets the picker');
 
     // The remaining blocking checks deliberately exercise the Balanced preset.
     await popup.locator('#select-preset').selectOption('balanced');
@@ -486,10 +496,14 @@ fs.writeFileSync(path.join(extension,'manifest.json'),JSON.stringify(manifest));
       assert.equal(await page.locator('#related').isVisible(),false,'recommendations remain hidden without hiding the shared side panel');
       assert.equal(await page.locator('#learning-premium').isVisible(),false,'promotional links remain hidden independently of section order');
     };
-    await popup.evaluate(() => applyPreset('player'));
+    await popup.evaluate(() => applyPreset('balanced'));
+    await popup.locator('#toggle-fullWindowPlayer').check();
+    await popup.waitForFunction(()=>_s.fullWindowPlayer);
+    await page.waitForFunction(()=>document.documentElement.classList.contains('iyt-full-window-player'));
     await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-no-sidebar') && !document.documentElement.classList.contains('iyt-no-live-chat'));
     await assertLearningTools();
     await popup.locator('#select-preset').selectOption('balanced');
+    await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-full-window-player'));
     await page.waitForFunction(()=>!document.documentElement.classList.contains('iyt-no-sidebar') && !document.documentElement.classList.contains('iyt-no-live-chat'));
     await assertLearningTools();
     await popup.locator('#select-preset').selectOption('zen');

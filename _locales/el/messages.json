@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Ξεκίνα μια συνεδρία με χρονόμετρο και τις ρυθμίσεις αποκλεισμού που επέλεξες. Τα προγράμματα και τα ημερήσια όρια συνεχίζουν να ισχύουν."
   },
+  "thumbnail_label": {
+    "message": "Μικρογραφίες"
+  },
+  "thumbnail_original": {
+    "message": "Αρχικές"
+  },
+  "thumbnail_neutral": {
+    "message": "Ουδέτερες"
+  },
+  "thumbnail_hidden": {
+    "message": "Κρυφές"
+  },
   "focus_session_lock": {
     "message": "Κλείδωμα μέχρι το τέλος της συνεδρίας"
   },

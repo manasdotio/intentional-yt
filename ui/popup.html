@@ -162,7 +162,7 @@
           <svg class="preset-dropdown-arrow" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           <div class="preset-tooltip" id="preset-tooltip" role="tooltip">
             <span class="preset-tooltip-dot"></span>
-            <span id="preset-tooltip-text" data-i18n="preset_tooltip_static">Balanced = hide Home &amp; Shorts · Anti-Shorts = Shorts only · Deep Work = search-first focus.</span>
+            <span id="preset-tooltip-text" data-i18n="preset_tooltip_static">Balanced hides Home and Shorts. Anti-Shorts hides Shorts, opens Shorts links in the regular player, caps Home at 15 videos and turns off autoplay. Deep Work keeps search and the player.</span>
           </div>
         </div>
         <div class="detailed-header advanced-only">
@@ -331,15 +331,16 @@
         </button>
         <div class="accordion-body" id="sec-interface-body">
           <div class="accordion-inner">
-            <div class="rows"><label class="row">
-                <span class="row-text" data-i18n="toggle_hide_thumbnails">Hide thumbnails</span>
-                <input type="checkbox" class="chk" id="toggle-hideThumbnails">
-              </label><div class="row">
+            <div class="rows"><div class="row home-feed-choice" data-setting="thumbnails">
                 <div class="row-text-group">
-                  <label class="row-text" id="label-toggle-neutralThumbnails" for="toggle-neutralThumbnails" data-i18n="toggle_neutral_thumbnails">Neutral thumbnails</label>
-                  <span id="help-toggle-neutralThumbnails" class="row-subtext" data-i18n="desc_neutral_thumbnails">Replaces clickbait with a video frame</span>
+                  <label class="row-text" for="select-thumbnails" data-i18n="thumbnail_label">Thumbnails</label>
+                  <span id="thumbnail-description" class="row-subtext" data-i18n="desc_neutral_thumbnails">Neutral uses a video frame instead of the custom image.</span>
                 </div>
-                <input type="checkbox" class="chk" id="toggle-neutralThumbnails" aria-describedby="help-toggle-neutralThumbnails">
+                <select id="select-thumbnails" aria-describedby="thumbnail-description">
+                  <option value="original" data-i18n="thumbnail_original">Original</option>
+                  <option value="neutral" data-i18n="thumbnail_neutral">Neutral</option>
+                  <option value="hidden" data-i18n="thumbnail_hidden">Hidden</option>
+                </select>
               </div><label class="row">
                 <span class="row-text" data-i18n="toggle_block_sidebar">Hide left sidebar</span>
                 <input type="checkbox" class="chk" id="toggle-blockSidebar">
@@ -2023,7 +2024,8 @@
 <script src="../utils/i18n.js"></script>
 <script src="../utils/analytics.js"></script>
 <script src="../utils/licensing.js"></script>
-<script src="popup-onboarding.js"></script>
+<script src="presets.js"></script>
+  <script src="popup-onboarding.js"></script>
 <script src="popup-schedules.js"></script>
 <script src="popup.js"></script>
   <div id="setting-help-tooltip" role="tooltip" hidden></div>

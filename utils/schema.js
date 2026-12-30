@@ -91,6 +91,8 @@ globalThis.IYT_validate = function (input, portable = false) {
     return result;
   };
   const result = visit(input, defaults);
+  // Older setups allowed both flags. Hidden already took visual precedence.
+  if (result.hideThumbnails) result.neutralThumbnails = false;
   if (!['auto','light','dark'].includes(result.themeMode)) fail('themeMode');
   if (!['default','paper','graphite','zen'].includes(result.appearancePreset)) fail('appearancePreset');
   if (!['none','subscriptions','watchLater','history'].includes(result.homeRedirect)) fail('homeRedirect');

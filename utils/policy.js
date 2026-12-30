@@ -53,6 +53,7 @@ globalThis.IYT_Policy = {
       result.hideThumbnails = result.redirectShorts = true;
       result.limitHomeFeed = false;
     }
+    if (result.hideThumbnails) result.neutralThumbnails = false;
     if (this.studyAllowlistActive(s, now, isPro)) {
       result.filterMode = 'allowlist';
       result.allowlistAction = 'hide';
@@ -73,7 +74,6 @@ globalThis.IYT_Policy = {
     const timed = this.focusSessionLocked(old);
     if (!timed && !this.videoSessionPhase(old)) return false;
     if (timed && (!next.focusSessionLocked || next.focusSessionUntil !== old.focusSessionUntil
-        || (old.neutralThumbnails && !next.neutralThumbnails && !next.hideThumbnails)
         || (old.grayscaleMode && !next.grayscaleMode)
         || (old.intentGate.enabled && next.intentGate.durationSeconds < old.intentGate.durationSeconds))) return true;
     if (['reset','import','resetStats','snooze','focusStart'].includes(op)) return true;
@@ -122,6 +122,7 @@ globalThis.IYT_Policy = {
   fullBlockEnds(s, now = new Date()) { return this.scheduleEnds(s, 'full', now); },
   weakens(old, next, op, isPro = true) {
     if (!this._focusLockActive(old, isPro)) return false;
+    if (old.neutralThumbnails && !next.neutralThumbnails && !next.hideThumbnails) return true;
     if (['reset', 'import', 'resetStats'].includes(op)) return true;
     if (old.focusSessionUntil > Date.now() && (next.focusSessionUntil || 0) < old.focusSessionUntil) return true;
     for (const key of Object.keys(old)) {

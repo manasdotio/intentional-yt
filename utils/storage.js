@@ -273,6 +273,7 @@ class StorageManager {
     const next = this._merge({}, current);
     switch (command.op) {
       case 'preset':
+        // Keep study and player valid for pending Focus Lock commands from older versions.
         if (!['balanced','antiShorts','study','zen','player'].includes(command.name) || !command.updates ||
             !Object.entries(command.updates).every(([key, value]) => this._presetKey(key) && typeof value === 'boolean')) throw new Error('Invalid preset');
         // Presets use the same validation and lock policy as individual changes.
@@ -282,6 +283,10 @@ class StorageManager {
           if (['stats','videoSession','focusSessionLocked','__proto__','prototype','constructor'].includes(key)) throw new Error('Invalid update key');
           if (key === 'appearancePreset' && !['default','paper','graphite','zen'].includes(value)) throw new Error('Invalid appearance preset');
           next[key] = value;
+        }
+        // A partial update can switch from Hidden to Neutral.
+        if (command.updates.neutralThumbnails === true && !('hideThumbnails' in command.updates)) {
+          next.hideThumbnails = false;
         }
         break;
       case 'nested':

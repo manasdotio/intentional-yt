@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Starte eine zeitlich begrenzte Sitzung mit deinen gewählten Blockiereinstellungen. Zeitpläne und Tageslimits gelten weiterhin."
   },
+  "thumbnail_label": {
+    "message": "Vorschaubilder"
+  },
+  "thumbnail_original": {
+    "message": "Original"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutral"
+  },
+  "thumbnail_hidden": {
+    "message": "Ausgeblendet"
+  },
   "focus_session_lock": {
     "message": "Bis zum Sitzungsende sperren"
   },

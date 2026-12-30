@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Avvia una sessione a tempo con le impostazioni di blocco che hai scelto. Programmazioni e limiti giornalieri restano attivi."
   },
+  "thumbnail_label": {
+    "message": "Miniature"
+  },
+  "thumbnail_original": {
+    "message": "Originali"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutre"
+  },
+  "thumbnail_hidden": {
+    "message": "Nascoste"
+  },
   "focus_session_lock": {
     "message": "Blocca fino alla fine della sessione"
   },

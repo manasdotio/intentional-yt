@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Seçtiğiniz engelleme ayarlarıyla süreli bir oturum başlatın. Programlar ve günlük sınırlar geçerli olmaya devam eder."
   },
+  "thumbnail_label": {
+    "message": "Küçük resimler"
+  },
+  "thumbnail_original": {
+    "message": "Orijinal"
+  },
+  "thumbnail_neutral": {
+    "message": "Nötr"
+  },
+  "thumbnail_hidden": {
+    "message": "Gizli"
+  },
   "focus_session_lock": {
     "message": "Oturum bitene kadar kilitle"
   },

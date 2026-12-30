@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "अपनी चुनी हुई ब्लॉकिंग सेटिंग के साथ तय अवधि का सत्र शुरू करें। शेड्यूल और दैनिक सीमाएँ लागू रहेंगी।"
   },
+  "thumbnail_label": {
+    "message": "थंबनेल"
+  },
+  "thumbnail_original": {
+    "message": "मूल"
+  },
+  "thumbnail_neutral": {
+    "message": "तटस्थ"
+  },
+  "thumbnail_hidden": {
+    "message": "छिपे हुए"
+  },
   "focus_session_lock": {
     "message": "सत्र खत्म होने तक लॉक रखें"
   },

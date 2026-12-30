@@ -133,7 +133,7 @@ const TOGGLES = [
   'blockExploreAndTrending', 'blockShorts',
   'redirectShorts',
   'blockSubscriptionsFeed', 'disableAutoplay', 'disableHoverPreviews', 'fullWindowPlayer',
-  'hideThumbnails', 'neutralThumbnails', 'grayscaleMode',
+  'grayscaleMode',
   'enableQuickBlock',
 ];
 
@@ -194,156 +194,18 @@ const SECTION_TOGGLES = {
     "blockVideoDescription"
   ],
   "interface": [
-    "hideThumbnails",
-    "neutralThumbnails",
+    "thumbnails",
     "blockSidebar",
     "grayscaleMode"
   ]
 };
 
-const PRESET_METADATA = {
-  balanced: {
-    label: 'Balanced',
-    desc: 'Hides the home feed, Shorts, and suggestions. Keeps comments and subscriptions.'
-  },
-  antiShorts: {
-    label: 'Anti-Shorts',
-    desc: 'Eliminates Shorts across shelves and redirects reels to regular players. Limits home feed to 15 calm videos.'
-  },
-  study: {
-    label: 'Study',
-    desc: 'Zero rabbit holes. Hides home feed, suggestions, and comments. Preserves course playlists, descriptions, and clean search.'
-  },
-  zen: {
-    label: 'Zen',
-    desc: 'Hides feeds, suggestions, comments, and extra controls. Keeps the video player and search.'
-  },
-  player: {
-    label: 'Video Only',
-    desc: 'Hides recommendations and comments, but keeps playlists and standard controls.'
-  },
-  custom: {
-    label: 'Custom',
-    desc: 'Your own mix of settings. Choose a preset to replace these controls.'
-  }
-};
-
 function getPresetLabel(name) {
-  return t(`preset_${name}`) || PRESET_METADATA[name]?.label || name;
+  // Older cooldowns can still reference presets removed from the picker.
+  if (name === 'study') return 'Study';
+  const key = name === 'antiShorts' ? 'preset_anti_shorts' : 'preset_' + name;
+  return t(key, undefined, name);
 }
-
-const PRESET_DEFINITIONS = {
-  balanced: {
-    blockHomeFeed: true,
-    limitHomeFeed: false,
-    blockSidebar: false,
-    blockRecommended: true,
-    blockLiveChat: false,
-    blockPlaylist: false,
-    blockEndScreens: true,
-    blockComments: false,
-    blockMixPlaylists: true,
-    blockMerch: true,
-    blockIrrelevantSearchResults: true,
-    blockExploreAndTrending: true,
-    blockShorts: true,
-    redirectShorts: false,
-    blockSubscriptionsFeed: false,
-    disableAutoplay: true,
-    disableHoverPreviews: false,
-    fullWindowPlayer: false,
-    hideThumbnails: false,
-    neutralThumbnails: false
-  },
-  antiShorts: {
-    blockHomeFeed: false,
-    limitHomeFeed: true,
-    blockSidebar: false,
-    blockRecommended: false,
-    blockLiveChat: false,
-    blockPlaylist: false,
-    blockEndScreens: false,
-    blockComments: false,
-    blockMixPlaylists: false,
-    blockMerch: false,
-    blockIrrelevantSearchResults: false,
-    blockExploreAndTrending: false,
-    blockShorts: true,
-    redirectShorts: true,
-    blockSubscriptionsFeed: false,
-    disableAutoplay: true,
-    disableHoverPreviews: false,
-    fullWindowPlayer: false,
-    hideThumbnails: false,
-    neutralThumbnails: false
-  },
-  study: {
-    blockHomeFeed: true,
-    limitHomeFeed: false,
-    blockSidebar: false,
-    blockRecommended: true,
-    blockLiveChat: true,
-    blockPlaylist: false,
-    blockEndScreens: true,
-    blockComments: true,
-    blockMixPlaylists: true,
-    blockMerch: true,
-    blockIrrelevantSearchResults: true,
-    blockExploreAndTrending: true,
-    blockShorts: true,
-    redirectShorts: false,
-    blockSubscriptionsFeed: false,
-    disableAutoplay: true,
-    disableHoverPreviews: false,
-    fullWindowPlayer: false,
-    hideThumbnails: false,
-    neutralThumbnails: true
-  },
-  zen: {
-    blockHomeFeed: true,
-    limitHomeFeed: false,
-    blockSidebar: true,
-    blockRecommended: true,
-    blockLiveChat: true,
-    blockPlaylist: true,
-    blockEndScreens: true,
-    blockComments: true,
-    blockMixPlaylists: true,
-    blockMerch: true,
-    blockIrrelevantSearchResults: true,
-    blockExploreAndTrending: true,
-    blockShorts: true,
-    redirectShorts: false,
-    blockSubscriptionsFeed: true,
-    disableAutoplay: true,
-    disableHoverPreviews: true,
-    fullWindowPlayer: false,
-    hideThumbnails: true,
-    neutralThumbnails: false
-  },
-  player: {
-    blockHomeFeed: true,
-    limitHomeFeed: false,
-    blockSidebar: false,
-    blockRecommended: true,
-    blockLiveChat: false,
-    blockPlaylist: false,
-    blockEndScreens: true,
-    blockComments: true,
-    blockMixPlaylists: true,
-    blockMerch: true,
-    blockIrrelevantSearchResults: true,
-    blockExploreAndTrending: true,
-    blockShorts: true,
-    redirectShorts: false,
-    blockSubscriptionsFeed: false,
-    disableAutoplay: true,
-    disableHoverPreviews: false,
-    fullWindowPlayer: true,
-    hideThumbnails: false,
-    neutralThumbnails: false
-  }
-};
 
 let _s = null;
 let _softCustomMode = false;
@@ -455,8 +317,7 @@ const SEARCH_ALIASES = {
   blockVideoButtons: 'like dislike share download clip save thanks buttons actions',
   blockChannelInfo: 'channel name subscribe button subscriber count creator',
   blockVideoDescription: 'description expander details show more text notes',
-  hideThumbnails: 'thumbnails preview images blur picture',
-  neutralThumbnails: 'neutral thumbnails frame middle static clean clickbait anti-clickbait declickbait hq2',
+  thumbnails: 'hide hidden original neutral thumbnails preview images blur picture frame middle static clean clickbait anti-clickbait declickbait hq2',
   grayscaleMode: 'grayscale black and white b&w monochrome desaturate'
 };
 
@@ -720,12 +581,13 @@ async function switchTab(tabName, { persist = true } = {}) {
 }
 
 let _toastTimeout = null;
-function showToast(message, durationMs = 3200) {
+function showToast(message, durationMs = 3200, position = 'bottom') {
   const toast = $('iyt-toast');
   const msgEl = $('toast-message');
   if (!toast || !msgEl) return;
 
   msgEl.textContent = message;
+  toast.classList.toggle('toast-top', position === 'top');
   toast.classList.remove('toast-hide');
   toast.style.display = 'flex';
 
@@ -737,7 +599,7 @@ function showToast(message, durationMs = 3200) {
   _toastTimeout = setTimeout(() => {
     toast.classList.remove('toast-show');
     toast.classList.add('toast-hide');
-    setTimeout(() => {
+    _toastTimeout = setTimeout(() => {
       toast.style.display = 'none';
       toast.classList.remove('toast-hide');
     }, 220);
@@ -755,6 +617,10 @@ function isFocusLockActive() {
 
 function friendlyCommandLabel(command) {
   if (!command) return getSettingFriendlyName('focusLock');
+  if (command.updates && Object.keys(command.updates).length === 2
+      && 'hideThumbnails' in command.updates && 'neutralThumbnails' in command.updates) {
+    return t('thumbnail_label');
+  }
   if (command.updates && Object.keys(command.updates).length === 2
       && 'blockHomeFeed' in command.updates && 'limitHomeFeed' in command.updates) {
     return getSettingFriendlyName('homeFeed');
@@ -992,7 +858,7 @@ async function applyKeywordPack(packKey) {
   else if (_s) _s.keywordBlocklist = nextList;
   broadcastSettingsToTabs(_s);
   renderBlocklist('keyword', _s.keywordBlocklist);
-  showToast(`Added ${toAdd.length} keywords to your blocklist`);
+  showToast(`Added ${toAdd.length} keywords to your blocklist`, 3200, 'top');
 }
 
 function getListSettingKey(type) {
@@ -1057,13 +923,12 @@ function renderBlocklist(type, items) {
     removeBtn.addEventListener('click', async (e) => {
       e.stopPropagation();
       const settingKey = getListSettingKey(type);
-      const currentList = Array.isArray(_s?.[settingKey]) ? _s[settingKey] : [];
       _s = await StorageManager.changeList(settingKey, item, true);
       const updatedList = _s[settingKey];
 
       broadcastSettingsToTabs(_s);
       renderBlocklist(type, updatedList);
-      showToast(t(`toast_${type}_removed`, [item]) || `Removed "${item}" from list`);
+      showToast(t(`toast_${type}_removed`, [item]) || `Removed "${item}" from list`, 3200, 'top');
     });
 
     chip.appendChild(textSpan);
@@ -1136,7 +1001,7 @@ async function handleAddBlocklistEntry(type) {
   input.value = '';
   broadcastSettingsToTabs(_s);
   renderBlocklist(type, currentList);
-  showToast(t(`toast_${type}_added`, [cleanVal]) || `Added "${cleanVal}" to list`);
+  showToast(t(`toast_${type}_added`, [cleanVal]) || `Added "${cleanVal}" to list`, 3200, 'top');
 }
 
 async function handleClearBlocklist(type) {
@@ -1496,12 +1361,21 @@ function renderBlockingControls() {
   const effective = IYT_Policy.effective(_s, new Date(), _currentIsPro);
   const schedules = IYT_Policy.schedules(_s, new Date(), _currentIsPro);
   // Tint only protections that are currently effective, including schedule overrides.
+  const thumbnails = $('select-thumbnails');
+  if (thumbnails) {
+    thumbnails.value = effective.hideThumbnails ? 'hidden' : effective.neutralThumbnails ? 'neutral' : 'original';
+    thumbnails.disabled = schedules.some(rule => rule.mode === 'strict');
+    thumbnails.setAttribute('aria-describedby', thumbnails.disabled
+      ? 'thumbnail-description schedule-override' : 'thumbnail-description');
+  }
   for (const row of document.querySelectorAll('#setting-controls .row')) {
     const key = row.querySelector('input.chk')?.id.replace(/^toggle-/, '');
     row.dataset.active = String(active && (row.dataset.setting === 'homeFeed'
       ? effective.blockHomeFeed || effective.limitHomeFeed
       : row.dataset.setting === 'homeRedirect'
       ? effective.blockHomeFeed && effective.homeRedirect && effective.homeRedirect !== 'none'
+      : row.dataset.setting === 'thumbnails'
+      ? effective.hideThumbnails || effective.neutralThumbnails
       : !!effective[key]));
   }
   renderHomeFeedControls();
@@ -1627,7 +1501,7 @@ function renderBlockTab(s) {
   if (searchInput?.value?.trim()) {
     filterToggles(searchInput.value);
   }
-  updatePresetUI(s);
+  updatePresetUI();
   updateAccordionBadges(s);
 }
 
@@ -3519,6 +3393,17 @@ function bindAll() {
     });
   }
 
+  $('select-thumbnails')?.addEventListener('change', async ({ target }) => {
+    const mode = target.value;
+    target.disabled = true;
+    try {
+      renderAll(await StorageManager.updateSettings({
+        hideThumbnails: mode === 'hidden',
+        neutralThumbnails: mode === 'neutral'
+      }));
+    } finally { renderBlockingControls(); }
+  });
+
   // Home feed mode selector
   for (const select of document.querySelectorAll('[data-home-feed]')) {
     select.addEventListener('change', async () => {
@@ -3582,7 +3467,7 @@ function bindAll() {
           }
         }
         updateAccordionBadges(_s);
-        updatePresetUI(_s);
+        updatePresetUI();
       }
     });
   }

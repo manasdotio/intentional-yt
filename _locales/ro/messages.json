@@ -1226,6 +1226,18 @@
   "focus_session_description": {
     "message": "Pornește o sesiune cronometrată cu setările de blocare alese. Programele și limitele zilnice se aplică în continuare."
   },
+  "thumbnail_label": {
+    "message": "Miniaturi"
+  },
+  "thumbnail_original": {
+    "message": "Originale"
+  },
+  "thumbnail_neutral": {
+    "message": "Neutre"
+  },
+  "thumbnail_hidden": {
+    "message": "Ascunse"
+  },
   "focus_session_lock": {
     "message": "Blochează până la finalul sesiunii"
   },
