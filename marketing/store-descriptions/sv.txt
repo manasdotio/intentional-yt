@@ -1,0 +1,71 @@
+Öppna YouTube för att se en video. Stäng fliken när den är slut.
+
+Med Intentional YT kan du dölja YouTube Shorts och rekommendationer och sätta en daglig tidsgräns. Du har kvar sökfunktionen, dina prenumerationer och de videor du faktiskt vill se.
+
+Oavsett om du pluggar, jobbar eller bara vill sluta skrolla i all oändlighet väljer du själv vad som visas på YouTube.
+
+Gratis grundfunktioner. Inget konto krävs. Ingen spårning.
+
+Dölj Shorts och rekommendationer på YouTube
+
+• Dölj Shorts på startsidan, i sökresultat, i sidofältet och på kanalsidor.
+• Öppna länkar till Shorts i den vanliga spelaren.
+• Ta bort rekommendationer på startsidan och förslag bredvid videon.
+• Begränsa startflödet till 15 videor så att det tar slut när du skrollar.
+• Dölj Trender, Utforska, Mix-spellistor och extra förslag bland sökresultaten.
+• Behåll sökfunktionen och dina prenumerationer.
+
+Sätt en daglig tidsgräns för YouTube
+
+Tittar du längre än du tänkt? Välj hur mycket tid du vill lägga på YouTube varje dag.
+
+• Pausa uppspelningen automatiskt när du når gränsen.
+• Välj hur ofta du vill bli påmind om att ta en paus.
+• Schemalägg blockering av YouTube under arbetstid, när du pluggar eller vid läggdags.
+• Skydda dina inställningar med en PIN-kod och en väntetid via Focus Lock.
+• Se dagens tittartid och hur den har förändrats under de senaste sju dagarna.
+
+Blockera kanaler och sökord
+
+• Dölj enskilda kanaler i flöden, sökresultat och rekommendationer.
+• Filtrera bort videor med vissa ord eller fraser i titeln.
+• Hantera din blockeringslista direkt i tillägget.
+
+Titta utan distraktioner
+
+• Stäng av automatisk uppspelning och dölj förslag i slutet av videon.
+• Dölj kommentarer, livechatt, spellistepaneler och videokort.
+• Ersätt lockande miniatyrer med bildrutor ur videon eller neutrala bilder.
+• Välj gråskala för ett lugnare intryck.
+
+Välj ett fokusläge
+
+Balanserad — Döljer Shorts och rekommendationer men behåller prenumerationer och kommentarer.
+
+Anti-Shorts — Döljer Shorts, öppnar länkarna i den vanliga spelaren, begränsar startflödet till 15 videor och stänger av automatisk uppspelning.
+
+Zen — Låter sökfunktionen och spelaren stå i centrum när du pluggar, följer en guide eller behöver arbetsro.
+
+Varför Intentional YT?
+
+Du kan använda YouTube och ändå lägga mindre tid på det. Se en föreläsning utan att fastna bland förslagen. Kolla dina prenumerationer utan att skrolla genom startflödet. Sätt en dagsgräns och håll dig till den.
+
+Grundläggande blockeringar, dagsgränser, scheman och Focus Lock är gratis. Under förhandsvisningen kan du prova de frivilliga Pro-funktionerna utan kostnad.
+
+Din integritet
+
+• Inget konto behövs.
+• Ingen telemetri. Din tittarstatistik stannar i webbläsaren.
+• Dina inställningar och blockeringslistor sparas också i webbläsaren.
+• Du kan granska källkoden på GitHub.
+
+Skapat av en utvecklare som tröttnade på att förlora hela eftermiddagar på YouTube.
+
+Webbplats
+https://www.intentionalyt.me/
+
+Källkod
+https://github.com/manasdotio/intentional-yt
+
+Synpunkter och funktionsförslag
+https://forms.gle/EFixUed5F5bmVvFX7

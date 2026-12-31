@@ -16,7 +16,7 @@
     "message": "ปิด"
   },
   "extensionName": {
-    "message": "Intentional YT - บล็อกสิ่งรบกวนและจำกัดเวลาการใช้ YouTube รายวัน",
+    "message": "Intentional YT - ซ่อน Shorts และวิดีโอแนะนำบน YouTube พร้อมจำกัดเวลาดู",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "สัมผัสประสบการณ์ YouTube ที่ปราศจากสิ่งรบกวน ควบคุมฟีด, Shorts, ความคิดเห็น และจำกัดเวลาดูวิดีโอได้อย่างละเอียด เป็นส่วนตัว 100% บนเครื่องของคุณ.",
+    "message": "กำหนดเวลาดูต่อวันและบล็อกช่องได้โดยยังค้นหาและดูช่องที่ติดตามได้ตามเดิม ซ่อนฟีดหน้าแรกหรือแสดงแค่ 15 วิดีโอ",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - บล็อกสิ่งรบกวนและจำกัดเวลาการใช้ YouTube รายวัน",
+    "message": "Intentional YT - ซ่อน Shorts และวิดีโอแนะนำบน YouTube พร้อมจำกัดเวลาดู",
     "description": "Title tag of the popup document"
   },
   "header_title": {

@@ -16,7 +16,7 @@
     "message": "Schließen"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube Ablenkungs-Blocker & Tägliches Zeitlimit",
+    "message": "Intentional YT - YouTube Shorts und Empfehlungen ausblenden",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Ablenkungsfreies YouTube mit präzisen Einstellungen für Feeds, Shorts, Kommentare und Wiedergabezeitlimits. 100% privat & lokal.",
+    "message": "Setze ein tägliches Zeitlimit und blockiere Kanäle. Behalte Suche und Abos. Blende den Startfeed aus oder zeige nur 15 Videos an.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube Ablenkungs-Blocker & Tägliches Zeitlimit",
+    "message": "Intentional YT - YouTube Shorts und Empfehlungen ausblenden",
     "description": "Title tag of the popup document"
   },
   "header_title": {

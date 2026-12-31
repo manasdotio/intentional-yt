@@ -16,7 +16,7 @@
     "message": "Κλείσιμο"
   },
   "extensionName": {
-    "message": "Intentional YT - Αποκλεισμός περισπασμών & Ημερήσιο όριο YouTube",
+    "message": "Intentional YT - Απόκρυψη Shorts και προτάσεων στο YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "YouTube χωρίς περισπασμούς με λεπτομερή έλεγχο για ροές, Shorts, σχόλια και όρια χρόνου προβολής. 100% ιδιωτικό και τοπικό.",
+    "message": "Βάλε ημερήσιο όριο θέασης και μπλόκαρε κανάλια. Κράτησε αναζήτηση και εγγραφές. Κρύψε τη ροή ή δες μόνο 15 βίντεο στην αρχική.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Αποκλεισμός περισπασμών & Ημερήσιο όριο YouTube",
+    "message": "Intentional YT - Απόκρυψη Shorts και προτάσεων στο YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

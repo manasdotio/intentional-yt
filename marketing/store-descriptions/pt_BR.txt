@@ -1,0 +1,71 @@
+Abra o YouTube para ver um vídeo. Quando ele acabar, feche a aba.
+
+Com o Intentional YT, você pode ocultar os Shorts e as recomendações do YouTube e definir um limite diário de tempo. A busca, suas inscrições e os vídeos que você quer ver continuam disponíveis.
+
+Seja para estudar, trabalhar ou parar de rolar a tela sem perceber o tempo passar, você escolhe o que aparece no YouTube.
+
+Recursos básicos gratuitos. Sem cadastro e sem rastreamento.
+
+Bloqueie os Shorts e as recomendações do YouTube
+
+• Oculte os Shorts na página inicial, nos resultados de pesquisa, na barra lateral e nas páginas dos canais.
+• Abra links de Shorts no player normal.
+• Remova as recomendações da página inicial e os vídeos sugeridos ao lado do player.
+• Limite o feed inicial a 15 vídeos para evitar a rolagem infinita.
+• Oculte as seções Em alta e Explorar, as playlists Mix e os blocos de sugestões entre os resultados da busca.
+• Continue acessando suas inscrições e a pesquisa.
+
+Defina um limite diário para o YouTube
+
+Você acaba assistindo a vídeos por mais tempo do que planejou? Escolha quanto tempo quer passar no YouTube por dia.
+
+• Pause a reprodução automaticamente ao atingir o limite.
+• Escolha de quanto em quanto tempo quer receber lembretes de pausa.
+• Programe o bloqueio do YouTube durante o trabalho, os estudos ou na hora de dormir.
+• Proteja suas configurações com um PIN e um período de espera usando o Focus Lock.
+• Confira quanto tempo você assistiu hoje e veja a evolução dos últimos sete dias.
+
+Bloqueie canais e palavras-chave
+
+• Oculte canais específicos nos feeds, nas pesquisas e nas recomendações.
+• Filtre vídeos com determinadas palavras ou frases no título.
+• Gerencie sua lista de bloqueio na própria extensão.
+
+Assista sem distrações
+
+• Desative a reprodução automática e oculte as recomendações da tela final.
+• Oculte comentários, chat ao vivo, painéis de playlists e cartões de vídeo.
+• Troque miniaturas caça-cliques por imagens do próprio vídeo ou por miniaturas neutras.
+• Ative a escala de cinza para deixar a tela mais tranquila.
+
+Escolha um modo de foco
+
+Equilibrado — Oculta Shorts e recomendações e mantém as inscrições e os comentários.
+
+Anti-Shorts — Oculta Shorts, abre os links no player normal, limita a página inicial a 15 vídeos e desativa a reprodução automática.
+
+Zen — Mantém a busca e o player em destaque. Ideal para estudar, acompanhar tutoriais ou se concentrar no trabalho.
+
+Por que usar o Intentional YT?
+
+Dá para passar menos tempo no YouTube sem deixar de usá-lo. Assista a uma aula sem emendar um vídeo sugerido no outro. Confira suas inscrições sem percorrer o feed inicial. Defina um limite diário e siga o plano.
+
+Os bloqueios básicos, os limites diários, os agendamentos e o Focus Lock são gratuitos. Os recursos Pro opcionais estão liberados gratuitamente durante a prévia.
+
+Sua privacidade
+
+• Não é preciso criar uma conta.
+• Sem telemetria. Suas estatísticas de exibição ficam no navegador.
+• Suas configurações e listas de bloqueio também ficam no navegador.
+• O código-fonte está disponível para consulta no GitHub.
+
+Criado por um desenvolvedor que se cansou de perder tardes inteiras no YouTube.
+
+Site
+https://www.intentionalyt.me/
+
+Código-fonte
+https://github.com/manasdotio/intentional-yt
+
+Comentários e sugestões de recursos
+https://forms.gle/EFixUed5F5bmVvFX7

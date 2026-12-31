@@ -16,7 +16,7 @@
     "message": "Stäng"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube Distraktionsblockerare & Daglig Tidsgräns",
+    "message": "Intentional YT - Dölj Shorts och rekommendationer på YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Distraktionsfritt YouTube med detaljerade kontroller för flöden, Shorts, kommentarer och tidsgränser. 100 % privat och lokalt.",
+    "message": "Sätt en daglig tidsgräns och blockera kanaler. Sök och se dina prenumerationer som vanligt. Dölj startflödet eller visa 15 videor.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube Distraktionsblockerare & Daglig Tidsgräns",
+    "message": "Intentional YT - Dölj Shorts och rekommendationer på YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

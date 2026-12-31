@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Store listings · Intentional YT</title>
+<link rel="icon" href="data:image/png;base64,{{logo}}">
+<style>
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,{{regular}})}
+@font-face{font-family:Inter;src:url(data:font/woff2;base64,{{bold}});font-weight:600 800}
+:root{--ink:#132548;--rail:#102044;--blue:#235ce4;--line:#dae2f0;--muted:#536580;--paper:#f3f6fc;--green:#08735a}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--ink);display:grid;grid-template-columns:276px minmax(0,1fr);background:white}
+button,input,select{font:inherit;color:inherit;accent-color:var(--blue)}
+button,label,input[type=checkbox],select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:white;padding:9px 13px;border-radius:9px;font-weight:600;font-size:13px}
+button:hover{background:var(--paper);border-color:#a8bbdf}
+:focus-visible{outline:3px solid #4b91ff;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0}
+aside{background:var(--rail);color:#fff;height:100vh;height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;min-width:0;padding:26px 16px 0}
+.brand,.row,.tools,.nav,.label,.identity{display:flex;align-items:center;gap:10px}
+.brand{margin:0 7px 26px;font-weight:600;letter-spacing:-.6px;font-size:19px}
+.brand img{width:34px;height:34px}
+.row{justify-content:space-between}
+#completion{margin:0 7px 18px;color:#d8e3ff;font-size:13px}
+progress{display:block;width:100%;margin-top:10px;height:6px;appearance:none;border:none;background:#384d75;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#384d75}
+progress::-webkit-progress-value{background:#69d6c6}
+progress::-moz-progress-bar{background:#69d6c6}
+.search{position:relative;display:flex;align-items:center;margin:3px 4px 12px}
+.search svg{position:absolute;left:12px;color:#becdec}
+#search,#mobile{border:1px solid #465b83;background:#1d325a;color:white;width:100%;border-radius:9px;padding:10px 8px 10px 37px;min-width:0;color-scheme:dark}
+#search::placeholder{color:#c7d4f1}
+#mobile{display:none;padding:9px}
+#languages{overflow:auto;scrollbar-width:thin;scrollbar-color:#4a618d transparent;padding:4px;flex:1}
+#languages button{width:100%;border:none;background:transparent;justify-content:flex-start;text-align:left;padding:11px 10px;font-size:14px;font-weight:400;color:#e1eaff;gap:11px;margin-bottom:2px}
+#languages button:hover{background:#213a69}
+#languages [aria-current=true]{background:#295ede;color:white;font-weight:600}
+#languages .code{font-size:11px;color:#b2c5eb;flex:none;min-width:23px}
+#languages [aria-current=true] .code{color:white}
+.count{margin-left:auto;font-size:12px;white-space:nowrap;color:#ccdafa}
+.count.done{color:#88f0cd}
+aside footer{border-top:1px solid #324870;margin:8px 5px 0;padding:15px 0;font-size:12px;color:#c0d0ef}
+main{min-width:0}
+.top{max-width:980px;margin:auto;padding:0 clamp(22px,4vw,66px);height:76px;border-bottom:1px solid var(--line)}
+.top strong{font-size:17px;letter-spacing:-.4px}
+.workspace{max-width:980px;margin:auto;padding:32px clamp(22px,4vw,66px) 70px}
+h1{font-size:clamp(26px,3vw,38px);font-weight:600;letter-spacing:-.045em;line-height:1.2;overflow-wrap:anywhere}
+.identity{flex-wrap:wrap;gap:6px 12px}
+#code{font-size:13px;padding:2px 7px;background:var(--paper);border-radius:6px;color:var(--muted)}
+#native{color:var(--muted);font-size:15px}
+.nav{gap:6px;flex-shrink:0}
+.nav button{height:39px}
+#prev{padding:8px 11px}
+.stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}
+.hint{font-size:13px;color:var(--muted);margin-top:22px}
+.stores label{display:flex;align-items:center;gap:11px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper);font-weight:600}
+.stores label:hover{border-color:#94add5}
+.stores label:has(:checked){background:#ecfaf6;border-color:#98d8c2;color:var(--green)}
+.stores img{width:28px;height:28px}
+.stores input{width:18px;height:18px;margin:0 0 0 auto;accent-color:var(--green)}
+.fields{margin-top:28px}
+.field{padding:19px 0;border-top:1px solid var(--line)}
+.label{flex-wrap:wrap;gap:5px 12px}
+h2{font-size:15px;font-weight:600;letter-spacing:-.2px}
+.size{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.bad{color:#ae203f}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:15px;line-height:1.65;max-width:78ch}
+.body[dir=rtl]{margin-left:auto;font-size:17px}
+#title{font-size:17px;font-weight:600}
+.copy{color:var(--blue);padding:7px 11px;flex-shrink:0}
+.primary{background:var(--blue);border-color:var(--blue);color:white}
+.primary:hover{background:#184fc8;color:#fff}
+.long .row{position:sticky;top:0;padding:12px 0;background:white;z-index:1}
+.long{padding-top:6px}
+.long .body{margin-top:6px}
+#toast{position:fixed;bottom:23px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--rail);color:white;box-shadow:0 4px 22px #14224324;border-radius:10px;padding:12px 18px;z-index:3}
+#toast:empty{display:none}
+@media(max-width:950px){
+ body{grid-template-columns:225px minmax(0,1fr)}
+ .stores label{padding:11px;gap:7px;font-size:13px}
+ .stores img{width:21px;height:21px}
+ .workspace,.top{padding-inline:22px}
+ .identity{gap:4px 7px}
+ #native{width:100%}
+}
+@media(max-width:760px){
+ body{display:block}
+ aside{height:auto;position:static;padding:16px}
+ .brand{margin:0 0 11px;font-size:17px}
+ .brand img{width:28px;height:28px}
+ #completion{margin:0 0 14px}
+ #mobile{display:block}
+ #languages,.search{display:none}
+ aside footer{padding:8px 0 0;border:0;margin:0}
+ .top{height:60px}
+ .workspace,.top{padding-inline:16px}
+ .workspace{padding-top:20px}
+ .top strong{font-size:15px}
+ .nav button{padding:8px}
+ .nav span{display:none}
+ .stores{gap:6px}
+ .stores label{padding:9px 4px;flex-direction:column;gap:5px;font-size:12px}
+ .stores input{margin:0}
+ .label{flex-direction:column;align-items:flex-start;gap:1px}
+ .fields,.hint{margin-top:17px}
+ .body,#title{font-size:15px}
+ .copy{padding:9px}
+ #toast{font-size:13px}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><img src="data:image/png;base64,{{logo}}" alt="">Intentional YT</div>
+  <div id="completion"><div class="row">Store progress <span id="total"></span></div><progress aria-label="Total listings completed"></progress></div>
+  <div class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input id="search" type="search" aria-label="Search languages" placeholder="Search languages">
+  </div>
+  <select id="mobile" aria-label="Select language"></select>
+  <nav id="languages" aria-label="Languages"></nav>
+  <footer id="saved">Progress saved in this browser</footer>
+</aside>
+<main>
+  <header class="top row">
+    <strong>Store listings</strong>
+    <button id="export"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Export CSV</button>
+  </header>
+  <div class="workspace">
+    <div class="row">
+      <div class="identity"><h1 id="name"></h1><span id="code"></span><span id="native"></span></div>
+      <div class="nav">
+        <button id="prev" aria-label="Previous language"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button id="next" aria-label="Next language"><span>Next language</span><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <p class="hint" id="instructions">Check each store after you save this language in its dashboard.</p>
+    <div class="stores" role="group" aria-labelledby="instructions">
+      <label><img src="data:image/svg+xml;base64,{{chrome}}" alt="">Chrome<input type="checkbox" value="Chrome"></label>
+      <label><img src="data:image/svg+xml;base64,{{edge}}" alt="">Edge<input type="checkbox" value="Edge"></label>
+      <label><img src="data:image/svg+xml;base64,{{firefox}}" alt="">Firefox<input type="checkbox" value="Firefox"></label>
+    </div>
+    <div class="fields"></div>
+  </div>
+</main>
+<div id="toast" role="status"></div>
+<template id="field">
+  <section class="field">
+    <div class="row">
+      <div class="label"><h2></h2><span class="size"></span></div>
+      <button class="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></svg><span></span></button>
+    </div>
+    <div class="body"></div>
+  </section>
+</template>
+<script type="application/json" id="data">{{listings}}</script>
+<script>
+'use strict'
+const $ = selector => document.querySelector(selector)
+const languages = JSON.parse($('#data').textContent)
+const stores = [...document.querySelectorAll('.stores input')]
+const key = 'intentional-yt.store-listings.v1'
+const fields = [
+  {name:'title', label:'Title', min:1, max:75},
+  {name:'summary', label:'Short description', min:1, max:132},
+  {name:'description', label:'Long description', min:250, max:10000}
+]
+let current = languages[0]
+let completed = new Set()
+let timer
+function storageWarning() {
+  $('#saved').textContent = 'Progress is temporary. Export CSV before closing.'
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '{}')
+  current = languages.find(l => l.code === saved.language) || current
+  completed = new Set(saved.completed || [])
+} catch { storageWarning() }
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify({language:current.code, completed:[...completed]}))
+  } catch { storageWarning() }
+}
+
+function notify(message) {
+  clearTimeout(timer)
+  $('#toast').textContent = message
+  timer = setTimeout(() => $('#toast').textContent = '', 2700)
+}
+
+async function copy(field) {
+  const text = current[field.name]
+  const label = current.language + ' ' + field.label.toLowerCase()
+  try {
+    await navigator.clipboard.writeText(text)
+  } catch {
+    // Local files and some browser settings can restrict the Clipboard API.
+    const node = $('#' + field.name)
+    if (node.textContent !== text) return
+    const selection = window.getSelection()
+    selection.selectAllChildren(node)
+    try {
+      if (!document.execCommand('copy')) throw new Error()
+      selection.removeAllRanges()
+    } catch {
+      notify('Text selected. Use your browser’s Copy command.')
+      return
+    }
+  }
+  notify(label + ' copied')
+}
+
+for (const field of fields) {
+  const section = $('#field').content.firstElementChild.cloneNode(true)
+  const button = section.querySelector('button')
+  const long = field.name === 'description'
+  section.querySelector('h2').textContent = field.label
+  section.querySelector('.body').id = field.name
+  button.setAttribute('aria-label', 'Copy ' + field.label.toLowerCase())
+  button.querySelector('span').textContent = long ? 'Copy description' : 'Copy'
+  if (long) {
+    section.classList.add('long')
+    button.classList.add('primary')
+  }
+  button.onclick = () => copy(field)
+  $('.fields').append(section)
+}
+
+function done(language, store) {
+  return completed.has(language.code + ':' + store.value)
+}
+function normalize(text) {
+  return text.toLowerCase().normalize('NFD').replace(/\p{Mn}/gu,'').replaceAll('_','-')
+}
+function renderList() {
+  const query = normalize($('#search').value.trim())
+  const nav = $('#languages')
+  const options = $('#mobile')
+  const previousScroll = nav.scrollTop
+  nav.replaceChildren()
+  options.replaceChildren()
+  let total = 0
+  for (const lang of languages) {
+    const count = stores.filter(s => done(lang, s)).length
+    total += count
+    const option = new Option(lang.language + ' (' + lang.code + ')  ·  ' + count + '/3', lang.code)
+    option.selected = lang === current
+    options.add(option)
+    if (!normalize([lang.code, lang.language, lang.native].join(' ')).includes(query)) continue
+    const button = document.createElement('button')
+    const code = document.createElement('span')
+    code.className = 'code'
+    code.textContent = lang.code
+    const status = document.createElement('span')
+    status.className = 'count' + (count === 3 ? ' done' : '')
+    status.textContent = count === 3 ? '✓ 3/3' : count + '/3'
+    button.append(code,lang.language,status)
+    if (lang === current) button.setAttribute('aria-current','true')
+    button.onclick = () => select(lang, true)
+    nav.append(button)
+  }
+  if (!nav.childElementCount) nav.textContent = 'No match. Try a name or locale code.'
+  nav.scrollTop = previousScroll
+  $('progress').max = languages.length * stores.length
+  $('progress').value = total
+  $('#total').textContent = total + ' / ' + $('progress').max
+}
+
+function select(lang, focusNav = false) {
+  current = lang
+  $('#name').textContent = lang.language
+  $('#native').textContent = lang.native === lang.language ? '' : lang.native
+  $('#native').lang = lang.tag
+  $('#code').textContent = lang.code
+  for (const field of fields) {
+    const node = $('#' + field.name)
+    node.lang = lang.tag
+    node.dir = ['ar','he'].includes(lang.code) ? 'rtl' : 'ltr'
+    node.textContent = lang[field.name]
+    if (field.name === 'description') {
+      // Style headings in the preview while preserving the plain text for copying.
+      const paragraphs = lang.description.split('\n\n')
+      if (paragraphs.length === 26) {
+        node.replaceChildren()
+        paragraphs.forEach((text, i) => {
+          if (i) node.append('\n\n')
+          if ([0,4,6,9,11,13,17,20].includes(i)) {
+            const heading = document.createElement('strong')
+            heading.textContent = text
+            node.append(heading)
+          } else node.append(text)
+        })
+      }
+    }
+    const n = node.textContent.length
+    const valid = n >= field.min && n <= field.max
+    const size = node.parentElement.querySelector('.size')
+    size.className = 'size' + (valid ? '' : ' bad')
+    size.textContent = n.toLocaleString('en') + ' / ' + field.max.toLocaleString('en') + (valid ? '' : ' · Check length')
+    size.title = 'Working range of ' + field.min + '–' + field.max + ' characters'
+  }
+  stores.forEach(s => s.checked = done(lang,s))
+  $('#search').value = ''
+  renderList()
+  const active = $('#languages [aria-current]')
+  if (focusNav) active.focus({preventScroll:true})
+  active.scrollIntoView({block:'nearest'})
+  window.scrollTo(0,0)
+  save()
+}
+for (const store of stores) {
+  store.onchange = () => {
+    const id = current.code + ':' + store.value
+    if (store.checked) completed.add(id)
+    else completed.delete(id)
+    save()
+    renderList()
+  }
+}
+const step = n => select(languages[(languages.indexOf(current)+n+languages.length)%languages.length])
+$('#prev').onclick = () => step(-1)
+$('#next').onclick = () => step(1)
+$('#mobile').onchange = event => select(languages.find(l => l.code === event.target.value))
+$('#search').oninput = renderList
+$('#search').onkeydown = event => {
+  if (event.key === 'Enter' && !event.isComposing) $('#languages button')?.click()
+}
+
+$('#export').onclick = () => {
+  const rows = [
+    ['Locale','Language',...fields.map(f=>f.label),...stores.map(s=>s.value)],
+    ...languages.map(l => [l.code,l.language,...fields.map(f=>l[f.name]),...stores.map(s=>done(l,s)?'Done':'Pending')])
+  ]
+  const csv = rows.map(row => row.map(value => '"' + value.replaceAll('"','""') + '"').join(',')).join('\r\n')
+  const url = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'intentional-yt-listings.csv'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}
+
+select(current)
+</script>
+</body>
+</html>

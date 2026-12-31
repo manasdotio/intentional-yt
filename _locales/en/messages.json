@@ -12,7 +12,7 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Hide YouTube Shorts and recommendations, set daily watch time limits, and block distracting channels.",
+    "message": "Set a daily YouTube time limit, block channels, and keep search and subscriptions. Hide the home feed or cap it at 15 videos.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {

@@ -1,43 +1,71 @@
-Intentional YT is a YouTube distraction blocker with daily watch time limits. Hide Shorts, home feed recommendations, and suggested videos while keeping YouTube available for tutorials, lectures, music, and videos you choose to watch.
+Open YouTube for one video. Leave when you're done.
 
-KEEP THE PARTS OF YOUTUBE YOU NEED
-- Hide YouTube Shorts in supported feeds, search results, channel pages, and the sidebar.
-- Remove home recommendations and suggested videos beside the player.
-- Keep subscriptions and playlists available with separate controls.
-- Hide comments, live chat, end-screen suggestions, and other distractions.
-- Disable autoplay, hide thumbnails, or enable grayscale.
-- Choose Balanced, Anti-Shorts, or Deep Work (Zen) presets, then adjust individual controls.
+Intentional YT helps you block YouTube Shorts, remove recommendations, and set daily watch time limits while keeping search, subscriptions, and the videos you actually want to watch.
 
-SET A DAILY YOUTUBE TIME LIMIT
-- Choose a daily watch budget and pause playback when it is reached.
-- Add playback time across tabs, including background tabs; simultaneous videos count separately. Totals reset daily at 4:00 AM by default (configurable).
-- Add optional break reminders at intervals you choose.
-- Schedule blocking for selected days and hours.
-- Use Focus Lock to add a PIN and cooldown before protected settings can change.
+Whether you're studying, working, or just trying to stop doomscrolling, you decide how much of YouTube you want to see.
 
-FILTER CHANNELS AND KEYWORDS
-Hide matching video cards in supported feeds and search results using channel names or title keywords. Filter unwanted topics while keeping search available for what you came to learn.
+Free core features. No account required. No tracking.
 
-SOURCE AVAILABLE
-Source can be inspected under the project license. Redistribution, sale and competing derivatives of newly covered material require permission. Earlier MIT permissions remain unchanged.
+Block YouTube Shorts and recommendations
 
-PRIVATE AND LOCAL
-No account is required. Extension settings, blocklists, and watch-time counters stay in your browser with zero telemetry or usage tracking. Core distraction blockers are free forever, and upcoming Pro guardrails are unlocked free during the current Open Pro Preview with zero external network requests.
+• Hide Shorts from your homepage, search results, sidebar, and channel pages.
+• Open Shorts links in the regular video player.
+• Remove homepage recommendations and suggested videos beside the player.
+• Limit your home feed to 15 videos instead of scrolling endlessly.
+• Hide Trending, Explore, Mix playlists, and sections like “People also watched” in search results.
+• Keep your subscriptions and search results accessible.
 
-COMMON QUESTIONS
+Set a daily YouTube time limit
 
-Can I hide recommendations without losing subscriptions?
-Yes. Home feed, sidebar recommendations, and subscriptions have separate controls.
+Spending more time on YouTube than you planned? Choose how long you want to watch each day.
 
-Does this block the YouTube phone app?
-No. Intentional YT works on YouTube in a supported desktop browser. It does not control the native YouTube app.
+• Automatically pause playback when you reach your daily limit.
+• Get break reminders at custom intervals.
+• Schedule YouTube blocking during work, study, or bedtime.
+• Use Focus Lock to protect your settings with a PIN and a cooldown.
+• See your daily watch time and seven-day viewing trends.
 
-Can Focus Lock prevent me from uninstalling the extension?
-No. It adds a PIN and cooldown for protected settings. You can still disable or uninstall the extension through your browser.
+Block distracting channels and keywords
 
-What if a YouTube layout change breaks a filter?
-Report the affected page and control through the support link. YouTube interface changes can affect individual blocking rules.
+• Block individual YouTube channels from feeds, search results, and recommendations.
+• Hide videos containing specific words or phrases in their titles.
+• Manage your personal blocklist directly from the extension.
 
-Website and setup guides: https://www.intentionalyt.me/
-Privacy policy: https://www.intentionalyt.me/privacy
-Feedback and support: https://forms.gle/EFixUed5F5bmVvFX7
+Watch videos without distractions
+
+• Disable autoplay and hide end screen recommendations.
+• Hide comments, live chat, playlist panels, and video cards.
+• Replace clickbait thumbnails with actual video frames or neutral placeholders.
+• Enable grayscale mode for a calmer viewing experience.
+
+Choose a focus preset
+
+Balanced — Hide Shorts and recommendations while keeping subscriptions and comments.
+
+Anti-Shorts — Hide Shorts, open Shorts links as regular videos, limit your home feed to 15 videos, and turn off autoplay.
+
+Zen — Keep search and the video player while removing surrounding distractions. Ideal for studying, tutorials, and deep work.
+
+Why Intentional YT?
+
+You don't have to quit YouTube to spend less time on it. Watch a lecture without getting pulled into suggested videos. Check your subscriptions without scrolling through the home feed. Set a daily limit and stick to it.
+
+Core distraction blockers, daily limits, schedules, and Focus Lock are free. Optional Pro features are currently available during the free preview.
+
+Private by design
+
+• No account required.
+• No telemetry. Your viewing statistics stay in your browser.
+• Your settings and blocklists stay in your browser too.
+• Source code available for inspection on GitHub.
+
+Built by one developer who got tired of losing afternoons to YouTube.
+
+Website
+https://www.intentionalyt.me/
+
+Source code
+https://github.com/manasdotio/intentional-yt
+
+Feedback and feature requests
+https://forms.gle/EFixUed5F5bmVvFX7

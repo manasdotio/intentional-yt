@@ -1,0 +1,71 @@
+Otwórz YouTube, żeby obejrzeć jeden film. Kiedy się skończy, zamknij kartę.
+
+Intentional YT pozwala ukryć Shorts i polecane filmy oraz ustawić dzienny limit oglądania. Wyszukiwarka, subskrypcje i filmy, na których Ci zależy, pozostają dostępne.
+
+Uczysz się, pracujesz, a może chcesz po prostu przestać przewijać bez końca? Ty decydujesz, co widzisz na YouTube.
+
+Podstawowe funkcje są bezpłatne. Bez konta i śledzenia.
+
+Ukryj Shorts i rekomendacje na YouTube
+
+• Usuń Shorts ze strony głównej, wyników wyszukiwania, paska bocznego i stron kanałów.
+• Otwieraj linki do Shorts w zwykłym odtwarzaczu.
+• Ukryj polecane filmy na stronie głównej i obok odtwarzacza.
+• Ogranicz stronę główną do 15 filmów, żeby nie przewijać w nieskończoność.
+• Ukryj sekcje Na czasie i Odkrywaj, playlisty Mix oraz dodatkowe propozycje w wynikach wyszukiwania.
+• Zachowaj dostęp do subskrypcji i wyszukiwarki.
+
+Ustaw dzienny limit oglądania
+
+Oglądasz dłużej, niż planujesz? Wybierz, ile czasu dziennie chcesz spędzać na YouTube.
+
+• Automatycznie wstrzymuj odtwarzanie po osiągnięciu limitu.
+• Wybierz, jak często chcesz dostawać przypomnienia o przerwie.
+• Zaplanuj blokowanie YouTube na czas pracy, nauki lub przed snem.
+• Zabezpiecz ustawienia kodem PIN i okresem oczekiwania w funkcji Focus Lock.
+• Sprawdź dzisiejszy czas oglądania i jego zmiany w ostatnich siedmiu dniach.
+
+Blokuj kanały i słowa kluczowe
+
+• Ukryj wybrane kanały na listach filmów, w wynikach wyszukiwania i rekomendacjach.
+• Filtruj filmy zawierające określone słowa lub zwroty w tytule.
+• Zarządzaj listą blokad bezpośrednio w rozszerzeniu.
+
+Oglądaj bez rozpraszania uwagi
+
+• Wyłącz autoodtwarzanie i ukryj rekomendacje na ekranie końcowym.
+• Ukryj komentarze, czat na żywo, panele playlist i karty w filmach.
+• Zastąp krzykliwe miniatury kadrami z filmu lub neutralnymi obrazami.
+• Włącz skalę szarości, aby ograniczyć bodźce wzrokowe.
+
+Wybierz tryb skupienia
+
+Zrównoważony — Ukrywa Shorts i rekomendacje, zostawia subskrypcje i komentarze.
+
+Anti-Shorts — Ukrywa Shorts, otwiera linki w zwykłym odtwarzaczu, ogranicza stronę główną do 15 filmów i wyłącza autoodtwarzanie.
+
+Zen — Na pierwszym planie zostają wyszukiwarka i odtwarzacz. Przydaje się podczas nauki, pracy i oglądania poradników.
+
+Dlaczego Intentional YT?
+
+Możesz spędzać mniej czasu na YouTube bez rezygnowania z niego. Obejrzyj wykład, nie dając się wciągnąć w kolejne propozycje. Sprawdź subskrypcje bez przewijania strony głównej. Ustal dzienny limit i trzymaj się go.
+
+Podstawowe blokady, limity dzienne, harmonogramy i Focus Lock są bezpłatne. W okresie testowym możesz też bezpłatnie korzystać z opcjonalnych funkcji Pro.
+
+Prywatność
+
+• Konto nie jest wymagane.
+• Bez telemetrii. Statystyki oglądania pozostają w przeglądarce.
+• Ustawienia i listy blokad również są przechowywane w przeglądarce.
+• Kod źródłowy możesz przejrzeć na GitHubie.
+
+Rozszerzenie stworzył jeden programista, który miał dość tracenia całych popołudni na YouTube.
+
+Strona internetowa
+https://www.intentionalyt.me/
+
+Kod źródłowy
+https://github.com/manasdotio/intentional-yt
+
+Opinie i propozycje funkcji
+https://forms.gle/EFixUed5F5bmVvFX7

@@ -16,7 +16,7 @@
     "message": "닫기"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube 집중 모드 & 일일 시청 제한",
+    "message": "Intentional YT - YouTube 쇼츠와 추천 동영상 숨기기 및 시청 시간 제한",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "피드, 쇼츠, 댓글, 시청 시간 제한을 정밀하게 제어하여 방해 요소 없는 깔끔한 YouTube를 만들어 드립니다. 100% 로컬 및 개인정보 보호.",
+    "message": "하루 시청 시간을 제한하고 특정 채널을 차단하세요. 검색과 구독은 그대로 이용하면서 홈 피드를 숨기거나 동영상을 15개까지만 표시할 수 있어요.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube 집중 모드 & 일일 시청 제한",
+    "message": "Intentional YT - YouTube 쇼츠와 추천 동영상 숨기기 및 시청 시간 제한",
     "description": "Title tag of the popup document"
   },
   "header_title": {

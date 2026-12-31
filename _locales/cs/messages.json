@@ -16,7 +16,7 @@
     "message": "Zavřít"
   },
   "extensionName": {
-    "message": "Intentional YT - Blokování rozptýlení a denní limit pro YouTube",
+    "message": "Intentional YT - Skrýt Shorts a doporučení na YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Soustředěný YouTube bez rozptylování: detailní nastavení kanálů, Shorts, komentářů a časových limitů sledování. 100% soukromé a lokální.",
+    "message": "Nastavte si denní limit a blokujte kanály. Vyhledávání i odběry zůstanou. Na hlavní stránce skryjte videa nebo jich nechte jen 15.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Blokování rozptýlení a denní limit pro YouTube",
+    "message": "Intentional YT - Skrýt Shorts a doporučení na YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

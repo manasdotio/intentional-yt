@@ -1,0 +1,71 @@
+Tek bir video için YouTube’u açın. Video bitince sekmeyi kapatın.
+
+Intentional YT ile YouTube Shorts videolarını ve önerileri gizleyebilir, günlük izleme sürenizi sınırlayabilirsiniz. Arama, abonelikler ve gerçekten izlemek istediğiniz videolar elinizin altında kalır.
+
+Ders çalışırken, iş yaparken veya durmadan ekranı kaydırmaktan kurtulmak istediğinizde YouTube’da ne göreceğinizi siz seçin.
+
+Temel özellikler ücretsiz. Hesap gerekmez. Takip yok.
+
+YouTube Shorts videolarını ve önerileri gizleyin
+
+• Ana sayfada, arama sonuçlarında, kenar çubuğunda ve kanal sayfalarında Shorts videolarını gizleyin.
+• Shorts bağlantılarını normal oynatıcıda açın.
+• Ana sayfadaki ve oynatıcının yanındaki önerileri kaldırın.
+• Sonsuz kaydırmayı durdurmak için ana sayfayı 15 videoyla sınırlayın.
+• Trendler ve Keşfet bölümlerini, Mix listelerini ve arama sonuçlarının arasına giren önerileri gizleyin.
+• Aboneliklerinize ve aramaya erişmeye devam edin.
+
+YouTube için günlük süre sınırı koyun
+
+Planladığınızdan uzun mu izliyorsunuz? Her gün ne kadar zaman ayıracağınıza karar verin.
+
+• Sınıra ulaştığınızda oynatma otomatik olarak duraklatılır.
+• Mola hatırlatmalarının sıklığını belirleyin.
+• İş, ders veya uyku saatlerinde YouTube’u engelleyecek bir program oluşturun.
+• Focus Lock ile ayarlarınızı PIN ve bekleme süresiyle koruyun.
+• Bugünkü izleme sürenizi ve son yedi gündeki değişimi görün.
+
+Kanalları ve anahtar kelimeleri engelleyin
+
+• Seçtiğiniz kanalları akışlarda, arama sonuçlarında ve önerilerde gizleyin.
+• Başlığında belirli kelime veya ifadeler geçen videoları filtreleyin.
+• Engelleme listenizi doğrudan uzantıdan yönetin.
+
+Dikkatiniz dağılmadan izleyin
+
+• Otomatik oynatmayı kapatın ve bitiş ekranındaki önerileri gizleyin.
+• Yorumları, canlı sohbeti, oynatma listesi panellerini ve video kartlarını gizleyin.
+• Yanıltıcı küçük resimleri videodan alınan karelerle veya sade görsellerle değiştirin.
+• Daha sakin bir görünüm için gri tonlama modunu açın.
+
+Odak modunu seçin
+
+Dengeli — Shorts videolarını ve önerileri gizler. Abonelikler ve yorumlar görünür kalır.
+
+Anti-Shorts — Shorts videolarını gizler, bağlantıları normal oynatıcıda açar, ana sayfayı 15 videoyla sınırlar ve otomatik oynatmayı kapatır.
+
+Zen — Aramayı ve oynatıcıyı ön planda tutar. Ders çalışmak, eğitim videoları izlemek ve işe odaklanmak için idealdir.
+
+Neden Intentional YT?
+
+YouTube’u bırakmadan da daha az zaman harcayabilirsiniz. Önerilere kapılmadan bir ders izleyin. Ana sayfayı kaydırmadan aboneliklerinizi kontrol edin. Günlük sınır koyun ve ona uyun.
+
+Temel engelleme araçları, günlük sınırlar, zamanlama ve Focus Lock ücretsizdir. Önizleme süresince isteğe bağlı Pro özelliklerini de ücretsiz deneyebilirsiniz.
+
+Gizlilik
+
+• Hesap gerekmez.
+• Telemetri yoktur. İzleme istatistikleriniz tarayıcınızda kalır.
+• Ayarlarınız ve engelleme listeleriniz de tarayıcınızda saklanır.
+• Kaynak kodunu GitHub’da inceleyebilirsiniz.
+
+Öğleden sonralarını YouTube’da kaybetmekten bıkan tek bir geliştirici tarafından hazırlandı.
+
+Web sitesi
+https://www.intentionalyt.me/
+
+Kaynak kodu
+https://github.com/manasdotio/intentional-yt
+
+Geri bildirim ve özellik istekleri
+https://forms.gle/EFixUed5F5bmVvFX7

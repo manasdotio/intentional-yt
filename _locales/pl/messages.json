@@ -16,7 +16,7 @@
     "message": "Zamknij"
   },
   "extensionName": {
-    "message": "Intentional YT - Blokada rozpraszaczy i dzienny limit na YouTube",
+    "message": "Intentional YT - Ukryj Shorts i polecane filmy na YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "YouTube bez rozpraszaczy: precyzyjna kontrola kart głównych, Shorts, komentarzy i limitów czasu oglądania. 100% prywatności i lokalne działanie.",
+    "message": "Ustaw dzienny limit i blokuj kanały. Zachowaj wyszukiwarkę i subskrypcje. Ukryj filmy na stronie głównej lub zostaw tylko 15.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Blokada rozpraszaczy i dzienny limit na YouTube",
+    "message": "Intentional YT - Ukryj Shorts i polecane filmy na YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

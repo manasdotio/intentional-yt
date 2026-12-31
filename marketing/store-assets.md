@@ -1,5 +1,15 @@
 # Store upload assets
 
+## Version 3.0.1
+
+Use [the new artwork](store-assets-v2/) or extract `marketing/intentional-yt-store-assets-v2.zip`. [Preview the five screenshots and thumbnail](store-assets-v2-preview.jpg).
+
+Upload the five 1280 × 800 PNGs in filename order, followed by the 440 × 280 promo tile and 1400 × 560 marquee in their separate fields. Use `video-thumbnail-1280x720.jpg` for the linked video in YouTube Studio. The original generated thumbnail PNG is kept separately in the artwork folder.
+
+The first screenshot compares the same signed-out YouTube search with Shorts visible and hidden. The second shows the expanded player with suggestions hidden. The remaining screenshots use the packaged extension in a temporary Chromium profile with example settings. The 45-minute dialog uses sample watch time. The feed banner comes from running the extension against a controlled grid of 17 items and verifying that 15 remained visible.
+
+## Previous artwork
+
 The upload files are in `marketing/store-assets/`.
 
 ## Screenshots (upload in this order)

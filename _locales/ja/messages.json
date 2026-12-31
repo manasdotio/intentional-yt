@@ -16,7 +16,7 @@
     "message": "閉じる"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTubeの誘惑ブロック＆毎日の利用制限",
+    "message": "Intentional YT - YouTube ショートとおすすめを非表示にして視聴時間を制限",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "フィード、Shorts、コメント、再生時間制限を細かく設定できる、集中とプライバシー重視のYouTubeブロッカー。100%ローカル保存。",
+    "message": "1日の視聴時間に上限を設定し、特定のチャンネルをブロック。検索や登録チャンネルはそのまま使えます。ホームの動画はすべて非表示にするか、最初の15本だけ表示できます。",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTubeの誘惑ブロック＆毎日の利用制限",
+    "message": "Intentional YT - YouTube ショートとおすすめを非表示にして視聴時間を制限",
     "description": "Title tag of the popup document"
   },
   "header_title": {

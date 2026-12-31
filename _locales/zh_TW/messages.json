@@ -16,7 +16,7 @@
     "message": "關閉"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube 防沉迷與每日時間限制",
+    "message": "Intentional YT - 隱藏 YouTube Shorts 和推薦影片，限制觀看時間",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "透過細緻控制首頁推薦、Shorts 短影音、留言與觀看時間上限，打造專注無干擾的 YouTube 體驗。100% 本地隱私安全。",
+    "message": "設定每日觀看時間上限，封鎖指定頻道，同時保留搜尋和訂閱功能。你可以隱藏首頁推薦，也可以只顯示前 15 部影片。",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube 防沉迷與每日時間限制",
+    "message": "Intentional YT - 隱藏 YouTube Shorts 和推薦影片，限制觀看時間",
     "description": "Title tag of the popup document"
   },
   "header_title": {

@@ -16,7 +16,7 @@
     "message": "Đóng"
   },
   "extensionName": {
-    "message": "Intentional YT - Chặn xao nhãng & Giới hạn thời gian YouTube hàng ngày",
+    "message": "Intentional YT - Ẩn Shorts và video đề xuất trên YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Trải nghiệm YouTube không xao nhãng với các tùy chỉnh chi tiết cho bảng tin, Shorts, bình luận và giới hạn thời gian xem. 100% riêng tư và cục bộ.",
+    "message": "Giới hạn thời gian xem mỗi ngày, chặn kênh mà vẫn tìm kiếm và xem kênh đã đăng ký. Ẩn bảng tin trang chủ hoặc chỉ hiện 15 video.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Chặn xao nhãng & Giới hạn thời gian YouTube hàng ngày",
+    "message": "Intentional YT - Ẩn Shorts và video đề xuất trên YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

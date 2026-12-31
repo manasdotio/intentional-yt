@@ -16,7 +16,7 @@
     "message": "Tutup"
   },
   "extensionName": {
-    "message": "Intentional YT - Pemblokir Gangguan & Batas Waktu Harian YouTube",
+    "message": "Intentional YT - Sembunyikan Shorts dan rekomendasi YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "YouTube bebas gangguan dengan kontrol detail untuk feed, Shorts, komentar, dan batas waktu menonton. 100% privat dan lokal.",
+    "message": "Batasi waktu tonton harian dan blokir channel. Pencarian dan langganan tetap ada. Sembunyikan feed Beranda atau batasi 15 video.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Pemblokir Gangguan & Batas Waktu Harian YouTube",
+    "message": "Intentional YT - Sembunyikan Shorts dan rekomendasi YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

@@ -1,0 +1,71 @@
+Mở YouTube để xem một video. Xem xong thì đóng thẻ.
+
+Intentional YT giúp bạn ẩn YouTube Shorts, loại bỏ video đề xuất và đặt giới hạn thời gian xem mỗi ngày. Bạn vẫn có thể tìm kiếm, xem các kênh đã đăng ký và mở đúng video mình muốn.
+
+Dù đang học, làm việc hay chỉ muốn ngừng lướt mãi không thôi, bạn có thể tự chọn nội dung xuất hiện trên YouTube.
+
+Các tính năng cơ bản miễn phí. Không cần tài khoản. Không theo dõi người dùng.
+
+Ẩn Shorts và video đề xuất trên YouTube
+
+• Ẩn Shorts trên trang chủ, trong kết quả tìm kiếm, thanh bên và trang kênh.
+• Mở đường liên kết đến Shorts bằng trình phát video thông thường.
+• Bỏ các đề xuất trên trang chủ và bên cạnh trình phát.
+• Giới hạn trang chủ ở 15 video để tránh cuộn mãi không hết.
+• Ẩn mục Thịnh hành, Khám phá, danh sách phát Mix và các nhóm video đề xuất xen giữa kết quả tìm kiếm.
+• Tiếp tục dùng tính năng tìm kiếm và xem các kênh đã đăng ký.
+
+Đặt giới hạn thời gian xem mỗi ngày
+
+Bạn thường xem YouTube lâu hơn dự định? Hãy chọn thời lượng bạn muốn dành cho video mỗi ngày.
+
+• Video tự động tạm dừng khi bạn đạt giới hạn.
+• Tự chọn khoảng thời gian giữa các lần nhắc nghỉ.
+• Lên lịch chặn YouTube trong giờ làm việc, lúc học hoặc trước khi ngủ.
+• Dùng Focus Lock để bảo vệ cài đặt bằng mã PIN và khoảng thời gian chờ.
+• Xem thời lượng đã xem hôm nay và xu hướng trong bảy ngày qua.
+
+Chặn kênh và từ khóa
+
+• Ẩn các kênh cụ thể khỏi bảng tin, kết quả tìm kiếm và danh sách đề xuất.
+• Lọc video có từ hoặc cụm từ nhất định trong tiêu đề.
+• Quản lý danh sách chặn ngay trong tiện ích.
+
+Xem video mà không bị phân tâm
+
+• Tắt tính năng tự động phát và ẩn đề xuất ở màn hình kết thúc.
+• Ẩn bình luận, cuộc trò chuyện trực tiếp, bảng danh sách phát và thẻ thông tin.
+• Thay hình thu nhỏ giật gân bằng khung hình thật trong video hoặc hình ảnh trung tính.
+• Bật chế độ thang độ xám để giao diện dịu mắt hơn.
+
+Chọn chế độ tập trung
+
+Cân bằng — Ẩn Shorts và video đề xuất, vẫn hiển thị các kênh đã đăng ký và bình luận.
+
+Anti-Shorts — Ẩn Shorts, mở liên kết bằng trình phát thông thường, giới hạn trang chủ ở 15 video và tắt tự động phát.
+
+Zen — Giữ lại ô tìm kiếm và trình phát để bạn tập trung học, xem hướng dẫn hoặc làm việc.
+
+Vì sao nên dùng Intentional YT?
+
+Bạn có thể giảm thời gian xem mà vẫn dùng YouTube. Xem bài giảng mà không bị cuốn vào video tiếp theo. Kiểm tra các kênh đã đăng ký mà không phải lướt trang chủ. Đặt giới hạn mỗi ngày và làm theo kế hoạch.
+
+Các bộ chặn cơ bản, giới hạn hằng ngày, lịch chặn và Focus Lock đều miễn phí. Trong thời gian xem trước, bạn cũng có thể dùng thử miễn phí các tính năng Pro tùy chọn.
+
+Quyền riêng tư
+
+• Không cần tạo tài khoản.
+• Không gửi dữ liệu đo lường. Số liệu thống kê thời gian xem nằm trong trình duyệt của bạn.
+• Cài đặt và danh sách chặn cũng được lưu trong trình duyệt.
+• Bạn có thể xem mã nguồn trên GitHub.
+
+Một lập trình viên đã tạo tiện ích này vì không muốn mất thêm những buổi chiều chỉ để xem YouTube.
+
+Trang web
+https://www.intentionalyt.me/
+
+Mã nguồn
+https://github.com/manasdotio/intentional-yt
+
+Góp ý và đề xuất tính năng
+https://forms.gle/EFixUed5F5bmVvFX7

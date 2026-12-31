@@ -16,7 +16,7 @@
     "message": "Fermer"
   },
   "extensionName": {
-    "message": "Intentional YT - Bloqueur de distractions et limite quotidienne YouTube",
+    "message": "Intentional YT - Masquer les Shorts et les suggestions YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Un YouTube sans distraction grâce à des contrôles précis pour les flux, Shorts, commentaires et limites de temps. 100% privé et local.",
+    "message": "Fixez une limite par jour et bloquez des chaînes. Gardez la recherche et vos abonnements. Masquez le fil ou limitez-le à 15 vidéos.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Bloqueur de distractions et limite quotidienne YouTube",
+    "message": "Intentional YT - Masquer les Shorts et les suggestions YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

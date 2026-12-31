@@ -1,0 +1,71 @@
+Buka YouTube untuk menonton satu video. Setelah selesai, tutup tabnya.
+
+Intentional YT membantu Anda menyembunyikan YouTube Shorts dan rekomendasi serta membatasi waktu menonton setiap hari. Pencarian, langganan, dan video yang memang ingin Anda tonton tetap tersedia.
+
+Saat belajar, bekerja, atau sekadar ingin berhenti menggulir layar tanpa henti, Anda bisa memilih sendiri apa yang muncul di YouTube.
+
+Fitur utama gratis. Tanpa akun dan tanpa pelacakan.
+
+Sembunyikan Shorts dan rekomendasi YouTube
+
+• Hilangkan Shorts dari Beranda, hasil pencarian, panel samping, dan halaman channel.
+• Buka tautan Shorts di pemutar video biasa.
+• Hapus rekomendasi di Beranda dan video yang disarankan di samping pemutar.
+• Batasi feed Beranda hingga 15 video agar Anda tidak terus menggulir layar.
+• Sembunyikan Trending, Eksplorasi, playlist Mix, dan bagian rekomendasi yang terselip di hasil pencarian.
+• Tetap gunakan pencarian dan akses langganan Anda.
+
+Tetapkan batas waktu menonton harian
+
+Sering menonton lebih lama dari rencana? Pilih berapa lama Anda ingin menonton YouTube setiap hari.
+
+• Pemutaran otomatis dijeda saat batas tercapai.
+• Tentukan seberapa sering Anda ingin diingatkan untuk beristirahat.
+• Jadwalkan pemblokiran YouTube saat bekerja, belajar, atau menjelang tidur.
+• Lindungi setelan dengan PIN dan waktu tunggu melalui Focus Lock.
+• Lihat waktu tonton hari ini dan perubahannya selama tujuh hari terakhir.
+
+Blokir channel dan kata kunci
+
+• Sembunyikan channel tertentu dari feed, hasil pencarian, dan rekomendasi.
+• Saring video yang judulnya memuat kata atau frasa tertentu.
+• Kelola daftar blokir langsung dari ekstensi.
+
+Tonton video tanpa gangguan
+
+• Nonaktifkan putar otomatis dan sembunyikan rekomendasi di layar akhir.
+• Sembunyikan komentar, chat langsung, panel playlist, dan kartu video.
+• Ganti thumbnail yang memancing klik dengan cuplikan gambar dari video atau gambar netral.
+• Aktifkan mode skala abu-abu untuk tampilan yang lebih tenang.
+
+Pilih mode fokus
+
+Seimbang — Menyembunyikan Shorts dan rekomendasi. Langganan dan komentar tetap terlihat.
+
+Anti-Shorts — Menyembunyikan Shorts, membuka tautannya di pemutar biasa, membatasi Beranda hingga 15 video, dan mematikan putar otomatis.
+
+Zen — Menonjolkan pencarian dan pemutar video. Cocok untuk belajar, mengikuti tutorial, dan bekerja dengan fokus.
+
+Mengapa Intentional YT?
+
+Anda bisa mengurangi waktu menonton tanpa meninggalkan YouTube. Ikuti kuliah tanpa beralih ke video yang disarankan. Periksa langganan tanpa menggulir Beranda. Tetapkan batas harian dan patuhi batas itu.
+
+Pemblokiran dasar, batas harian, jadwal, dan Focus Lock gratis. Fitur Pro opsional juga bisa dicoba gratis selama masa pratinjau.
+
+Privasi Anda
+
+• Tidak perlu akun.
+• Tanpa telemetri. Statistik tontonan tetap di browser Anda.
+• Setelan dan daftar blokir juga tersimpan di browser.
+• Kode sumber dapat Anda periksa di GitHub.
+
+Dibuat oleh seorang pengembang yang lelah menghabiskan waktu sepanjang sore di YouTube.
+
+Situs web
+https://www.intentionalyt.me/
+
+Kode sumber
+https://github.com/manasdotio/intentional-yt
+
+Masukan dan permintaan fitur
+https://forms.gle/EFixUed5F5bmVvFX7

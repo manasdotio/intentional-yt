@@ -1189,6 +1189,8 @@ test('locale catalogs contain new labels without encoding corruption', () => {
       assert.ok(!/\?/.test(catalog[key].message), `${lang}: ${key} contains damaged text`);
     }
     assert.ok(catalog.extensionName?.message?.length <= 75, `${lang} extensionName exceeds 75 chars: ${catalog.extensionName?.message?.length}`);
+    const summary = catalog.extensionDescription.message;
+    assert.ok(summary.trim() && summary.length <= 132, `${lang} extensionDescription must be 1–132 characters, got ${summary.length}`);
     assert.ok(!/[ØÙ]|à[¦¤]|\u00c3[\u00a0-\u00ff]|\u00d0[\u00b0-\u00bf]|\u00ce[\u0090-\u00bf]/.test(catalog.extensionName?.message), `${lang} extensionName has mojibake`);
   }
 });

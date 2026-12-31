@@ -16,7 +16,7 @@
     "message": "关闭"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube 防沉迷与每日时间限制",
+    "message": "Intentional YT - 隐藏 YouTube Shorts 和推荐视频，限制观看时间",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "通过细粒度控制动态、Shorts 短视频、评论和观看时间上限，打造专注无干扰的 YouTube 体验。100% 本地隐私安全。",
+    "message": "设置每天的观看时长上限，屏蔽指定频道，同时保留搜索和订阅功能。可以隐藏首页推荐，也可以只显示前 15 个视频。",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube 防沉迷与每日时间限制",
+    "message": "Intentional YT - 隐藏 YouTube Shorts 和推荐视频，限制观看时间",
     "description": "Title tag of the popup document"
   },
   "header_title": {

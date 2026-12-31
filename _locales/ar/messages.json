@@ -16,7 +16,7 @@
     "message": "إغلاق"
   },
   "extensionName": {
-    "message": "Intentional YT - حظر المشتتات والحد اليومي ليوتيوب",
+    "message": "Intentional YT - إخفاء مقاطع Shorts واقتراحات YouTube وتحديد وقت المشاهدة",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "تجربة يوتيوب خالية من التشتت مع تحكم دقيق بالخلاصات، مقاطع Shorts، التعليقات والحد الزمني اليومي. 100% خصوصية ومحلياً بالكامل.",
+    "message": "حدّد وقتًا يوميًا للمشاهدة واحظر قنوات مع إبقاء البحث والاشتراكات. أخفِ فيديوهات الصفحة الرئيسية أو اكتفِ بأول 15 فيديو.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - حظر المشتتات والحد اليومي ليوتيوب",
+    "message": "Intentional YT - إخفاء مقاطع Shorts واقتراحات YouTube وتحديد وقت المشاهدة",
     "description": "Title tag of the popup document"
   },
   "header_title": {

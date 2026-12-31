@@ -16,7 +16,7 @@
     "message": "বন্ধ করুন"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube বিভ্রান্তি নিরোধক এবং দৈনিক সময়সীমা",
+    "message": "Intentional YT - YouTube Shorts ও প্রস্তাবিত ভিডিও লুকান",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "ফিড, শর্টস, মন্তব্য এবং দেখার সময়সীমার সূক্ষ্ম নিয়ন্ত্রণের মাধ্যমে বিভ্রান্তিমুক্ত YouTube অভিজ্ঞতা। ১০০% ব্যক্তিগত এবং স্থানীয়।",
+    "message": "প্রতিদিন দেখার সময় বেঁধে দিন, চ্যানেল ব্লক করুন। সার্চ ও সাবস্ক্রিপশন রেখে হোম ফিড লুকান বা শুধু ১৫টি ভিডিও রাখুন।",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube বিভ্রান্তি নিরোধক এবং দৈনিক সময়সীমা",
+    "message": "Intentional YT - YouTube Shorts ও প্রস্তাবিত ভিডিও লুকান",
     "description": "Title tag of the popup document"
   },
   "header_title": {

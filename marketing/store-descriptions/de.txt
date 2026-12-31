@@ -1,0 +1,71 @@
+Öffne YouTube für ein Video. Wenn es vorbei ist, mach den Tab wieder zu.
+
+Mit Intentional YT blendest du YouTube Shorts und Empfehlungen aus und legst ein tägliches Zeitlimit fest. Die Suche, deine Abos und die Videos, die du wirklich sehen willst, bleiben erreichbar.
+
+Ob du lernst, arbeitest oder einfach weniger scrollen möchtest, du entscheidest, was du auf YouTube siehst.
+
+Kostenlose Grundfunktionen. Kein Konto nötig. Kein Tracking.
+
+YouTube Shorts und Empfehlungen ausblenden
+
+• Blende Shorts auf der Startseite, in den Suchergebnissen, in der Seitenleiste und auf Kanalseiten aus.
+• Öffne Shorts-Links im normalen Videoplayer.
+• Entferne Empfehlungen auf der Startseite und neben dem Player.
+• Begrenze den Startfeed auf 15 Videos, damit du nicht endlos weiterscrollst.
+• Blende Trends, „Entdecken“, Mix-Playlists und zusätzliche Vorschläge in den Suchergebnissen aus.
+• Nutze die Suche und deine Abos wie gewohnt.
+
+Tägliches Zeitlimit für YouTube festlegen
+
+Du schaust oft länger als geplant? Bestimme selbst, wie viel Zeit du dir täglich für Videos nehmen möchtest.
+
+• Lass die Wiedergabe automatisch pausieren, sobald dein Limit erreicht ist.
+• Wähle, wie oft du an eine Pause erinnert werden möchtest.
+• Sperre YouTube während der Arbeitszeit, beim Lernen oder zur Schlafenszeit.
+• Schütze deine Einstellungen mit einer PIN und einer Wartezeit über Focus Lock.
+• Sieh dir deine heutige Wiedergabezeit und den Verlauf der letzten sieben Tage an.
+
+Kanäle und Begriffe blockieren
+
+• Blende einzelne Kanäle in Feeds, Suchergebnissen und Empfehlungen aus.
+• Verberge Videos, deren Titel bestimmte Wörter oder Wortgruppen enthalten.
+• Verwalte deine Sperrliste direkt in der Erweiterung.
+
+Videos ohne Ablenkung ansehen
+
+• Schalte Autoplay aus und blende Empfehlungen am Videoende aus.
+• Verberge Kommentare, Livechat, Playlist-Leisten und Infokarten.
+• Ersetze reißerische Vorschaubilder durch echte Videobilder oder neutrale Platzhalter.
+• Aktiviere Graustufen für ein ruhigeres Bild.
+
+Wähle ein Fokusprofil
+
+Ausgewogen — Blendet Shorts und Empfehlungen aus. Abos und Kommentare bleiben sichtbar.
+
+Anti-Shorts — Blendet Shorts aus, öffnet ihre Links im normalen Player, begrenzt den Startfeed auf 15 Videos und schaltet Autoplay aus.
+
+Zen — Die Suche und der Player bleiben im Mittelpunkt. Ideal für Tutorials, zum Lernen und für konzentriertes Arbeiten.
+
+Warum Intentional YT?
+
+Du kannst weniger Zeit auf YouTube verbringen und trotzdem eine Vorlesung ansehen, ohne gleich beim nächsten Video zu landen. Schau direkt in deine Abos, überspringe den Startfeed und halte dein Tageslimit ein.
+
+Die grundlegenden Sperren, Tageslimits, Zeitpläne und Focus Lock sind kostenlos. Die optionalen Pro-Funktionen kannst du während der Vorschau kostenlos ausprobieren.
+
+Deine Daten bleiben bei dir
+
+• Du brauchst kein Konto.
+• Keine Telemetrie. Deine Wiedergabestatistiken bleiben im Browser.
+• Auch deine Einstellungen und Sperrlisten werden lokal im Browser gespeichert.
+• Den Quellcode kannst du auf GitHub einsehen.
+
+Entwickelt von einem einzelnen Entwickler, der keine ganzen Nachmittage mehr auf YouTube verlieren wollte.
+
+Website
+https://www.intentionalyt.me/
+
+Quellcode
+https://github.com/manasdotio/intentional-yt
+
+Feedback und Funktionswünsche
+https://forms.gle/EFixUed5F5bmVvFX7

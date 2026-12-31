@@ -1,0 +1,71 @@
+Open YouTube voor één video. Sluit het tabblad als je klaar bent.
+
+Met Intentional YT verberg je YouTube Shorts en aanbevelingen en stel je een dagelijkse tijdslimiet in. Je kunt blijven zoeken, je abonnementen bekijken en de video’s afspelen waarvoor je kwam.
+
+Of je nu studeert, werkt of gewoon minder wilt scrollen, jij kiest wat je op YouTube ziet.
+
+Gratis basisfuncties. Geen account nodig. Geen tracking.
+
+Verberg YouTube Shorts en aanbevelingen
+
+• Verberg Shorts op de startpagina, in zoekresultaten, in de zijbalk en op kanaalpagina’s.
+• Open links naar Shorts in de gewone videospeler.
+• Verwijder aanbevelingen op de startpagina en naast de speler.
+• Beperk de homefeed tot 15 video’s om eindeloos scrollen te voorkomen.
+• Verberg Trending, Ontdekken, Mix-afspeellijsten en extra aanbevelingen tussen de zoekresultaten.
+• Houd toegang tot je abonnementen en de zoekfunctie.
+
+Stel een dagelijkse tijdslimiet in
+
+Kijk je vaak langer dan gepland? Kies hoeveel tijd je per dag aan YouTube wilt besteden.
+
+• Laat de video automatisch pauzeren zodra je de limiet bereikt.
+• Bepaal hoe vaak je een herinnering krijgt om pauze te nemen.
+• Blokkeer YouTube tijdens je werk, studie of rond bedtijd volgens een eigen schema.
+• Beveilig je instellingen met een pincode en een wachttijd via Focus Lock.
+• Bekijk je kijktijd van vandaag en het verloop van de afgelopen zeven dagen.
+
+Blokkeer kanalen en trefwoorden
+
+• Verberg bepaalde kanalen in feeds, zoekresultaten en aanbevelingen.
+• Filter video’s met specifieke woorden of zinnen in de titel.
+• Beheer je blokkeerlijst in de extensie.
+
+Kijk zonder afleiding
+
+• Schakel automatisch afspelen uit en verberg aanbevelingen aan het einde van video’s.
+• Verberg reacties, livechat, afspeellijstpanelen en infokaarten.
+• Vervang misleidende miniaturen door beelden uit de video of neutrale afbeeldingen.
+• Schakel grijstinten in voor een rustiger beeld.
+
+Kies een focusprofiel
+
+Gebalanceerd — Verbergt Shorts en aanbevelingen en laat abonnementen en reacties staan.
+
+Anti-Shorts — Verbergt Shorts, opent links in de gewone speler, beperkt de homefeed tot 15 video’s en schakelt automatisch afspelen uit.
+
+Zen — Houdt de zoekfunctie en de speler in beeld. Handig om te studeren, een uitlegvideo te volgen of geconcentreerd te werken.
+
+Waarom Intentional YT?
+
+Je kunt minder tijd op YouTube doorbrengen en het toch blijven gebruiken. Volg een college zonder bij de volgende aanbevolen video te belanden. Bekijk je abonnementen zonder door de homefeed te scrollen. Stel een daglimiet in en houd je eraan.
+
+De basisblokkades, daglimieten, tijdschema’s en Focus Lock zijn gratis. Tijdens de proefperiode kun je ook de optionele Pro-functies gratis uitproberen.
+
+Je privacy
+
+• Je hebt geen account nodig.
+• Geen telemetrie. Je kijkstatistieken blijven in je browser.
+• Je instellingen en blokkeerlijsten blijven ook in je browser.
+• Je kunt de broncode bekijken op GitHub.
+
+Gemaakt door een ontwikkelaar die het zat was om hele middagen aan YouTube kwijt te zijn.
+
+Website
+https://www.intentionalyt.me/
+
+Broncode
+https://github.com/manasdotio/intentional-yt
+
+Feedback en ideeën voor functies
+https://forms.gle/EFixUed5F5bmVvFX7

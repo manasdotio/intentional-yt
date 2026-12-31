@@ -16,7 +16,7 @@
     "message": "Закрити"
   },
   "extensionName": {
-    "message": "Intentional YT - Блокування відволікань і денний ліміт YouTube",
+    "message": "Intentional YT - Приховати Shorts і рекомендації на YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "YouTube без зайвого: гнучкі налаштування для стрічок, Shorts, коментарів та обмеження часу перегляду. 100% приватно й локально.",
+    "message": "Установіть денний ліміт перегляду й блокуйте канали. Залиште пошук і підписки. Сховайте стрічку на головній або залиште 15 відео.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Блокування відволікань і денний ліміт YouTube",
+    "message": "Intentional YT - Приховати Shorts і рекомендації на YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

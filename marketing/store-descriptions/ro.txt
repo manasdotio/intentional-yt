@@ -1,0 +1,71 @@
+Deschide YouTube pentru un singur videoclip. Când se termină, închide fila.
+
+Cu Intentional YT poți ascunde clipurile Shorts și recomandările de pe YouTube și poți stabili o limită zilnică de vizionare. Ai în continuare acces la căutare, abonamente și videoclipurile pe care chiar vrei să le vezi.
+
+Fie că înveți, lucrezi sau pur și simplu vrei să nu mai derulezi la nesfârșit, tu alegi ce vezi pe YouTube.
+
+Funcții de bază gratuite. Fără cont și fără urmărire.
+
+Ascunde Shorts și recomandările de pe YouTube
+
+• Ascunde clipurile Shorts de pe pagina principală, din rezultatele căutării, din bara laterală și de pe paginile canalelor.
+• Deschide linkurile Shorts în playerul obișnuit.
+• Elimină recomandările de pe pagina principală și de lângă player.
+• Limitează pagina principală la 15 videoclipuri pentru a opri derularea la nesfârșit.
+• Ascunde secțiunile Tendințe și Explorează, playlisturile Mix și sugestiile inserate printre rezultatele căutării.
+• Păstrează accesul la căutare și abonamente.
+
+Stabilește o limită zilnică pentru YouTube
+
+Te uiți la videoclipuri mai mult decât ți-ai propus? Alege cât timp vrei să le dedici zilnic.
+
+• Redarea se întrerupe automat când atingi limita.
+• Alege cât de des vrei să ți se amintească să iei o pauză.
+• Programează blocarea YouTube în timpul lucrului, al studiului sau înainte de culcare.
+• Protejează setările cu un cod PIN și o perioadă de așteptare prin Focus Lock.
+• Vezi cât timp ai urmărit videoclipuri azi și cum a variat timpul de vizionare în ultimele șapte zile.
+
+Blochează canale și cuvinte cheie
+
+• Ascunde anumite canale din fluxuri, rezultate și recomandări.
+• Filtrează videoclipurile cu anumite cuvinte sau expresii în titlu.
+• Gestionează lista de blocare direct din extensie.
+
+Urmărește videoclipuri fără distrageri
+
+• Dezactivează redarea automată și ascunde recomandările de la final.
+• Ascunde comentariile, chatul live, panourile playlisturilor și cardurile video.
+• Înlocuiește miniaturile înșelătoare cu cadre reale din videoclip sau cu imagini neutre.
+• Activează nuanțele de gri pentru o interfață mai odihnitoare.
+
+Alege un mod de concentrare
+
+Echilibrat — Ascunde clipurile Shorts și recomandările, dar păstrează abonamentele și comentariile.
+
+Anti-Shorts — Ascunde clipurile Shorts, deschide linkurile în playerul obișnuit, limitează pagina principală la 15 videoclipuri și oprește redarea automată.
+
+Zen — Păstrează în prim-plan căutarea și playerul. Ideal pentru studiu, tutoriale și lucru fără întreruperi.
+
+De ce Intentional YT?
+
+Poți petrece mai puțin timp pe YouTube fără să renunți la el. Urmărește un curs fără să treci la următorul clip sugerat. Verifică abonamentele fără să derulezi pagina principală. Stabilește o limită zilnică și respect-o.
+
+Blocările de bază, limitele zilnice, programările și Focus Lock sunt gratuite. Poți încerca gratuit și funcțiile Pro opționale în perioada de previzualizare.
+
+Confidențialitate
+
+• Nu ai nevoie de cont.
+• Fără telemetrie. Statisticile de vizionare rămân în browser.
+• Setările și listele de blocare rămân tot în browser.
+• Poți consulta codul sursă pe GitHub.
+
+Extensia a fost creată de un singur dezvoltator care se săturase să piardă după-amiezi întregi pe YouTube.
+
+Site web
+https://www.intentionalyt.me/
+
+Cod sursă
+https://github.com/manasdotio/intentional-yt
+
+Feedback și propuneri de funcții
+https://forms.gle/EFixUed5F5bmVvFX7

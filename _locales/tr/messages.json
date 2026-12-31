@@ -16,7 +16,7 @@
     "message": "Kapat"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube Dikkat Dağıtıcı Engelleyici ve Günlük Süre Limiti",
+    "message": "Intentional YT - YouTube Shorts videolarını ve önerileri gizle",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Akışlar, Shorts, yorumlar ve izleme süresi sınırları için ayrıntılı kontrollerle dikkat dağıtmayan YouTube. %100 gizli ve yerel.",
+    "message": "Günlük izleme sınırı koy ve kanalları engelle. Arama ve abonelikler kalsın. Ana sayfa akışını gizle veya 15 videoyla sınırla.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube Dikkat Dağıtıcı Engelleyici ve Günlük Süre Limiti",
+    "message": "Intentional YT - YouTube Shorts videolarını ve önerileri gizle",
     "description": "Title tag of the popup document"
   },
   "header_title": {

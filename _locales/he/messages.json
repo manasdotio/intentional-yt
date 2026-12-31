@@ -16,7 +16,7 @@
     "message": "סגירה"
   },
   "extensionName": {
-    "message": "Intentional YT - חוסם הסחות דעת ומגבלת זמן ב-YouTube",
+    "message": "Intentional YT - הסתרת Shorts והמלצות ב-YouTube והגבלת זמן הצפייה",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "חוויית YouTube ממוקדת ונקייה מהסחות דעת עם שליטה מלאה בפיד, Shorts, תגובות ומגבלות זמן. 100% פרטי ומקומי.",
+    "message": "אפשר להגביל את זמן הצפייה היומי ולחסום ערוצים בלי לוותר על החיפוש והמינויים. אפשר להסתיר את הפיד בדף הבית או להציג רק 15 סרטונים.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - חוסם הסחות דעת ומגבלת זמן ב-YouTube",
+    "message": "Intentional YT - הסתרת Shorts והמלצות ב-YouTube והגבלת זמן הצפייה",
     "description": "Title tag of the popup document"
   },
   "header_title": {

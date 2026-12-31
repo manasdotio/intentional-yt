@@ -16,7 +16,7 @@
     "message": "Закрыть"
   },
   "extensionName": {
-    "message": "Intentional YT - Блокировка отвлечений и лимит времени на YouTube",
+    "message": "Intentional YT - Скрыть Shorts и рекомендации на YouTube",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "YouTube без отвлечений: точная настройка лент, Shorts, комментариев и ограничения времени просмотра. 100% приватность и локальное хранилище.",
+    "message": "Задайте дневной лимит просмотра и блокируйте каналы. Сохраните поиск и подписки. Скройте ленту на главной или оставьте 15 видео.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - Блокировка отвлечений и лимит времени на YouTube",
+    "message": "Intentional YT - Скрыть Shorts и рекомендации на YouTube",
     "description": "Title tag of the popup document"
   },
   "header_title": {

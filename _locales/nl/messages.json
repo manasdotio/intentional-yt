@@ -16,7 +16,7 @@
     "message": "Sluiten"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube Afleidingsblokkering & Dagelijkse Tijdslimiet",
+    "message": "Intentional YT - YouTube Shorts en aanbevelingen verbergen",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "Afleidingsvrij YouTube met gedetailleerde controle over feeds, Shorts, reacties en tijdslimieten. 100% privé en lokaal.",
+    "message": "Stel een tijdslimiet per dag in en blokkeer kanalen. Behoud zoeken en abonnementen. Verberg de homefeed of toon alleen 15 video's.",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube Afleidingsblokkering & Dagelijkse Tijdslimiet",
+    "message": "Intentional YT - YouTube Shorts en aanbevelingen verbergen",
     "description": "Title tag of the popup document"
   },
   "header_title": {

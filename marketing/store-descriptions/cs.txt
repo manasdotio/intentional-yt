@@ -1,0 +1,71 @@
+Otevřete YouTube kvůli jednomu videu. Až skončí, zavřete kartu.
+
+S rozšířením Intentional YT skryjete Shorts i doporučená videa a nastavíte si denní limit sledování. Vyhledávání, odběry i videa, která opravdu chcete vidět, zůstanou dostupné.
+
+Při studiu, v práci i ve chvílích, kdy už nechcete donekonečna procházet další videa, si sami vyberete, co na YouTube uvidíte.
+
+Základní funkce zdarma. Bez účtu a sledování uživatelů.
+
+Skryjte Shorts a doporučení na YouTube
+
+• Skryjte Shorts na hlavní stránce, ve výsledcích hledání, v postranním panelu a na stránkách kanálů.
+• Otevírejte odkazy na Shorts v běžném přehrávači.
+• Odstraňte doporučená videa z hlavní stránky i z prostoru vedle přehrávače.
+• Omezte hlavní stránku na 15 videí a zastavte nekonečné posouvání.
+• Skryjte trendy, sekci Prozkoumat, playlisty Mix i další návrhy mezi výsledky hledání.
+• Zachovejte přístup k odběrům a vyhledávání.
+
+Nastavte si denní limit
+
+Trávíte na YouTube víc času, než plánujete? Zvolte si, jak dlouho se chcete každý den dívat.
+
+• Po dosažení limitu se přehrávání automaticky pozastaví.
+• Vyberte si, jak často chcete připomenout přestávku.
+• Naplánujte blokování YouTube na dobu práce, učení nebo před spaním.
+• Chraňte nastavení pomocí kódu PIN a čekací doby ve funkci Focus Lock.
+• Zkontrolujte dnešní dobu sledování i její vývoj za posledních sedm dní.
+
+Blokujte kanály a klíčová slova
+
+• Skryjte vybrané kanály v přehledech videí, výsledcích hledání a doporučeních.
+• Odfiltrujte videa s určitými slovy nebo frázemi v názvu.
+• Spravujte seznam blokovaných položek přímo v rozšíření.
+
+Sledujte videa bez vyrušování
+
+• Vypněte automatické přehrávání a skryjte doporučení na konci videa.
+• Skryjte komentáře, živý chat, panely playlistů a karty ve videu.
+• Nahraďte křiklavé miniatury záběry z videa nebo neutrálními obrázky.
+• Přepněte do odstínů šedi pro klidnější vzhled.
+
+Vyberte režim soustředění
+
+Vyvážený — Skryje Shorts a doporučení, ponechá odběry a komentáře.
+
+Anti-Shorts — Skryje Shorts, otevře odkazy v běžném přehrávači, omezí hlavní stránku na 15 videí a vypne automatické přehrávání.
+
+Zen — Nechá vyniknout vyhledávání a přehrávač. Hodí se pro studium, návody a soustředěnou práci.
+
+Proč Intentional YT?
+
+YouTube nemusíte přestat používat, abyste na něm trávili méně času. Pusťte si přednášku bez lákadel v podobě dalších videí. Projděte si odběry bez procházení hlavní stránky. Stanovte si denní limit a dodržujte ho.
+
+Základní blokování, denní limity, časové plány a Focus Lock jsou zdarma. V rámci předběžného přístupu si můžete zdarma vyzkoušet i volitelné funkce Pro.
+
+Soukromí
+
+• Nepotřebujete účet.
+• Žádná telemetrie. Statistiky sledování zůstávají v prohlížeči.
+• V prohlížeči se ukládají i nastavení a seznamy blokovaných položek.
+• Zdrojový kód si můžete prohlédnout na GitHubu.
+
+Rozšíření vytvořil jeden vývojář, kterého už nebavilo ztrácet na YouTube celá odpoledne.
+
+Web
+https://www.intentionalyt.me/
+
+Zdrojový kód
+https://github.com/manasdotio/intentional-yt
+
+Zpětná vazba a návrhy funkcí
+https://forms.gle/EFixUed5F5bmVvFX7

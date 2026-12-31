@@ -16,7 +16,7 @@
     "message": "बंद करें"
   },
   "extensionName": {
-    "message": "Intentional YT - YouTube ध्यान भटकाव रोधक और दैनिक समय सीमा",
+    "message": "Intentional YT - YouTube Shorts और सुझाए गए वीडियो छिपाएँ",
     "description": "Official extension name in stores and browser management pages"
   },
   "extensionShortName": {
@@ -24,11 +24,11 @@
     "description": "Short name of the extension"
   },
   "extensionDescription": {
-    "message": "फ़ीड, शॉर्ट्स, टिप्पणियों और देखने की समय सीमा के बारीक नियंत्रण के साथ विकर्षण-मुक्त YouTube अनुभव। 100% निजी और स्थानीय।",
+    "message": "रोज़ वीडियो देखने की समय सीमा तय करें और चैनल ब्लॉक करें। सर्च और सदस्यताएँ बनाए रखें। होम फ़ीड छिपाएँ या बस 15 वीडियो दिखाएँ।",
     "description": "Extension description in stores and browser management pages"
   },
   "popup_window_title": {
-    "message": "Intentional YT - YouTube ध्यान भटकाव रोधक और दैनिक समय सीमा",
+    "message": "Intentional YT - YouTube Shorts और सुझाए गए वीडियो छिपाएँ",
     "description": "Title tag of the popup document"
   },
   "header_title": {
