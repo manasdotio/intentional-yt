@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "dependencies": {
+    "google-auth-library": "11.4.1",
+    "open": "10.2.0"
+  }
+}

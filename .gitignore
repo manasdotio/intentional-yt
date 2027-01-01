@@ -38,6 +38,9 @@ pnpm-debug.log*
 .env
 .env.local
 .env.*.local
+client_secret*.json
+/scripts/search-console/client.json
+/scripts/search-console/token.json
 *.log
 .system_generated/
 .gemini/

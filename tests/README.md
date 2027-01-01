@@ -2,7 +2,7 @@
 
 Run dependency-free regression checks with `npm run test:extension`. The tests use Node's built-in test runner, VM contexts and compression APIs; they do not add dependencies to shipped extension scripts.
 
-Run `npm run package` to build all three distributions. Chrome and Edge include only the service worker background declaration; Firefox includes only background scripts. The source manifest intentionally keeps both. Every archive includes local fonts and the current/historical license notices. Chrome and Firefox include all 26 languages; the Edge package includes English.
+Run `npm run package` to build all three distributions. Chrome and Edge use the service worker. Firefox uses background scripts. The source manifest intentionally keeps both. Every archive includes all 26 languages, local fonts and the current/historical license notices. Rebuild the store dashboard with `node scripts/build-store-dashboard.mjs` after updating translations.
 
 ## Automated checks
 

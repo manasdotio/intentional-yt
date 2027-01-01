@@ -1,0 +1,20 @@
+I made the YouTube homepage stop after 15 videos
+
+How often do you open YouTube, spot a video you want to watch, and keep scrolling in case there's something better?
+
+I built an option into my browser extension, Intentional YT, that gives the homepage an end. You see the first 15 videos, then a small message that says you're caught up. You can still search or check your subscriptions.
+
+To try it, open Block → Home page videos → Show only the first 15. This setting only limits what appears on the homepage. Your daily watch limit is a separate setting.
+
+I'm curious whether 15 feels about right. Would you keep a few recommendations or hide the homepage altogether?
+
+The feed limit is free. No account needed.
+
+Chrome
+https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg?utm_source=reddit&utm_medium=organic_social&utm_campaign=feed_limit
+
+Firefox
+https://addons.mozilla.org/firefox/addon/intentional-yt/
+
+Edge
+https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb

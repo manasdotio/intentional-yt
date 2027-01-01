@@ -1,0 +1,5 @@
+Same YouTube search for a watercolor tutorial, with and without Shorts.
+
+I built Intentional YT so you can hide Shorts and still see the full tutorials. You can also open a Shorts link in the regular player.
+
+https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg?utm_source=x&utm_medium=organic_social&utm_campaign=hide_shorts

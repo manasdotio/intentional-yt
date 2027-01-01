@@ -2,7 +2,7 @@
 title: "UnTrap vs. Unhook vs. Intentional YT"
 slug: "intentional-yt-vs-unhook-vs-untrap"
 date: "2026-09-27"
-modified: "2026-12-21"
+modified: "2026-12-31"
 author: "Manas"
 description: "Looking for an Unhook or UnTrap alternative in 2026? Compare pricing, feature gating, daily watch limits, channel blocking, and privacy."
 image: "/screenshots/og-intentional-yt-vs-unhook-vs-untrap.png"
@@ -36,7 +36,7 @@ I built Intentional YT to pair distraction blocking with time boundaries without
 
 ![Intentional YT Focus Lock cooldown settings](/screenshots/focus-lock-cooldown.webp "Focus Lock adds a delay before protected changes")
 
-Core blocking relies on high-specificity CSS injected at `document_start` to hide the home feed, Shorts shelves, and sidebar suggestions without content flashing on screen. If a blank homepage feels too strict, you can cap the feed to 15 videos with infinite scroll disabled and an end marker at the bottom.
+Core blocking relies on high-specificity CSS injected at `document_start` to hide the home feed, Shorts shelves, and sidebar suggestions without content flashing on screen. If a blank homepage feels too strict, you can [limit the home feed to 15 videos](/blog/limit-youtube-home-feed-to-15-videos). A message at the bottom tells you when you've reached the end.
 
 For time and content boundaries, you can set a daily watch limit (for example, 45 minutes) or start a focus session that pauses playback when time runs out. Channel and keyword blocklists hide matching cards in search and feeds even when logged out or in private windows, and neutral thumbnails swap custom clickbait art for mid-video frames (`hq2.jpg`). Focus Lock protects your rules behind a 4-digit PIN and a 5, 10, 30, or 60 minute cooldown timer so you cannot turn limits off on impulse.
 

@@ -172,17 +172,21 @@ function packageExtension() {
   }
   const localeFiles = collectFiles(path.join(ROOT_DIR, '_locales'))
     .filter(file => /^_locales\/[^/]+\/messages\.json$/.test(file.name));
+  if (!localeFiles.some(file => file.name === `_locales/${manifestData.default_locale}/messages.json`)) {
+    throw new Error('Missing catalog for the default locale: ' + manifestData.default_locale);
+  }
 
-  // 1. Chrome Web Store package (all 26 locales, service_worker only)
-  const chromeFiles = [
+  // Chrome and Edge share the service worker manifest and all locale catalogs.
+  const chromiumFiles = [
     { name: 'manifest.json', data: chromeManifestBuffer },
     ...localeFiles,
     ...commonFiles
   ];
-  createZip(chromeFiles, CHROME_OUT);
+  createZip(chromiumFiles, CHROME_OUT);
+  createZip(chromiumFiles, EDGE_OUT);
   if (process.argv.includes('--unpacked')) {
     const unpackedDir = path.join(ROOT_DIR, 'dist', 'chrome');
-    for (const entry of chromeFiles) {
+    for (const entry of chromiumFiles) {
       const target = path.join(unpackedDir, entry.name);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.writeFileSync(target, entry.data);
@@ -190,16 +194,7 @@ function packageExtension() {
     console.log('Chrome Load unpacked folder: ' + unpackedDir);
   }
 
-  // 2. Microsoft Edge Add-ons package (English only, service_worker only)
-  const edgeLocaleFiles = localeFiles.filter(file => file.name === '_locales/en/messages.json');
-  const edgeFiles = [
-    { name: 'manifest.json', data: chromeManifestBuffer },
-    ...edgeLocaleFiles,
-    ...commonFiles
-  ];
-  createZip(edgeFiles, EDGE_OUT);
-
-  // 3. Mozilla Firefox AMO package (all 26 locales, retains background.scripts and Gecko settings)
+  // Firefox retains background.scripts and Gecko settings.
   const firefoxFiles = [
     { name: 'manifest.json', data: firefoxManifestBuffer },
     ...localeFiles,
@@ -210,7 +205,7 @@ function packageExtension() {
   console.log('==================================================');
   console.log('✔ Packages created successfully:');
   console.log('  • Chrome Web Store        : ' + CHROME_OUT + ' (' + (fs.statSync(CHROME_OUT).size / 1024).toFixed(1) + ' KB)');
-  console.log('  • Microsoft Edge Add-ons  : ' + EDGE_OUT + ' (' + (fs.statSync(EDGE_OUT).size / 1024).toFixed(1) + ' KB, English only)');
+  console.log('  • Microsoft Edge Add-ons  : ' + EDGE_OUT + ' (' + (fs.statSync(EDGE_OUT).size / 1024).toFixed(1) + ' KB, ' + localeFiles.length + ' languages)');
   console.log('  • Mozilla Firefox (AMO)   : ' + FIREFOX_OUT + ' (' + (fs.statSync(FIREFOX_OUT).size / 1024).toFixed(1) + ' KB)');
   console.log('==================================================');
 }

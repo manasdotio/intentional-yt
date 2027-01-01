@@ -1152,13 +1152,16 @@ test('every release archive has fonts, all selectable languages and correct back
       assert.equal(zlib.crc32(data),buffer.readUInt32LE(offset+14));entries.set(name,data);offset=start+size;
     }
     assert.equal([...entries.keys()].filter(k=>k.startsWith('fonts/')).length,4);
-    if (file.includes('edge')) {
-      assert.equal([...entries.keys()].filter(k=>k.startsWith('_locales/')).length, 1);
-      assert.ok(entries.has('_locales/en/messages.json'));
-    } else {
-      assert.equal([...entries.keys()].filter(k=>k.startsWith('_locales/')).length, 26);
+    const expectedLocales = fs.readdirSync(path.join(root, '_locales')).sort();
+    const catalogs = [...entries.keys()].filter(k => k.startsWith('_locales/')).sort();
+    assert.deepEqual(catalogs, expectedLocales.map(code => `_locales/${code}/messages.json`), file);
+    for (const page of ['ui/popup.html', 'ui/options.html']) {
+      const picker = entries.get(page).toString().match(/<select id="select-userLanguage"[^>]*>([\s\S]*?)<\/select>/)[1];
+      const options = [...picker.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(options.sort(), ['auto', ...expectedLocales].sort(), file + ' ' + page);
     }
     const manifest=JSON.parse(entries.get('manifest.json'));
+    assert.ok(expectedLocales.includes(manifest.default_locale));
     for (const name of entries.keys()) {
       assert.ok(!/\.(?:md|map)$/.test(name), `Development file shipped: ${name}`);
       assert.ok(!['styles/ui.css','icons/icon-512.png'].includes(name), `Unused asset shipped: ${name}`);

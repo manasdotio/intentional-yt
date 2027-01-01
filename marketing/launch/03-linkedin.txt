@@ -1,0 +1,16 @@
+If you pause a YouTube tutorial for ten minutes to try the steps yourself, should those ten minutes count toward your daily limit?
+
+I decided they shouldn't. In Intentional YT, the browser extension I built, the timer counts playback time. Pause the video to work through an example and the timer pauses too.
+
+The screenshot shows a 45-minute daily limit and a reminder to take a break after 30 minutes. You can set both under Focus. When you reach your limit, playback pauses.
+
+If you use YouTube to learn something, how do you decide when to stop for the day?
+
+Try it on Chrome
+https://chromewebstore.google.com/detail/intentional-yt/plhapakjiekkfhpjmhmjaplnbckpndbg?utm_source=linkedin&utm_medium=organic_social&utm_campaign=watch_time
+
+Firefox
+https://addons.mozilla.org/firefox/addon/intentional-yt/
+
+Edge
+https://microsoftedge.microsoft.com/addons/detail/intentional-yt-youtube-/jjgijacfockomgkhljkhalhapnloonbb

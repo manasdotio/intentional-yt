@@ -70,8 +70,12 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.2px}
 .bad{color:#ae203f}
 .body{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;font-size:15px;line-height:1.65;max-width:78ch}
 .body[dir=rtl]{margin-left:auto;font-size:17px}
-#title{font-size:17px;font-weight:600}
+#title,#firefoxTitle{font-size:17px;font-weight:600}
 .copy{color:var(--blue);padding:7px 11px;flex-shrink:0}
+#terms{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+#terms button{max-width:100%;padding:8px 10px;font-weight:400;text-align:start;overflow-wrap:anywhere}
+#terms svg{color:var(--blue);width:15px;height:15px;flex-shrink:0}
+#termsHelp{color:var(--muted);font-size:13px;margin-top:4px}
 .primary{background:var(--blue);border-color:var(--blue);color:white}
 .primary:hover{background:#184fc8;color:#fff}
 .long .row{position:sticky;top:0;padding:12px 0;background:white;z-index:1}
@@ -107,7 +111,7 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.2px}
  .stores input{margin:0}
  .label{flex-direction:column;align-items:flex-start;gap:1px}
  .fields,.hint{margin-top:17px}
- .body,#title{font-size:15px}
+ .body,#title,#firefoxTitle{font-size:15px}
  .copy{padding:9px}
  #toast{font-size:13px}
 }
@@ -144,6 +148,11 @@ h2{font-size:15px;font-weight:600;letter-spacing:-.2px}
       <label><img src="data:image/svg+xml;base64,{{firefox}}" alt="">Firefox<input type="checkbox" value="Firefox"></label>
     </div>
     <div class="fields"></div>
+    <section class="field" id="edgeSearch">
+      <div class="label"><h2>Edge search terms</h2><span class="size" id="termCount"></span></div>
+      <p id="termsHelp">Click a phrase to copy it. Paste it into Search terms in Partner Center, then select Add Term.</p>
+      <div id="terms" role="group" aria-label="Copy an Edge search term" aria-describedby="termsHelp"></div>
+    </section>
   </div>
 </main>
 <div id="toast" role="status"></div>
@@ -164,7 +173,8 @@ const languages = JSON.parse($('#data').textContent)
 const stores = [...document.querySelectorAll('.stores input')]
 const key = 'intentional-yt.store-listings.v1'
 const fields = [
-  {name:'title', label:'Title', min:1, max:75},
+  {name:'title', label:'Chrome and Edge title', min:1, max:75},
+  {name:'firefoxTitle', label:'Firefox title', min:1, max:50},
   {name:'summary', label:'Short description', min:1, max:132},
   {name:'description', label:'Long description', min:250, max:10000}
 ]
@@ -192,15 +202,13 @@ function notify(message) {
   timer = setTimeout(() => $('#toast').textContent = '', 2700)
 }
 
-async function copy(field) {
-  const text = current[field.name]
-  const label = current.language + ' ' + field.label.toLowerCase()
+async function copy(node, label) {
+  const text = node.textContent
   try {
     await navigator.clipboard.writeText(text)
   } catch {
     // Local files and some browser settings can restrict the Clipboard API.
-    const node = $('#' + field.name)
-    if (node.textContent !== text) return
+    if (!node.isConnected || node.textContent !== text) return
     const selection = window.getSelection()
     selection.selectAllChildren(node)
     try {
@@ -226,8 +234,26 @@ for (const field of fields) {
     section.classList.add('long')
     button.classList.add('primary')
   }
-  button.onclick = () => copy(field)
+  button.onclick = () => copy(section.querySelector('.body'), current.language + ' ' + field.label.toLowerCase())
   $('.fields').append(section)
+}
+$('.long').before($('#edgeSearch'))
+
+function showTerms(lang) {
+  $('#termCount').textContent = lang.terms.length + ' / 7'
+  const terms = $('#terms')
+  terms.lang = lang.tag
+  terms.dir = ['ar','he'].includes(lang.code) ? 'rtl' : 'ltr'
+  terms.replaceChildren()
+  for (const phrase of lang.terms) {
+    const button = document.createElement('button')
+    const text = document.createElement('span')
+    text.textContent = phrase
+    button.setAttribute('aria-label', 'Copy ' + phrase)
+    button.append(text, $('#field').content.querySelector('svg').cloneNode(true))
+    button.onclick = () => copy(text, '“' + phrase + '”')
+    terms.append(button)
+  }
 }
 
 function done(language, store) {
@@ -276,6 +302,7 @@ function select(lang, focusNav = false) {
   $('#native').textContent = lang.native === lang.language ? '' : lang.native
   $('#native').lang = lang.tag
   $('#code').textContent = lang.code
+  showTerms(lang)
   for (const field of fields) {
     const node = $('#' + field.name)
     node.lang = lang.tag
@@ -332,8 +359,8 @@ $('#search').onkeydown = event => {
 
 $('#export').onclick = () => {
   const rows = [
-    ['Locale','Language',...fields.map(f=>f.label),...stores.map(s=>s.value)],
-    ...languages.map(l => [l.code,l.language,...fields.map(f=>l[f.name]),...stores.map(s=>done(l,s)?'Done':'Pending')])
+    ['Locale','Language',...fields.map(f=>f.label),...stores.map(s=>s.value),'Edge search terms'],
+    ...languages.map(l => [l.code,l.language,...fields.map(f=>l[f.name]),...stores.map(s=>done(l,s)?'Done':'Pending'),l.terms.join('\n')])
   ]
   const csv = rows.map(row => row.map(value => '"' + value.replaceAll('"','""') + '"').join(',')).join('\r\n')
   const url = URL.createObjectURL(new Blob(['\uFEFF', csv], {type:'text/csv;charset=utf-8'}))

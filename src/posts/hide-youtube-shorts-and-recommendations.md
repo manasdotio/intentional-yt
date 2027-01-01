@@ -2,7 +2,7 @@
 title: "Hide YouTube Shorts and Recommendations"
 slug: "hide-youtube-shorts-and-recommendations"
 date: "2026-09-28"
-modified: "2026-12-21"
+modified: "2026-12-31"
 author: "Manas"
 description: "Hide YouTube's home feed, Shorts, and suggested videos on desktop. Set up Intentional YT for Chrome, Firefox, or Edge while keeping search and subscriptions."
 image: "/screenshots/cover-hide-shorts.png"
@@ -60,7 +60,7 @@ Start with whichever part keeps pulling you away from what you came to watch:
 
 ![Intentional YT Block tab with Hide Shorts enabled, Home page videos set to Hide all, and suggested videos hidden](/screenshots/product-overview.webp "The Block tab with Shorts, homepage videos, and suggestions beside the player hidden.")
 
-For tutorials, try hiding the home feed, Shorts, and suggestions beside the player. Leave the rest alone for now. If you miss browsing recommendations, switch **Home page videos** back to **Show all**, or try **Show only the first 15**.
+For tutorials, try hiding the home feed, Shorts, and suggestions beside the player. Leave the rest alone for now. If you miss browsing recommendations, switch **Home page videos** back to **Show all**, or [keep the first 15 videos and stop infinite scroll](/blog/limit-youtube-home-feed-to-15-videos).
 
 ## 3. Check your usual YouTube pages
 
